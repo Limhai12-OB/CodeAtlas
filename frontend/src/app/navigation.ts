@@ -28,6 +28,7 @@ export const projectSections: ProjectSection[] = [
     icon: LayoutDashboard,
     milestone: 'M7',
     summary: 'Repository summary, last analysed commit, key metrics, major components and open issues.',
+    built: true,
   },
   {
     path: 'explorer',
@@ -66,6 +67,7 @@ export const projectSections: ProjectSection[] = [
     icon: ShieldAlert,
     milestone: 'M7',
     summary: 'Cycles, layer violations and coupling hot spots, each with evidence and investigation steps.',
+    built: true,
   },
   {
     path: 'history',

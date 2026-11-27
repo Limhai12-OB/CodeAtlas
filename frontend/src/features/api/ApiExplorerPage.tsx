@@ -128,7 +128,7 @@ function ApiExplorer({ snapshot }: { snapshot: SnapshotView }) {
           {filtered.length === 0 && <p className="px-3 py-6 text-center text-muted-foreground">No endpoint matches.</p>}
         </div>
       </nav>
-      <main className="min-w-0 flex-1 overflow-y-auto">
+      <main key={selected?.id ?? 'none'} className="min-w-0 flex-1 overflow-y-auto">
         {selected ? (
           <EndpointDetail key={selected.id} snapshotId={snapshot.id} endpoint={selected} />
         ) : (

@@ -196,6 +196,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/snapshots/{snapshotId}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["report"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/snapshots/{snapshotId}/report/markdown": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["reportMarkdown"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/snapshots/{snapshotId}/nodes/{nodeId}": {
         parameters: {
             query?: never;
@@ -236,6 +268,38 @@ export interface paths {
             cookie?: never;
         };
         get: operations["nodeByKey"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/snapshots/{snapshotId}/issues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["issues"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/snapshots/{snapshotId}/issues/{issueId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["issue"];
         put?: never;
         post?: never;
         delete?: never;
@@ -757,6 +821,97 @@ export interface components {
             /** Format: int32 */
             endLine: number | null;
         };
+        Report: {
+            header: components["schemas"]["ReportHeader"];
+            figures: components["schemas"]["ReportFigure"][];
+            modules: components["schemas"]["ReportModule"][];
+            layers: components["schemas"]["ReportCount"][];
+            roles: components["schemas"]["ReportCount"][];
+            endpoints: components["schemas"]["ReportEndpoint"][];
+            /** Format: int32 */
+            endpointCount: number;
+            packages: components["schemas"]["ReportPackage"][];
+            cycles: components["schemas"]["ReportCycle"][];
+            hotspots: components["schemas"]["ReportHotspot"][];
+            issuesBySeverity: components["schemas"]["SeverityCount"][];
+            issues: components["schemas"]["ReportIssue"][];
+            limitations: string[];
+        };
+        ReportCount: {
+            name: string;
+            /** Format: int64 */
+            count: number;
+        };
+        ReportCycle: {
+            /** Format: int32 */
+            size: number;
+            path: string[];
+        };
+        ReportEndpoint: {
+            httpMethod: string;
+            path: string;
+            handler: string;
+        };
+        ReportFigure: {
+            label: string;
+            value: string;
+        };
+        ReportHeader: {
+            projectName: string;
+            snapshotId: string;
+            ref: string | null;
+            commitSha: string | null;
+            sourceLabel: string | null;
+            engineVersion: string;
+            /** Format: date-time */
+            analysedAt: string | null;
+        };
+        ReportHotspot: {
+            name: string;
+            qualifiedName: string;
+            /** Format: int64 */
+            fanIn: number;
+            /** Format: int64 */
+            fanOut: number;
+        };
+        ReportIssue: {
+            id: string;
+            /** @enum {string} */
+            severity: "HIGH" | "MEDIUM" | "LOW" | "INFO";
+            /** @enum {string} */
+            type: "PACKAGE_CYCLE" | "TYPE_CYCLE" | "LAYER_VIOLATION" | "HIGH_COUPLING" | "WIDELY_USED" | "GOD_CLASS" | "FIELD_INJECTION";
+            title: string;
+            location: string | null;
+        };
+        ReportModule: {
+            name: string;
+            path: string;
+            buildSystem: string;
+        };
+        ReportPackage: {
+            /** Format: int64 */
+            id: number;
+            name: string;
+            /** Format: int32 */
+            types: number;
+            /** Format: int32 */
+            afferent: number;
+            /** Format: int32 */
+            efferent: number;
+            /** Format: double */
+            instability: number | null;
+            /** Format: double */
+            abstractness: number;
+            /** Format: double */
+            distance: number | null;
+            inCycle: boolean;
+        };
+        SeverityCount: {
+            /** @enum {string} */
+            severity: "HIGH" | "MEDIUM" | "LOW" | "INFO";
+            /** Format: int32 */
+            count: number;
+        };
         AnnotationView: {
             name: string;
             qualifiedName: string;
@@ -821,6 +976,59 @@ export interface components {
             page: number;
             /** Format: int32 */
             size: number;
+        };
+        Issue: {
+            id: string;
+            /** @enum {string} */
+            type: "PACKAGE_CYCLE" | "TYPE_CYCLE" | "LAYER_VIOLATION" | "HIGH_COUPLING" | "WIDELY_USED" | "GOD_CLASS" | "FIELD_INJECTION";
+            /** @enum {string} */
+            severity: "HIGH" | "MEDIUM" | "LOW" | "INFO";
+            title: string;
+            description: string;
+            whyItMatters: string;
+            nodes: components["schemas"]["IssueNode"][];
+            primaryNode: components["schemas"]["IssueNode"] | null;
+            evidence: components["schemas"]["IssueEvidence"][];
+            metrics: {
+                [key: string]: string;
+            };
+            investigationSteps: string[];
+        };
+        IssueEvidence: {
+            path: string;
+            /** Format: int32 */
+            line: number;
+            label: string;
+            /** Format: int64 */
+            nodeId: number | null;
+        };
+        IssueList: {
+            items: components["schemas"]["Issue"][];
+            bySeverity: components["schemas"]["SeverityCount"][];
+            byType: components["schemas"]["TypeCount"][];
+            rules: components["schemas"]["RuleDescription"][];
+            notes: string[];
+            /** Format: int64 */
+            elapsedMs: number;
+        };
+        IssueNode: {
+            /** Format: int64 */
+            id: number;
+            key: string;
+            kind: string;
+            name: string;
+        };
+        RuleDescription: {
+            /** @enum {string} */
+            type: "PACKAGE_CYCLE" | "TYPE_CYCLE" | "LAYER_VIOLATION" | "HIGH_COUPLING" | "WIDELY_USED" | "GOD_CLASS" | "FIELD_INJECTION";
+            name: string;
+            rule: string;
+        };
+        TypeCount: {
+            /** @enum {string} */
+            type: "PACKAGE_CYCLE" | "TYPE_CYCLE" | "LAYER_VIOLATION" | "HIGH_COUPLING" | "WIDELY_USED" | "GOD_CLASS" | "FIELD_INJECTION";
+            /** Format: int32 */
+            count: number;
         };
         FileEntry: {
             name: string;
@@ -1358,6 +1566,50 @@ export interface operations {
             };
         };
     };
+    report: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                snapshotId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Report"];
+                };
+            };
+        };
+    };
+    reportMarkdown: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                snapshotId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/markdown": string;
+                };
+            };
+        };
+    };
     node: {
         parameters: {
             query?: never;
@@ -1429,6 +1681,51 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NodeSummary"];
+                };
+            };
+        };
+    };
+    issues: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                snapshotId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssueList"];
+                };
+            };
+        };
+    };
+    issue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                snapshotId: string;
+                issueId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Issue"];
                 };
             };
         };

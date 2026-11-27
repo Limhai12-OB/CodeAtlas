@@ -538,6 +538,60 @@
         }
       }
     },
+    "/api/v1/snapshots/{snapshotId}/report" : {
+      "get" : {
+        "tags" : [ "insights-controller" ],
+        "operationId" : "report",
+        "parameters" : [ {
+          "name" : "snapshotId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Report"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/snapshots/{snapshotId}/report/markdown" : {
+      "get" : {
+        "tags" : [ "insights-controller" ],
+        "operationId" : "reportMarkdown",
+        "parameters" : [ {
+          "name" : "snapshotId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "text/markdown" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/snapshots/{snapshotId}/nodes/{nodeId}" : {
       "get" : {
         "tags" : [ "graph-controller" ],
@@ -668,6 +722,67 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/NodeSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/snapshots/{snapshotId}/issues" : {
+      "get" : {
+        "tags" : [ "insights-controller" ],
+        "operationId" : "issues",
+        "parameters" : [ {
+          "name" : "snapshotId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IssueList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/snapshots/{snapshotId}/issues/{issueId}" : {
+      "get" : {
+        "tags" : [ "insights-controller" ],
+        "operationId" : "issue",
+        "parameters" : [ {
+          "name" : "snapshotId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "issueId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Issue"
                 }
               }
             }
@@ -2026,6 +2141,281 @@
         },
         "required" : [ "endLine", "path", "startLine" ]
       },
+      "Report" : {
+        "type" : "object",
+        "properties" : {
+          "header" : {
+            "$ref" : "#/components/schemas/ReportHeader"
+          },
+          "figures" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReportFigure"
+            }
+          },
+          "modules" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReportModule"
+            }
+          },
+          "layers" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReportCount"
+            }
+          },
+          "roles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReportCount"
+            }
+          },
+          "endpoints" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReportEndpoint"
+            }
+          },
+          "endpointCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "packages" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReportPackage"
+            }
+          },
+          "cycles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReportCycle"
+            }
+          },
+          "hotspots" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReportHotspot"
+            }
+          },
+          "issuesBySeverity" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SeverityCount"
+            }
+          },
+          "issues" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReportIssue"
+            }
+          },
+          "limitations" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "cycles", "endpointCount", "endpoints", "figures", "header", "hotspots", "issues", "issuesBySeverity", "layers", "limitations", "modules", "packages", "roles" ]
+      },
+      "ReportCount" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "count" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "count", "name" ]
+      },
+      "ReportCycle" : {
+        "type" : "object",
+        "properties" : {
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "path" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "path", "size" ]
+      },
+      "ReportEndpoint" : {
+        "type" : "object",
+        "properties" : {
+          "httpMethod" : {
+            "type" : "string"
+          },
+          "path" : {
+            "type" : "string"
+          },
+          "handler" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "handler", "httpMethod", "path" ]
+      },
+      "ReportFigure" : {
+        "type" : "object",
+        "properties" : {
+          "label" : {
+            "type" : "string"
+          },
+          "value" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "label", "value" ]
+      },
+      "ReportHeader" : {
+        "type" : "object",
+        "properties" : {
+          "projectName" : {
+            "type" : "string"
+          },
+          "snapshotId" : {
+            "type" : "string"
+          },
+          "ref" : {
+            "type" : [ "string", "null" ]
+          },
+          "commitSha" : {
+            "type" : [ "string", "null" ]
+          },
+          "sourceLabel" : {
+            "type" : [ "string", "null" ]
+          },
+          "engineVersion" : {
+            "type" : "string"
+          },
+          "analysedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "analysedAt", "commitSha", "engineVersion", "projectName", "ref", "snapshotId", "sourceLabel" ]
+      },
+      "ReportHotspot" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "qualifiedName" : {
+            "type" : "string"
+          },
+          "fanIn" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "fanOut" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "fanIn", "fanOut", "name", "qualifiedName" ]
+      },
+      "ReportIssue" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "severity" : {
+            "type" : "string",
+            "enum" : [ "HIGH", "MEDIUM", "LOW", "INFO" ]
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "PACKAGE_CYCLE", "TYPE_CYCLE", "LAYER_VIOLATION", "HIGH_COUPLING", "WIDELY_USED", "GOD_CLASS", "FIELD_INJECTION" ]
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "location" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "id", "location", "severity", "title", "type" ]
+      },
+      "ReportModule" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "path" : {
+            "type" : "string"
+          },
+          "buildSystem" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "buildSystem", "name", "path" ]
+      },
+      "ReportPackage" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "types" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "afferent" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "efferent" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "instability" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "abstractness" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "distance" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "inCycle" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "abstractness", "afferent", "distance", "efferent", "id", "inCycle", "instability", "name", "types" ]
+      },
+      "SeverityCount" : {
+        "type" : "object",
+        "properties" : {
+          "severity" : {
+            "type" : "string",
+            "enum" : [ "HIGH", "MEDIUM", "LOW", "INFO" ]
+          },
+          "count" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "count", "severity" ]
+      },
       "AnnotationView" : {
         "type" : "object",
         "properties" : {
@@ -2228,6 +2618,172 @@
           }
         },
         "required" : [ "items", "page", "size", "total" ]
+      },
+      "Issue" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "PACKAGE_CYCLE", "TYPE_CYCLE", "LAYER_VIOLATION", "HIGH_COUPLING", "WIDELY_USED", "GOD_CLASS", "FIELD_INJECTION" ]
+          },
+          "severity" : {
+            "type" : "string",
+            "enum" : [ "HIGH", "MEDIUM", "LOW", "INFO" ]
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "whyItMatters" : {
+            "type" : "string"
+          },
+          "nodes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/IssueNode"
+            }
+          },
+          "primaryNode" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/IssueNode"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "evidence" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/IssueEvidence"
+            }
+          },
+          "metrics" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "investigationSteps" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "description", "evidence", "id", "investigationSteps", "metrics", "nodes", "primaryNode", "severity", "title", "type", "whyItMatters" ]
+      },
+      "IssueEvidence" : {
+        "type" : "object",
+        "properties" : {
+          "path" : {
+            "type" : "string"
+          },
+          "line" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "nodeId" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int64"
+          }
+        },
+        "required" : [ "label", "line", "nodeId", "path" ]
+      },
+      "IssueList" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Issue"
+            }
+          },
+          "bySeverity" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SeverityCount"
+            }
+          },
+          "byType" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TypeCount"
+            }
+          },
+          "rules" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RuleDescription"
+            }
+          },
+          "notes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "elapsedMs" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "bySeverity", "byType", "elapsedMs", "items", "notes", "rules" ]
+      },
+      "IssueNode" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "key" : {
+            "type" : "string"
+          },
+          "kind" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "key", "kind", "name" ]
+      },
+      "RuleDescription" : {
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "enum" : [ "PACKAGE_CYCLE", "TYPE_CYCLE", "LAYER_VIOLATION", "HIGH_COUPLING", "WIDELY_USED", "GOD_CLASS", "FIELD_INJECTION" ]
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "rule" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "name", "rule", "type" ]
+      },
+      "TypeCount" : {
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "enum" : [ "PACKAGE_CYCLE", "TYPE_CYCLE", "LAYER_VIOLATION", "HIGH_COUPLING", "WIDELY_USED", "GOD_CLASS", "FIELD_INJECTION" ]
+          },
+          "count" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "count", "type" ]
       },
       "FileEntry" : {
         "type" : "object",

@@ -151,6 +151,8 @@ CREATE TABLE analysis_diagnostics (
 CREATE INDEX ON analysis_diagnostics (snapshot_id, category);
 
 -- ───────────── issues ─────────────
+-- NOT CREATED (decision #48): issues are computed on demand from the graph and cached; this table is kept
+-- as the design for when issue history across snapshots is built (issue ids are already stable).
 CREATE TABLE analysis_issues (
   id           uuid PRIMARY KEY,
   snapshot_id  uuid NOT NULL REFERENCES analysis_snapshots(id) ON DELETE CASCADE,

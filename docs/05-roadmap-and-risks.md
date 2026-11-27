@@ -62,6 +62,7 @@ M9 runs after M8 but security tests are written continuously from M2.
 | 2026-11-28 | M4 | Graph persistence and read API (see M4 report below) |
 | 2026-11-28 | M5 | Architecture Explorer (see M5 report below) |
 | 2026-11-28 | M6 | Spring + dependency intelligence (see M6 report below) |
+| 2026-11-28 | M7 | Issues, report and overview (see M7 report below) |
 
 ## 6. M1 report (2026-11-27)
 
@@ -186,3 +187,23 @@ M9 runs after M8 but security tests are written continuously from M2.
 - In a codebase with one giant cycle (mybatis: 50 of 53 packages) the matrix is almost all red and its ordering says little; breaking the SCC into suggested cuts is M7 (architecture issues).
 - The inspector's "Depends on" totals include `exposes endpoint` / `maps to table` counts.
 - Collection injection, conditional beans, functional routes not modelled (engine doc §4).
+
+## 12. M7 report (2026-11-28)
+
+**Exit criteria**
+- ✅ Every issue links to evidence that opens the source: `InsightsApiIT` fetches the source line of every evidence item of every issue (17+ locations) through the file API; the Issues page opens each one inline with the line highlighted.
+- ✅ Report lists limitations from diagnostics: inventory and analyser limitations stored with the snapshot, diagnostic counts per category, unresolved type references, checks that could not run, and the fixed "not modelled" list.
+
+**Delivered**
+- `insights` module (ArchUnit-enforced, reads the graph through `GraphFacts` and `ArchitectureService` only). Detectors: package cycles, type cycles (example cycle and per-step evidence, lightest dependencies as cut candidates), layer violations, high coupling, widely used types (info), large classes, field injection. Rules and thresholds are returned with every result.
+- Report JSON + Markdown export; Overview page (figures, issues, layers and roles, packages, endpoints, modules, limitations, download).
+- Issues page: severity and type filters (URL), issue detail with why it matters, metrics, evidence with inline source (CodeMirror loaded on demand), investigation steps, involved nodes linking to the explorer.
+- Real repositories: petclinic 4 issues (controllers using repositories, LOW), no cycles; mybatis-3 26 issues (50-package cycle, 145-type cycle, `Configuration` 1,113 lines / 143 methods and 75 dependencies, …). Detection 32 / 194 ms cold, ~5 ms cached.
+- Fixed on the way: a stale analyser limitation ("explorer arrives in M5") stored with every snapshot; duplicate limitations in the report.
+- Tests: `InsightsApiIT` (6: every rule, evidence opens source, stable ids, deterministic report, Markdown, isolation); frontend issues (3) and overview (1).
+
+**Not done / known gaps**
+- Issues are not stored, so there is no "new since last analysis" yet (ids are stable, so it can be added).
+- Rule thresholds are global, not per project; there is no way to dismiss an issue.
+- Package cycles are skipped (with a note) for projects with more than 400 packages.
+- Large classes are judged by lines and method count only (no cohesion metric).

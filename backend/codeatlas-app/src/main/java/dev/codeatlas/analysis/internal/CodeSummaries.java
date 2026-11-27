@@ -122,7 +122,6 @@ final class CodeSummaries {
 
     private static List<String> limitations(CodeGraph graph) {
         List<String> notes = new ArrayList<>();
-        notes.add("The code graph is stored and queryable through the API; the visual Architecture Explorer arrives in M5.");
         notes.add("No build classpath is used: library calls are classified by the declared or imported type, and "
                 + "members generated at compile time (e.g. Lombok accessors) are inferred, not resolved exactly.");
         notes.add("Calls through interfaces point at the interface method; implementations are linked by IMPLEMENTS, "

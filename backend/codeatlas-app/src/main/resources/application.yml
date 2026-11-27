@@ -85,6 +85,16 @@ codeatlas:
     cache-snapshots: 8               # in-memory explorer graphs (LRU)
     max-view-nodes: 400              # projection cap; larger views are truncated
     max-view-edges: 1500             # strongest edges kept beyond this (rendering budget)
+  insights:                          # issue rules (thresholds are shown with every result)
+    cache-snapshots: 8
+    god-class-lines: 500             # with god-class-methods
+    god-class-methods: 25
+    god-class-lines-alone: 1000
+    god-class-methods-alone: 50
+    fan-out: 20                      # depends on this many types: high coupling
+    fan-in: 40                       # used by this many types: widely used (info)
+    max-issues-per-type: 200
+    evidence-per-step: 3
   inventory:
     max-files: 100000
     max-source-file-bytes: 2MB

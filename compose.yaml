@@ -1,0 +1,53 @@
+# CodeAtlas local stack.
+#   docker compose up --build          → http://localhost:3000
+#   docker compose up postgres         → database only, for running backend/frontend from source
+#   docker compose --profile ai up     → also starts Ollama (used from M8; optional)
+name: codeatlas
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: codeatlas
+      POSTGRES_USER: ${CODEATLAS_DB_USER:-codeatlas}
+      POSTGRES_PASSWORD: ${CODEATLAS_DB_PASSWORD:-codeatlas}
+    ports:
+      - "127.0.0.1:5432:5432"   # loopback only
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d codeatlas"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: ./backend
+    environment:
+      CODEATLAS_DB_URL: jdbc:postgresql://postgres:5432/codeatlas
+      CODEATLAS_DB_USER: ${CODEATLAS_DB_USER:-codeatlas}
+      CODEATLAS_DB_PASSWORD: ${CODEATLAS_DB_PASSWORD:-codeatlas}
+      CODEATLAS_SECURE_COOKIES: ${CODEATLAS_SECURE_COOKIES:-false}
+      CODEATLAS_REGISTRATION_ENABLED: ${CODEATLAS_REGISTRATION_ENABLED:-true}
+      CODEATLAS_API_DOCS_ENABLED: ${CODEATLAS_API_DOCS_ENABLED:-true}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # not published: reached only through the web proxy
+
+  web:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:${CODEATLAS_WEB_PORT:-3000}:8080"
+    depends_on:
+      - app
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ai"]
+    volumes:
+      - ollama:/root/.ollama
+
+volumes:
+  pgdata:
+  ollama:

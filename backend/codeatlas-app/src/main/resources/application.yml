@@ -1,0 +1,57 @@
+spring:
+  application:
+    name: codeatlas
+  datasource:
+    url: ${CODEATLAS_DB_URL:jdbc:postgresql://localhost:5432/codeatlas}
+    username: ${CODEATLAS_DB_USER:codeatlas}
+    password: ${CODEATLAS_DB_PASSWORD:codeatlas}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate   # schema is owned by Flyway; Hibernate only verifies it
+  mvc:
+    problemdetails:
+      enabled: true        # RFC 9457 application/problem+json for framework errors
+  threads:
+    virtual:
+      enabled: true
+
+server:
+  forward-headers-strategy: framework   # runs behind nginx in docker compose
+  error:
+    include-stacktrace: never
+  servlet:
+    session:
+      timeout: 8h
+      cookie:
+        name: CODEATLAS_SESSION
+        http-only: true
+        same-site: lax
+        secure: ${CODEATLAS_SECURE_COOKIES:false}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  info:
+    java:
+      enabled: true
+
+springdoc:
+  api-docs:
+    path: /api/v1/openapi.json
+    enabled: ${CODEATLAS_API_DOCS_ENABLED:true}
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: ${CODEATLAS_API_DOCS_ENABLED:true}
+  paths-to-match: /api/**
+  default-produces-media-type: application/json
+
+codeatlas:
+  auth:
+    registration-enabled: ${CODEATLAS_REGISTRATION_ENABLED:true}

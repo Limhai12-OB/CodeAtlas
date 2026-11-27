@@ -1,0 +1,79 @@
+import {
+  Bot,
+  History,
+  LayoutDashboard,
+  Network,
+  Settings,
+  ShieldAlert,
+  Waypoints,
+  Webhook,
+  type LucideIcon,
+} from 'lucide-react'
+
+export interface ProjectSection {
+  path: string
+  label: string
+  icon: LucideIcon
+  /** Roadmap milestone that delivers the section (docs/05-roadmap-and-risks.md). */
+  milestone: string
+  summary: string
+}
+
+export const projectSections: ProjectSection[] = [
+  {
+    path: 'overview',
+    label: 'Overview',
+    icon: LayoutDashboard,
+    milestone: 'M7',
+    summary: 'Repository summary, last analysed commit, key metrics, major components and open issues.',
+  },
+  {
+    path: 'explorer',
+    label: 'Architecture Explorer',
+    icon: Network,
+    milestone: 'M5',
+    summary: 'Interactive, hierarchical graph of modules, packages and types with evidence-backed relationships.',
+  },
+  {
+    path: 'dependencies',
+    label: 'Dependencies',
+    icon: Waypoints,
+    milestone: 'M6',
+    summary: 'Dependency matrix, chains between components, circular dependencies and coupling metrics.',
+  },
+  {
+    path: 'api',
+    label: 'API Explorer',
+    icon: Webhook,
+    milestone: 'M6',
+    summary: 'Every HTTP endpoint with its handler → service → repository → entity flow.',
+  },
+  {
+    path: 'assistant',
+    label: 'AI Assistant',
+    icon: Bot,
+    milestone: 'M8',
+    summary: 'Questions about the codebase answered from retrieved source, with file and line citations.',
+  },
+  {
+    path: 'issues',
+    label: 'Architecture Issues',
+    icon: ShieldAlert,
+    milestone: 'M7',
+    summary: 'Cycles, layer violations and coupling hot spots, each with evidence and investigation steps.',
+  },
+  {
+    path: 'history',
+    label: 'Analysis History',
+    icon: History,
+    milestone: 'M2',
+    summary: 'Analysis runs for this project with live progress, status and results per snapshot.',
+  },
+  {
+    path: 'settings',
+    label: 'Settings',
+    icon: Settings,
+    milestone: 'M2',
+    summary: 'Repository source, default branch and AI data-sharing consent for this project.',
+  },
+]

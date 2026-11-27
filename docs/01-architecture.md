@@ -1,6 +1,6 @@
 # 01 — Technical Architecture
 
-> Status: **Proposed** (Phase 1). Decisions marked ★ are recorded in [decisions.md](decisions.md).
+> Status: **Accepted**. Decisions marked ★ are recorded in [decisions.md](decisions.md).
 
 ## 1. Shape of the system
 
@@ -122,7 +122,7 @@ frontend/
 
 | Concern | Control |
 |---|---|
-| AuthN | Spring Security session cookie (HttpOnly, SameSite=Lax, Secure in prod) + CSRF token; local accounts (Argon2id) + GitHub OAuth login |
+| AuthN | Spring Security session cookie (HttpOnly, SameSite=Lax, Secure in prod) + CSRF token; local accounts (bcrypt via delegating encoder, decision #15) + GitHub OAuth login (M2) |
 | AuthZ / isolation | Every project-scoped query goes through `ProjectAccessPolicy`; repository methods take `ownerId`/`projectId`; integration tests assert cross-tenant 404s |
 | GitHub tokens | Stored only server-side, AES-256-GCM encrypted with key from env (`CODEATLAS_ENCRYPTION_KEY`); never serialized to API responses |
 | Archive safety | Reject absolute paths, `..`, symlinks/hardlinks, device files; caps on entries, total uncompressed bytes, per-file bytes, compression ratio (zip-bomb), nesting depth |
@@ -138,7 +138,7 @@ frontend/
 |---|---|---|
 | Language/runtime | Java 21 (LTS) | Installed, LTS, records/sealed types/virtual threads suit the engine |
 | Framework | Spring Boot (current 4.x line at scaffold time) | Required by spec; Security, Data JPA, Actuator, validation |
-| Build | Maven + wrapper | Conventional for Spring teams; simple multi-module; no global install needed |
+| Build | Maven + wrapper (Spring Boot 4.2) | Conventional for Spring teams; simple multi-module; no global install needed |
 | Java parsing | **JavaParser + JavaSymbolSolver** ★ | Full Java AST with comments and ranges, plus type and method resolution in-JVM. Tree-sitter gives syntax only (no resolution) and needs JNI on the JVM |
 | Persistence | PostgreSQL 16+ with pgvector | One store for metadata, graph, full-text (tsvector/pg_trgm) and vectors |
 | ORM / bulk writes | Spring Data JPA for metadata; **JDBC batch / `COPY`** for graph persistence | JPA is fine for CRUD but far too slow for 10⁵–10⁶ node/edge inserts |

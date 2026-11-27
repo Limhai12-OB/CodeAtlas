@@ -55,4 +55,26 @@ M9 runs after M8 but security tests are written continuously from M2.
 ## 5. Progress log
 | Date | Milestone | Notes |
 |---|---|---|
-| 2026-11-27 | M0 | Architecture docs drafted; awaiting sign-off before M1 scaffolding |
+| 2026-11-27 | M0 | Architecture docs drafted and approved |
+| 2026-11-27 | M1 | Foundation built (see M1 report below) |
+
+## 6. M1 report (2026-11-27)
+
+**Done and verified by tests**
+- Maven multi-module build (Spring Boot 4.2, Java 21): `codeatlas-analysis-engine` (framework-free, enforced by ArchUnit) and `codeatlas-app`.
+- Flyway `V1` (users, oauth_accounts, projects). Hibernate runs `ddl-auto=validate`.
+- Session-cookie auth with JSON endpoints (register, login, logout, me, csrf): session-id rotation on login, CSRF token invalidated on login, 401 (never a redirect) for anonymous API calls, deny-by-default for unrouted paths, RFC 9457 problem+json errors.
+- `GET /api/v1/projects`, owner-scoped. A cross-tenant isolation integration test passes.
+- ArchUnit module-boundary rules (`internal`/`web` private to their module; `shared` depends on no module).
+- OpenAPI contract export → generated TypeScript types; CI drift checks for both.
+- Frontend shell: dark-first design tokens, light theme, login/register, project list (honest empty state), project workspace with the spec's 8 sections as clearly labelled "not built yet" placeholders, settings (theme).
+- Tests: backend 5 unit + 10 Testcontainers integration tests; frontend 19 tests (auth flow, CSRF rotation, open-redirect guard, session expiry, projects, theme).
+- `compose.yaml`, Dockerfiles (non-root runtime), nginx with CSP and security headers, GitHub Actions CI.
+
+**Not yet verified / incomplete**
+- `docker compose up --build` end-to-end smoke test has **not been run yet**, so the Dockerfiles and nginx config are unverified.
+- CI workflow is written but has not run (no remote yet).
+- GitHub OAuth (sign-in and private repos) is deferred to M2, where it is first needed.
+- No login rate limiting yet (planned for the M9 security review).
+- Registration returns 409 for an existing email, which reveals that the account exists. Accepted for the MVP and to be revisited in M9.
+- The frontend bundle is a single 518 kB chunk. Route-level code splitting comes in M5 together with React Flow.

@@ -4,7 +4,47 @@
 
 CodeAtlas turns Java / Spring Boot repositories into interactive, evidence-backed architecture maps. Every relationship traces back to a line of source. Static analysis comes first, and AI is optional.
 
-> Status: **Phase 1 — architecture & planning.** No application code yet.
+> Status: **M1 — project foundation.** You can sign up, sign in and see your (empty) project list served by the real API. Repository import arrives in M2. See the [roadmap](docs/05-roadmap-and-risks.md).
+
+## Quick start (Docker)
+```bash
+cp .env.example .env          # set CODEATLAS_DB_PASSWORD
+docker compose up --build     # → http://localhost:3000
+```
+`docker compose --profile ai up` also starts Ollama, which won't be used until M8.
+
+## Development
+Requirements: JDK 21, Node 24, Docker (for Postgres and Testcontainers).
+
+```bash
+docker compose up postgres                         # database on 127.0.0.1:5432
+cd backend && ./mvnw -pl codeatlas-app -am spring-boot:run   # API on :8080
+cd frontend && npm install && npm run dev          # UI on :5173 (proxies /api)
+```
+Alternatively, `./mvnw -pl codeatlas-app -am spring-boot:test-run` starts the API against a throwaway Testcontainers Postgres.
+
+| Task | Command |
+|---|---|
+| Backend tests (unit + integration) | `cd backend && ./mvnw verify` |
+| Frontend checks | `cd frontend && npm run lint && npm run typecheck && npm test` |
+| Regenerate API types | `cd frontend && npm run gen:api` (after backend `verify`) |
+| API docs (dev) | http://localhost:8080/swagger-ui.html |
+
+## Repository layout
+```
+CodeAtlas/
+  backend/
+    pom.xml                        Maven parent (wrapper included)
+    codeatlas-analysis-engine/     framework-free Java analysis library
+    codeatlas-app/                 Spring Boot app (identity, projects, shared; more modules per milestone)
+      src/main/resources/db/migration/   Flyway migrations
+    Dockerfile
+  frontend/                        React + TS + Vite + Tailwind + shadcn/ui (see frontend/README.md)
+    Dockerfile, nginx.conf
+  compose.yaml                     postgres (pgvector), app, web, ollama (profile: ai)
+  docs/                            design docs
+  .github/workflows/ci.yml
+```
 
 ## Design documents
 | Doc | Contents |
@@ -15,19 +55,3 @@ CodeAtlas turns Java / Spring Boot repositories into interactive, evidence-backe
 | [04 — API contracts](docs/04-api.md) | REST + SSE endpoints and payloads |
 | [05 — Roadmap & risks](docs/05-roadmap-and-risks.md) | Milestones M0–M9, dependency graph, risk register, progress log |
 | [Decision log](docs/decisions.md) | ADRs |
-
-## Planned repository layout
-```
-CodeAtlas/
-  backend/
-    pom.xml                        parent (Maven, wrapper)
-    codeatlas-analysis-engine/     framework-free Java analysis library + fixtures
-    codeatlas-app/                 Spring Boot app (api + worker roles)
-      src/main/resources/db/migration/   Flyway
-  frontend/                        React + TS + Vite + Tailwind + shadcn/ui + XYFlow
-  infra/
-    docker-compose.yml             postgres(pgvector), app, frontend, ollama (profile: ai)
-    docker/                        Dockerfiles
-  docs/                            design docs (this folder)
-  .github/workflows/ci.yml
-```

@@ -6,6 +6,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.IntStream;
+import dev.codeatlas.engine.model.EdgeKind;
+import dev.codeatlas.engine.model.NodeKind;
+import dev.codeatlas.engine.model.Resolution;
 
 /**
  * Immutable, array-based copy of one snapshot's graph, optimised for repeated explorer projections
@@ -14,14 +17,25 @@ import java.util.stream.IntStream;
  */
 final class SnapshotGraph {
 
-    static final List<String> NODE_KINDS = List.of("MODULE", "PACKAGE", "CLASS", "INTERFACE", "ENUM", "RECORD",
-            "ANNOTATION", "METHOD", "CONSTRUCTOR", "FIELD", "EXTERNAL");
-    static final List<String> EDGE_KINDS = List.of("IMPORTS", "EXTENDS", "IMPLEMENTS", "CALLS", "REFERENCES");
-    static final List<String> RESOLUTIONS = List.of("RESOLVED", "INFERRED", "EXTERNAL");
-    static final byte MODULE = 0;
-    static final byte EXTERNAL = 10;
+    /** Byte codes are the engine enum ordinals, so the lists can never drift from the engine. */
+    static final List<String> NODE_KINDS = Arrays.stream(NodeKind.values()).map(Enum::name).toList();
+    static final List<String> EDGE_KINDS = Arrays.stream(EdgeKind.values()).map(Enum::name).toList();
+    static final List<String> RESOLUTIONS = Arrays.stream(Resolution.values()).map(Enum::name).toList();
+    static final byte MODULE = (byte) NodeKind.MODULE.ordinal();
+    static final byte PACKAGE = (byte) NodeKind.PACKAGE.ordinal();
+    static final byte EXTERNAL = (byte) NodeKind.EXTERNAL.ordinal();
+    static final byte METHOD = (byte) NodeKind.METHOD.ordinal();
+    static final byte CONSTRUCTOR = (byte) NodeKind.CONSTRUCTOR.ordinal();
+    static final byte FIELD = (byte) NodeKind.FIELD.ordinal();
+    static final byte ENDPOINT = (byte) NodeKind.ENDPOINT.ordinal();
+    static final byte TABLE = (byte) NodeKind.TABLE.ordinal();
 
-    record NodeRow(long id, Long parentId, String kind, String key, String name, String qualifiedName, boolean test) {
+    record NodeRow(long id, Long parentId, String kind, String key, String name, String qualifiedName, boolean test,
+            String role, String layer, boolean abstractType) {
+
+        NodeRow(long id, Long parentId, String kind, String key, String name, String qualifiedName, boolean test) {
+            this(id, parentId, kind, key, name, qualifiedName, test, null, null, false);
+        }
     }
 
     record EdgeRow(long source, long target, String kind, String resolution, int occurrences) {
@@ -35,6 +49,11 @@ final class SnapshotGraph {
     final String[] names;
     final String[] qualifiedNames;
     final boolean[] test;
+    /** Spring role and architectural layer of type nodes (null when none). */
+    final String[] role;
+    final String[] layer;
+    /** Interfaces, annotations and abstract classes (for the abstractness metric). */
+    final boolean[] abstractType;
     /** A test node, or a container whose every type descendant is a test (hidden with the "tests" filter). */
     final boolean[] testOnly;
     final int[] depth;
@@ -58,6 +77,9 @@ final class SnapshotGraph {
         names = new String[size];
         qualifiedNames = new String[size];
         test = new boolean[size];
+        role = new String[size];
+        layer = new String[size];
+        abstractType = new boolean[size];
         indexById = new HashMap<>(size * 2);
         for (int i = 0; i < size; i++) {
             NodeRow n = nodes.get(i);
@@ -68,6 +90,9 @@ final class SnapshotGraph {
             names[i] = n.name();
             qualifiedNames[i] = n.qualifiedName();
             test[i] = n.test();
+            role[i] = n.role();
+            layer[i] = n.layer();
+            abstractType[i] = n.abstractType();
         }
         int[] childCounts = new int[size];
         for (int i = 0; i < size; i++) {
@@ -109,7 +134,7 @@ final class SnapshotGraph {
         boolean[] hasProduction = new boolean[size];
         for (int k = size - 1; k >= 0; k--) {
             int i = order[k];
-            boolean container = kind[i] == MODULE || kind[i] == 1;
+            boolean container = kind[i] == MODULE || kind[i] == PACKAGE;
             if (!container) {
                 hasProduction[i] = !test[i];
                 testOnly[i] = test[i];
@@ -146,19 +171,89 @@ final class SnapshotGraph {
         if (e < edgeCount) {
             throw new IllegalStateException("Edges reference unknown nodes");
         }
+
+        // Compressed adjacency (edge indexes per node) for traversals: flows, dependency analysis.
+        outStart = new int[size + 1];
+        inStart = new int[size + 1];
+        for (int k = 0; k < edgeCount; k++) {
+            outStart[edgeSource[k] + 1]++;
+            inStart[edgeTarget[k] + 1]++;
+        }
+        for (int i = 0; i < size; i++) {
+            outStart[i + 1] += outStart[i];
+            inStart[i + 1] += inStart[i];
+        }
+        outEdges = new int[edgeCount];
+        inEdges = new int[edgeCount];
+        int[] outFill = Arrays.copyOf(outStart, size);
+        int[] inFill = Arrays.copyOf(inStart, size);
+        for (int k = 0; k < edgeCount; k++) {
+            outEdges[outFill[edgeSource[k]]++] = k;
+            inEdges[inFill[edgeTarget[k]]++] = k;
+        }
+    }
+
+    final int[] outStart;
+    final int[] outEdges;
+    final int[] inStart;
+    final int[] inEdges;
+
+    /** Edge indexes leaving node {@code i}. */
+    int[] out(int i) {
+        return Arrays.copyOfRange(outEdges, outStart[i], outStart[i + 1]);
+    }
+
+    /** Edge indexes entering node {@code i}. */
+    int[] in(int i) {
+        return Arrays.copyOfRange(inEdges, inStart[i], inStart[i + 1]);
+    }
+
+    /** Signature part of a member key ({@code method:a.B#run(int)} → {@code run(int)}), or null. */
+    String memberSignature(int i) {
+        int hash = keys[i].indexOf('#');
+        return hash < 0 ? null : keys[i].substring(hash + 1);
     }
 
     /** Outline order within a parent: containers, types, fields, constructors, methods, libraries. */
     static int outlineRank(byte kind) {
-        return switch (kind) {
-            case 0 -> 0;          // MODULE
-            case 1 -> 1;          // PACKAGE
-            case 9 -> 3;          // FIELD
-            case 8 -> 4;          // CONSTRUCTOR
-            case 7 -> 5;          // METHOD
-            case EXTERNAL -> 6;
-            default -> 2;         // types
-        };
+        if (kind == MODULE) {
+            return 0;
+        }
+        if (kind == PACKAGE) {
+            return 1;
+        }
+        if (kind == FIELD) {
+            return 3;
+        }
+        if (kind == CONSTRUCTOR) {
+            return 4;
+        }
+        if (kind == METHOD) {
+            return 5;
+        }
+        return kind >= EXTERNAL ? 6 : 2; // libraries, endpoints, tables / types
+    }
+
+    boolean isType(int i) {
+        return kind[i] > PACKAGE && kind[i] < METHOD;
+    }
+
+    /** Nearest ancestor-or-self of {@code i} with the given kind, or -1. */
+    int ancestorOfKind(int i, byte k) {
+        int n = i;
+        while (n >= 0 && kind[n] != k) {
+            n = parent[n];
+        }
+        return n;
+    }
+
+    /** Nearest ancestor-or-self that is a type (members roll up to their declaring type; nested types stay). */
+    int typeOf(int i) {
+        int n = i;
+        while (n >= 0 && !isType(n)) {
+            n = parent[n];
+        }
+        return n;
     }
 
     boolean isAncestor(int ancestor, int node) {
@@ -170,6 +265,6 @@ final class SnapshotGraph {
     }
 
     long approximateBytes() {
-        return (long) size * 120 + Arrays.stream(keys).mapToLong(k -> k.length() * 2L).sum() + edgeSource.length * 14L;
+        return (long) size * 140 + Arrays.stream(keys).mapToLong(k -> k.length() * 2L).sum() + edgeSource.length * 22L;
     }
 }

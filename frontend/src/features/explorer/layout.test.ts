@@ -12,6 +12,8 @@ const node = (id: number, kind: string, name: string, parentId: number | null, e
   expanded: false,
   childCount: 0,
   test: false,
+  role: null,
+  layer: null,
   ...extra,
 })
 

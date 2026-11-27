@@ -7,6 +7,7 @@ public record AnalysisMetrics(
         long inventoryMs,
         long parseMs,
         long resolveMs,
+        long frameworksMs,
         long persistMs,
         long totalMs,
         long archiveEntries,

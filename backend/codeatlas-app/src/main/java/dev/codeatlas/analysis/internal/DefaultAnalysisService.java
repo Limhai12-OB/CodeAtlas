@@ -197,7 +197,7 @@ class DefaultAnalysisService implements AnalysisService, ProjectStatusProvider, 
         var node = json.readTree(text);
         return new AnalysisMetrics(node.path("fetchMs").asLong(0), node.path("extractMs").asLong(0),
                 node.path("inventoryMs").asLong(0), node.path("parseMs").asLong(0), node.path("resolveMs").asLong(0),
-                node.path("persistMs").asLong(0), node.path("totalMs").asLong(0), node.path("archiveEntries").asLong(0),
+                node.path("frameworksMs").asLong(0), node.path("persistMs").asLong(0), node.path("totalMs").asLong(0), node.path("archiveEntries").asLong(0),
                 node.path("extractedBytes").asLong(0), node.path("graphNodes").asLong(0), node.path("graphEdges").asLong(0),
                 node.path("storedFiles").asLong(0), node.path("storedSourceBytes").asLong(0));
     }

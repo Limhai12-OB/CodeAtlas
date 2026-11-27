@@ -140,15 +140,19 @@ class PgGraphStore implements GraphStore {
         }
         Map<String, Integer> depths = new HashMap<>();
         try (Writer out = copy(pg, "COPY code_nodes (id, snapshot_id, node_key, kind, name, qualified_name, parent_id, depth, "
-                + "file_id, start_line, end_line, start_col, end_col, test, metadata) FROM STDIN (FORMAT csv)")) {
+                + "role, layer, file_id, start_line, end_line, start_col, end_col, test, metadata) FROM STDIN (FORMAT csv)")) {
             for (CodeNode n : nodes) {
                 Map<String, Object> metadata = new LinkedHashMap<>();
                 metadata.put("modifiers", n.modifiers());
                 metadata.put("annotations", n.annotations());
                 metadata.put("attributes", n.attributes());
+                if (!n.parameters().isEmpty()) {
+                    metadata.put("parameters", n.parameters());
+                }
                 var range = n.range();
                 row(out, idsByKey.get(n.key()), snapshotId, n.key(), n.kind().name(), n.name(), n.qualifiedName(),
                         n.parentKey() == null ? null : idsByKey.get(n.parentKey()), depth(n, byKey, depths),
+                        n.attributes().get("role"), n.attributes().get("layer"),
                         n.filePath() == null ? null : fileIds.get(n.filePath()),
                         range == null ? null : range.startLine(), range == null ? null : range.endLine(),
                         range == null ? null : range.startColumn(), range == null ? null : range.endColumn(),

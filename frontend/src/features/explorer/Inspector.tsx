@@ -1,6 +1,6 @@
 import { ArrowDownLeft, ArrowUpRight, ChevronRight, FileCode2, Minus, MousePointerClick, Plus, Search } from 'lucide-react'
 import { useState } from 'react'
-import { useFileContent, useNodeDetail, useRelations, type Direction, type EdgeKind, type GraphView, type ViewNode } from '@/api/graph'
+import { useFileContent, useNodeDetail, useRelations, type Direction, type GraphView, type ViewNode } from '@/api/graph'
 import { CodeView } from '@/components/CodeView'
 import { ErrorState, Spinner } from '@/components/StatusViews'
 import { Button } from '@/components/ui/button'
@@ -9,7 +9,8 @@ import { formatCount } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { KindBadge } from './canvas/KindBadge'
 import { kindLabel } from './canvas/kinds'
-import { ALL_EDGE_KINDS } from './state'
+import { Parameters } from '@/components/Parameters'
+import { EDGE_KIND_LABELS, LAYERS, roleLabel } from '@/lib/architecture'
 
 const RESOLUTION_LABEL: Record<string, { label: string; className: string }> = {
   RESOLVED: { label: 'Resolved', className: 'text-primary' },
@@ -17,13 +18,7 @@ const RESOLUTION_LABEL: Record<string, { label: string; className: string }> = {
   EXTERNAL: { label: 'Library', className: 'text-muted-foreground' },
 }
 
-const KIND_LABEL: Record<string, string> = {
-  CALLS: 'Calls',
-  REFERENCES: 'References',
-  IMPORTS: 'Imports',
-  EXTENDS: 'Extends',
-  IMPLEMENTS: 'Implements',
-}
+const KIND_LABEL = EDGE_KIND_LABELS
 
 interface SourceTarget {
   path: string
@@ -198,8 +193,10 @@ function Overview({
   childCount?: number
   onOpenSource?: () => void
 }) {
-  const { node, annotations, modifiers, attributes, outgoing, incoming } = detail
+  const { node, annotations, modifiers, attributes, parameters, outgoing, incoming } = detail
   const facts: [string, string][] = []
+  if (attributes.table) facts.push(['Table', `${attributes.table}${attributes.tableSource === '@Table' ? '' : ' (default naming)'}`])
+  if (attributes.bean === 'true') facts.push(['Bean', '@Bean factory method'])
   if (attributes.signature) facts.push(['Signature', attributes.signature])
   if (attributes.fieldType) facts.push(['Type', attributes.fieldType])
   if (attributes.typeParameters) facts.push(['Type parameters', attributes.typeParameters])
@@ -211,6 +208,18 @@ function Overview({
 
   return (
     <div className="flex flex-col gap-5 text-[13px]">
+      {node.role && (
+        <p className="flex items-center gap-2">
+          {node.layer && LAYERS[node.layer] && (
+            <span className={cn('size-2 shrink-0 rounded-full', LAYERS[node.layer].dot)} aria-hidden="true" />
+          )}
+          <span className="font-medium">Spring {roleLabel(node.role).toLowerCase()}</span>
+          {node.layer && LAYERS[node.layer] && (
+            <span className="text-muted-foreground">· {LAYERS[node.layer].label.toLowerCase()} layer</span>
+          )}
+        </p>
+      )}
+
       {attributes.javadoc && <p className="text-muted-foreground">{plainJavadoc(attributes.javadoc)}</p>}
 
       {annotations.length > 0 && (
@@ -238,6 +247,8 @@ function Overview({
           ))}
         </dl>
       )}
+
+      {parameters.length > 0 && <Parameters parameters={parameters} />}
 
       {node.location && (
         <button
@@ -355,7 +366,7 @@ function Relations({
   onOpenSource: (target: SourceTarget) => void
 }) {
   const [direction, setDirection] = useState<Direction>('out')
-  const [kinds, setKinds] = useState<EdgeKind[]>([])
+  const [kinds, setKinds] = useState<string[]>([])
   const relations = useRelations(snapshotId, nodeId, direction, kinds)
   const counts = direction === 'out' ? outgoing : incoming
   const items = relations.data?.pages.flatMap((p) => p.items) ?? []
@@ -384,7 +395,7 @@ function Relations({
         <span className="text-xs text-muted-foreground tabular-nums">{formatCount(total)}</span>
       </div>
       <div className="flex flex-wrap gap-1" aria-label="Relationship kinds">
-        {ALL_EDGE_KINDS.filter((k) => counts.some((c) => c.kind === k)).map((k) => {
+        {[...counts].sort((a, b) => b.count - a.count).map(({ kind: k, count }) => {
           const active = kinds.includes(k)
           return (
             <button
@@ -397,7 +408,7 @@ function Relations({
                 active ? 'border-primary/60 bg-primary/10 text-foreground' : 'text-muted-foreground hover:text-foreground',
               )}
             >
-              {KIND_LABEL[k]} {counts.find((c) => c.kind === k)?.count}
+              {KIND_LABEL[k] ?? k} {count}
             </button>
           )
         })}
@@ -425,7 +436,7 @@ function Relations({
                 >
                   {r.node.name}
                 </button>
-                <span className="ml-auto shrink-0 text-[10.5px] text-muted-foreground">{KIND_LABEL[r.kind]}</span>
+                <span className="ml-auto shrink-0 text-[10.5px] text-muted-foreground">{KIND_LABEL[r.kind] ?? r.kind}</span>
               </div>
               {r.via && (
                 <p className="truncate pl-5.5 font-mono text-[11px] text-muted-foreground" title={r.via.key}>

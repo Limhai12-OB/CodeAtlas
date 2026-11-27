@@ -61,6 +61,7 @@ M9 runs after M8 but security tests are written continuously from M2.
 | 2026-11-27 | M3 | Java engine core (see M3 report below) |
 | 2026-11-28 | M4 | Graph persistence and read API (see M4 report below) |
 | 2026-11-28 | M5 | Architecture Explorer (see M5 report below) |
+| 2026-11-28 | M6 | Spring + dependency intelligence (see M6 report below) |
 
 ## 6. M1 report (2026-11-27)
 
@@ -165,3 +166,23 @@ M9 runs after M8 but security tests are written continuously from M2.
 - Detail counts include test code even when tests are hidden on the canvas.
 - No keyboard navigation between canvas nodes yet (search, tabs and buttons are keyboard accessible).
 - Layout of 200–400 node views takes about 250 ms in the worker; there is no incremental layout (every expand re-lays out the view).
+
+## 11. M6 report (2026-11-28)
+
+**Exit criteria**
+- ✅ Fixture tests per Spring rule: `spring` fixture (12 files) with 7 detector tests (roles incl. Spring Data and a custom stereotype, five injection styles, endpoints with constants/arrays/nested-interface constants, dynamic path and duplicate diagnostics, parameters, tables and associations), plus golden files regenerated and reviewed (additions only).
+- ✅ Endpoints of petclinic fully listed with correct paths: analysed from GitHub on the Docker stack and compared with an independent regex scan of the stored sources: **17 / 17, none missing, none extra**, each with handler and line.
+
+**Delivered**
+- Engine: `FRAMEWORKS` stage (§4 of the engine doc), `ENDPOINT`/`TABLE` nodes, `INJECTS`/`EXPOSES`/`MAPS_TO`/`ASSOCIATES` edges, parameters on callables, `constantValue` on string constants.
+- API: endpoints, request flow, dependencies (module/package/type, metrics, cycles), dependency evidence; role/layer on node summaries and view nodes.
+- UI: API Explorer (endpoints by controller, filter, parameters with bindings, request-flow diagram linking into the explorer, dynamic-path warning); Dependencies (DSM with only non-empty cells, cycles with per-step evidence, sortable metrics, type level per package or whole project); explorer role chips, layer stripes, injection/association filters, inspector role/table/parameters.
+- Measured on mybatis-3 (14k nodes): package analysis 48 ms server time (53 units, 379 cells), type level 341 units in 2 ms; with tests (1,361 units) refused with guidance.
+- Tests: backend engine 52, app unit 69, integration 52 (new: `ArchitectureApiIT` 7, `ArchitectureQueriesTest` 4 incl. randomised SCC check against reachability); frontend 61.
+
+**Not done / known gaps**
+- Which implementation Spring actually injects is not resolved; the flow follows every implementation (marked inferred).
+- Calls to methods a repository inherits from Spring Data point at the repository type, so the flow shows "calls" without the method name.
+- In a codebase with one giant cycle (mybatis: 50 of 53 packages) the matrix is almost all red and its ordering says little; breaking the SCC into suggested cuts is M7 (architecture issues).
+- The inspector's "Depends on" totals include `exposes endpoint` / `maps to table` counts.
+- Collection injection, conditional beans, functional routes not modelled (engine doc §4).

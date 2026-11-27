@@ -10,7 +10,8 @@ export type NodeSummary = Schemas['NodeSummary']
 export type Relation = Schemas['Relation']
 export type FileContent = Schemas['FileContent']
 
-export type EdgeKind = 'CALLS' | 'REFERENCES' | 'IMPORTS' | 'EXTENDS' | 'IMPLEMENTS'
+/** Relationship kinds shown on the explorer canvas (EXPOSES and MAPS_TO lead to endpoints/tables, which it does not show). */
+export type EdgeKind = 'CALLS' | 'REFERENCES' | 'IMPORTS' | 'EXTENDS' | 'IMPLEMENTS' | 'INJECTS' | 'ASSOCIATES'
 export type Direction = 'out' | 'in'
 
 const path = (snapshotId: string) => ({ params: { path: { snapshotId } } })
@@ -46,7 +47,7 @@ export function useRelations(
   snapshotId: string | undefined,
   nodeId: number | null,
   direction: Direction,
-  kinds: EdgeKind[],
+  kinds: string[],
 ) {
   const size = 50
   return useInfiniteQuery({

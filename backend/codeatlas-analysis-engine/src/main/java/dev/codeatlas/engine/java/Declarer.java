@@ -27,6 +27,7 @@ import dev.codeatlas.engine.inventory.ProjectInventory;
 import dev.codeatlas.engine.model.AnnotationInfo;
 import dev.codeatlas.engine.model.CodeNode;
 import dev.codeatlas.engine.model.NodeKind;
+import dev.codeatlas.engine.model.ParameterInfo;
 import dev.codeatlas.engine.model.SourceRange;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -141,6 +142,7 @@ final class Declarer {
         if (type != null) {
             attributes.put("fieldType", truncate(type.asString()));
         }
+        constantValue(declaration, type).ifPresent(v -> attributes.put("constantValue", v));
         Node modifierSource = declaration instanceof VariableDeclarator v ? v.getParentNode().orElse(v) : declaration;
         graph.addNode(new CodeNode(key, NodeKind.FIELD, name, owner.fqn() + "." + name, owner.key(), unit.path(),
                 range(declaration), modifiers(modifierSource), annotations(modifierSource, unit), attributes));
@@ -170,9 +172,13 @@ final class Declarer {
         javadoc(callable).ifPresent(j -> attributes.put("javadoc", j));
         boolean varargs = !callable.getParameters().isEmpty() && callable.getParameters().getLast().orElseThrow().isVarArgs();
         String name = ctor ? owner.declaration().getNameAsString() : callable.getNameAsString();
+        List<ParameterInfo> parameters = callable.getParameters().stream()
+                .map(p -> new ParameterInfo(p.getNameAsString(), truncate(p.getType().asString()),
+                        erasure(p.getType(), p, unit), p.isVarArgs(), annotations(p, unit)))
+                .toList();
         graph.addNode(new CodeNode(unique, ctor ? NodeKind.CONSTRUCTOR : NodeKind.METHOD, name,
                 owner.fqn() + "#" + callable.getSignature().asString(), owner.key(), unit.path(), range(callable),
-                modifiers(callable), annotations(callable, unit), attributes));
+                modifiers(callable), annotations(callable, unit), attributes, parameters));
         members.addMethod(callable, new MemberIndex.MethodInfo(owner.fqn(), callable.getNameAsString(),
                 callable.getParameters().size(), varargs, unique, returnType, unit, ctor));
     }
@@ -237,6 +243,42 @@ final class Declarer {
         int end = text.indexOf(". ");
         String sentence = end > 0 ? text.substring(0, end + 1) : text;
         return truncate(sentence);
+    }
+
+    /**
+     * Value of a {@code static final String} field initialised with a literal or a concatenation of literals
+     * (used to evaluate request-mapping paths such as {@code @GetMapping(PATH)}).
+     */
+    private static java.util.Optional<String> constantValue(Node declaration, Type type) {
+        if (!(declaration instanceof VariableDeclarator v) || type == null || !type.asString().equals("String")) {
+            return java.util.Optional.empty();
+        }
+        boolean constant = v.getParentNode()
+                .filter(p -> isModifier(p, Modifier.Keyword.STATIC) && isModifier(p, Modifier.Keyword.FINAL)).isPresent()
+                || v.findAncestor(com.github.javaparser.ast.body.ClassOrInterfaceDeclaration.class)
+                        .filter(c -> c.isInterface()).isPresent(); // interface fields are implicitly static final
+        if (!constant || v.getInitializer().isEmpty()) {
+            return java.util.Optional.empty();
+        }
+        return literalString(v.getInitializer().get());
+    }
+
+    static java.util.Optional<String> literalString(com.github.javaparser.ast.expr.Expression e) {
+        if (e instanceof com.github.javaparser.ast.expr.StringLiteralExpr s) {
+            return java.util.Optional.of(s.asString());
+        }
+        if (e instanceof com.github.javaparser.ast.expr.BinaryExpr b
+                && b.getOperator() == com.github.javaparser.ast.expr.BinaryExpr.Operator.PLUS) {
+            var left = literalString(b.getLeft());
+            var right = literalString(b.getRight());
+            if (left.isPresent() && right.isPresent()) {
+                return java.util.Optional.of(left.get() + right.get());
+            }
+        }
+        if (e instanceof com.github.javaparser.ast.expr.EnclosedExpr enclosed) {
+            return literalString(enclosed.getInner());
+        }
+        return java.util.Optional.empty();
     }
 
     static SourceRange range(Node node) {

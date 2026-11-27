@@ -28,7 +28,7 @@ export function snapshot(overrides: Partial<SnapshotView> = {}): SnapshotView {
     id: SNAPSHOT_ID,
     projectId: PROJECT_ID,
     status: 'COMPLETED',
-    stages: ['FETCH', 'EXTRACT', 'INVENTORY', 'PARSE', 'RESOLVE', 'PERSIST'],
+    stages: ['FETCH', 'EXTRACT', 'INVENTORY', 'PARSE', 'RESOLVE', 'FRAMEWORKS', 'PERSIST'],
     progress: { stage: null, done: 0, total: -1, message: null },
     cancelRequested: false,
     ref: 'main',
@@ -59,7 +59,7 @@ export const inventory: InventorySummary = {
   ],
   skipped: { count: 0, byReason: [], sample: [] },
   excluded: { count: 0, sample: [] },
-  stagesCompleted: ['INVENTORY', 'PARSE', 'RESOLVE'],
+  stagesCompleted: ['INVENTORY', 'PARSE', 'RESOLVE', 'FRAMEWORKS'],
   limitations: ['.gitignore rules are not applied.'],
 }
 
@@ -105,6 +105,7 @@ export function detail(view: SnapshotView = snapshot()): SnapshotDetail {
             inventoryMs: 120,
             parseMs: 240,
             resolveMs: 210,
+            frameworksMs: 12,
             persistMs: 81,
             totalMs: 5100,
             archiveEntries: 180,

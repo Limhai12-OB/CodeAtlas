@@ -16,7 +16,8 @@
     "annotations" : [ ],
     "attributes" : {
       "fieldType" : "Greeter"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "method:com.acme.api.Greeter#greet(java.lang.String)",
     "kind" : "METHOD",
@@ -35,7 +36,14 @@
     "attributes" : {
       "returnType" : "String",
       "signature" : "greet(String name): String"
-    }
+    },
+    "parameters" : [ {
+      "name" : "name",
+      "type" : "String",
+      "resolvedType" : "java.lang.String",
+      "varArgs" : false,
+      "annotations" : [ ]
+    } ]
   }, {
     "key" : "method:com.acme.api.Greeter.Default#greet(java.lang.String)",
     "kind" : "METHOD",
@@ -58,7 +66,14 @@
     "attributes" : {
       "returnType" : "String",
       "signature" : "greet(String name): String"
-    }
+    },
+    "parameters" : [ {
+      "name" : "name",
+      "type" : "String",
+      "resolvedType" : "java.lang.String",
+      "varArgs" : false,
+      "annotations" : [ ]
+    } ]
   }, {
     "key" : "method:com.acme.client.Client#run()",
     "kind" : "METHOD",
@@ -77,7 +92,8 @@
     "attributes" : {
       "returnType" : "String",
       "signature" : "run(): String"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "module:.",
     "kind" : "MODULE",
@@ -91,7 +107,8 @@
     "attributes" : {
       "buildSystem" : "MAVEN",
       "path" : ""
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "module:api",
     "kind" : "MODULE",
@@ -105,7 +122,8 @@
     "attributes" : {
       "buildSystem" : "MAVEN",
       "path" : "api"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "module:client",
     "kind" : "MODULE",
@@ -119,7 +137,8 @@
     "attributes" : {
       "buildSystem" : "MAVEN",
       "path" : "client"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "package:com.acme.api@api",
     "kind" : "PACKAGE",
@@ -130,7 +149,8 @@
     "range" : null,
     "modifiers" : [ ],
     "annotations" : [ ],
-    "attributes" : { }
+    "attributes" : { },
+    "parameters" : [ ]
   }, {
     "key" : "package:com.acme.client@client",
     "kind" : "PACKAGE",
@@ -141,7 +161,8 @@
     "range" : null,
     "modifiers" : [ ],
     "annotations" : [ ],
-    "attributes" : { }
+    "attributes" : { },
+    "parameters" : [ ]
   }, {
     "key" : "package:com.acme.common@api",
     "kind" : "PACKAGE",
@@ -152,7 +173,8 @@
     "range" : null,
     "modifiers" : [ ],
     "annotations" : [ ],
-    "attributes" : { }
+    "attributes" : { },
+    "parameters" : [ ]
   }, {
     "key" : "package:com.acme.common@client",
     "kind" : "PACKAGE",
@@ -163,7 +185,8 @@
     "range" : null,
     "modifiers" : [ ],
     "annotations" : [ ],
-    "attributes" : { }
+    "attributes" : { },
+    "parameters" : [ ]
   }, {
     "key" : "type:com.acme.api.Greeter",
     "kind" : "INTERFACE",
@@ -181,7 +204,8 @@
     "annotations" : [ ],
     "attributes" : {
       "test" : "false"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "type:com.acme.api.Greeter.Default",
     "kind" : "CLASS",
@@ -200,7 +224,8 @@
     "attributes" : {
       "nested" : "true",
       "test" : "false"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "type:com.acme.client.Client",
     "kind" : "CLASS",
@@ -218,7 +243,8 @@
     "annotations" : [ ],
     "attributes" : {
       "test" : "false"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "type:com.acme.common.Util",
     "kind" : "CLASS",
@@ -236,7 +262,8 @@
     "annotations" : [ ],
     "attributes" : {
       "test" : "false"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "type:com.acme.common.Util@client:client/src/main/java/com/acme/common/Util.java",
     "kind" : "CLASS",
@@ -254,7 +281,8 @@
     "annotations" : [ ],
     "attributes" : {
       "test" : "false"
-    }
+    },
+    "parameters" : [ ]
   } ],
   "edges" : [ {
     "sourceKey" : "field:com.acme.client.Client#greeter",

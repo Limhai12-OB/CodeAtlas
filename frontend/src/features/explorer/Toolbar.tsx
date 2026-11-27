@@ -7,15 +7,10 @@ import { Label } from '@/components/ui/label'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { formatCount, formatDateTime, shortSha } from '@/lib/format'
+import { EDGE_KIND_LABELS } from '@/lib/architecture'
 import { ALL_EDGE_KINDS, DEFAULT_EDGE_KINDS, type ExplorerParams } from './state'
 
-const KIND_LABELS: Record<EdgeKind, string> = {
-  CALLS: 'Calls',
-  REFERENCES: 'References',
-  EXTENDS: 'Extends',
-  IMPLEMENTS: 'Implements',
-  IMPORTS: 'Imports',
-}
+const KIND_LABELS = EDGE_KIND_LABELS as Record<EdgeKind, string>
 
 interface Props {
   params: ExplorerParams

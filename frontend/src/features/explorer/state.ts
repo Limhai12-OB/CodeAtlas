@@ -87,9 +87,17 @@ export const useExplorerStore = create<ExplorerStore>()((set, get) => ({
   },
 }))
 
-export const ALL_EDGE_KINDS: EdgeKind[] = ['CALLS', 'REFERENCES', 'EXTENDS', 'IMPLEMENTS', 'IMPORTS']
+export const ALL_EDGE_KINDS: EdgeKind[] = [
+  'CALLS',
+  'REFERENCES',
+  'EXTENDS',
+  'IMPLEMENTS',
+  'INJECTS',
+  'ASSOCIATES',
+  'IMPORTS',
+]
 /** Imports mostly duplicate references and add noise, so they start hidden. */
-export const DEFAULT_EDGE_KINDS: EdgeKind[] = ['CALLS', 'REFERENCES', 'EXTENDS', 'IMPLEMENTS']
+export const DEFAULT_EDGE_KINDS: EdgeKind[] = ALL_EDGE_KINDS.filter((k) => k !== 'IMPORTS')
 
 export type LayoutDirection = 'RIGHT' | 'DOWN'
 

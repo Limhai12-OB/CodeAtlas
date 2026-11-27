@@ -23,13 +23,19 @@ public final class GraphViews {
             @Schema(nullable = true) Long parentId,
             int childCount,
             boolean test,
-            @Schema(nullable = true) SourceLocation location) {
+            @Schema(nullable = true) SourceLocation location,
+            @Schema(nullable = true, description = "Spring role (CONTROLLER, SERVICE, REPOSITORY, ENTITY, ...)") String role,
+            @Schema(nullable = true, description = "Architectural layer (web, service, persistence, domain, config, component)") String layer) {
     }
 
     public record NodeRef(long id, String key, String kind, String name) {
     }
 
     public record AnnotationView(String name, String qualifiedName, Map<String, String> attributes) {
+    }
+
+    /** A method or constructor parameter; {@code resolvedType} is the erased fully qualified type when known. */
+    public record ParameterView(String name, String type, String resolvedType, boolean varArgs, List<AnnotationView> annotations) {
     }
 
     public record RelationCount(String kind, long count) {
@@ -44,6 +50,7 @@ public final class GraphViews {
             List<String> modifiers,
             List<AnnotationView> annotations,
             Map<String, String> attributes,
+            List<ParameterView> parameters,
             List<RelationCount> outgoing,
             List<RelationCount> incoming) {
     }
@@ -107,7 +114,8 @@ public final class GraphViews {
      * @param childCount children that pass the current filters (0 = not expandable)
      */
     public record ViewNode(long id, String key, String kind, String name, @Schema(nullable = true) String qualifiedName,
-            @Schema(nullable = true) Long parentId, boolean expanded, int childCount, boolean test) {
+            @Schema(nullable = true) Long parentId, boolean expanded, int childCount, boolean test,
+            @Schema(nullable = true) String role, @Schema(nullable = true) String layer) {
     }
 
     /**

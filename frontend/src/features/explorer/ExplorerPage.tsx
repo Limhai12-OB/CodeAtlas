@@ -2,11 +2,10 @@ import { useQueryClient } from '@tanstack/react-query'
 import { ReactFlowProvider } from '@xyflow/react'
 import { Network } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router'
-import { useAnalysisHistory, type SnapshotView } from '@/api/analyses'
+import { type SnapshotView } from '@/api/analyses'
 import { fetchNodeDetail, useGraphView, type GraphView, type NodeSummary } from '@/api/graph'
+import { SnapshotGate } from '@/components/SnapshotGate'
 import { ErrorState, Spinner } from '@/components/StatusViews'
-import { Button } from '@/components/ui/button'
 import { ExplorerCanvas } from './canvas/ExplorerCanvas'
 import { Inspector } from './Inspector'
 import { computeLayout, type Layout } from './layout'
@@ -16,37 +15,14 @@ import { useExplorerParams, useExplorerStore, type LayoutDirection } from './sta
 
 /** Architecture Explorer: picks the snapshot (latest completed by default) and hosts the explorer. */
 export function ExplorerPage() {
-  const { projectId } = useParams()
-  const history = useAnalysisHistory(projectId!)
-  const [params] = useExplorerParams()
-
-  if (history.isPending) {
-    return (
-      <div className="grid h-full place-items-center">
-        <Spinner />
-      </div>
-    )
-  }
-  if (history.isError) return <ErrorState message={history.error.message} onRetry={() => history.refetch()} />
-
-  const completed = history.data.filter((s) => s.status === 'COMPLETED')
-  const snapshot = completed.find((s) => s.id === params.snapshot) ?? completed[0]
-  if (!snapshot) {
-    return (
-      <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
-        <Network className="size-6 text-muted-foreground" aria-hidden="true" />
-        <p className="font-medium">No completed analysis yet</p>
-        <p className="max-w-sm text-muted-foreground">The explorer shows the code graph of a completed analysis.</p>
-        <Button asChild size="sm" variant="outline">
-          <Link to={`/p/${projectId}/history`}>Go to Analysis History</Link>
-        </Button>
-      </div>
-    )
-  }
   return (
-    <ReactFlowProvider>
-      <Explorer key={snapshot.id} snapshot={snapshot} snapshots={completed} />
-    </ReactFlowProvider>
+    <SnapshotGate icon={Network} emptyText="The explorer shows the code graph of a completed analysis.">
+      {(snapshot, completed) => (
+        <ReactFlowProvider>
+          <Explorer key={snapshot.id} snapshot={snapshot} snapshots={completed} />
+        </ReactFlowProvider>
+      )}
+    </SnapshotGate>
   )
 }
 

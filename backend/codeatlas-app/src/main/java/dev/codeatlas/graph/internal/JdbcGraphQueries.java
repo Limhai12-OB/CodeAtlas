@@ -10,6 +10,7 @@ import dev.codeatlas.graph.api.GraphViews.ViewRequest;
 import dev.codeatlas.graph.api.GraphViews.NodeDetail;
 import dev.codeatlas.graph.api.GraphViews.NodeRef;
 import dev.codeatlas.graph.api.GraphViews.NodeSummary;
+import dev.codeatlas.graph.api.GraphViews.ParameterView;
 import dev.codeatlas.graph.api.GraphViews.Relation;
 import dev.codeatlas.graph.api.GraphViews.RelationCount;
 import dev.codeatlas.graph.api.GraphViews.RelationPage;
@@ -41,22 +42,21 @@ import tools.jackson.databind.json.JsonMapper;
 @Transactional(readOnly = true)
 class JdbcGraphQueries implements GraphQueryService {
 
-    static final Set<String> EDGE_KINDS = Set.of("IMPORTS", "EXTENDS", "IMPLEMENTS", "CALLS", "REFERENCES");
-    static final Set<String> NODE_KINDS = Set.of("MODULE", "PACKAGE", "CLASS", "INTERFACE", "ENUM", "RECORD",
-            "ANNOTATION", "METHOD", "CONSTRUCTOR", "FIELD", "EXTERNAL");
+    static final Set<String> EDGE_KINDS = Set.copyOf(SnapshotGraph.EDGE_KINDS);
+    static final Set<String> NODE_KINDS = Set.copyOf(SnapshotGraph.NODE_KINDS);
 
     /** Outline order: containers, types, then fields, constructors, methods (like an IDE). */
     private static final String KIND_ORDER = """
             CASE n.kind WHEN 'MODULE' THEN 0 WHEN 'PACKAGE' THEN 1 WHEN 'FIELD' THEN 3 WHEN 'CONSTRUCTOR' THEN 4
                         WHEN 'METHOD' THEN 5 WHEN 'EXTERNAL' THEN 6 ELSE 2 END""";
 
-    private static final String SUMMARY_COLUMNS = """
-            n.id, n.node_key, n.kind, n.name, n.qualified_name, n.parent_id, n.test, n.start_line, n.end_line,
+    static final String SUMMARY_COLUMNS = """
+            n.id, n.node_key, n.kind, n.name, n.qualified_name, n.parent_id, n.test, n.start_line, n.end_line, n.role, n.layer,
             f.path AS file_path,
             (SELECT count(*) FROM code_nodes c WHERE c.snapshot_id = n.snapshot_id AND c.parent_id = n.id) AS child_count
             """;
 
-    private static final String FROM_NODES = " FROM code_nodes n LEFT JOIN source_files f ON f.id = n.file_id ";
+    static final String FROM_NODES = " FROM code_nodes n LEFT JOIN source_files f ON f.id = n.file_id ";
 
     /** A node and everything it contains (members of a type, types of a package, ...). */
     private static final String SUBTREE = """
@@ -111,11 +111,17 @@ class JdbcGraphQueries implements GraphQueryService {
         List<String> modifiers = new ArrayList<>();
         metadata.path("modifiers").forEach(m -> modifiers.add(m.asString()));
         List<AnnotationView> annotations = new ArrayList<>();
-        metadata.path("annotations").forEach(a -> annotations.add(new AnnotationView(a.path("name").asString(),
-                a.path("qualifiedName").asString(), stringMap(a.path("attributes")))));
+        metadata.path("annotations").forEach(a -> annotations.add(annotation(a)));
+        List<ParameterView> parameters = new ArrayList<>();
+        metadata.path("parameters").forEach(p -> {
+            List<AnnotationView> pa = new ArrayList<>();
+            p.path("annotations").forEach(a -> pa.add(annotation(a)));
+            parameters.add(new ParameterView(p.path("name").asString(), p.path("type").asString(),
+                    p.path("resolvedType").asString(), p.path("varArgs").asBoolean(), pa));
+        });
 
         return new NodeDetail(node, ancestors(snapshotId, node.parentId()), modifiers, annotations,
-                stringMap(metadata.path("attributes")), relationCounts(snapshotId, nodeId, "source_id", "target_id"),
+                stringMap(metadata.path("attributes")), parameters, relationCounts(snapshotId, nodeId, "source_id", "target_id"),
                 relationCounts(snapshotId, nodeId, "target_id", "source_id"));
     }
 
@@ -179,7 +185,8 @@ class JdbcGraphQueries implements GraphQueryService {
             where.append(" AND n.kind IN (:kinds)");
         }
         if (!includeExternal) {
-            where.append(" AND n.kind <> 'EXTERNAL'");
+            // Libraries, endpoints and tables have no place in the containment tree the explorer reveals into.
+            where.append(" AND n.kind NOT IN ('EXTERNAL', 'ENDPOINT', 'TABLE')");
         }
         var spec = jdbc.sql("SELECT " + SUMMARY_COLUMNS + FROM_NODES + where + """
                          ORDER BY CASE WHEN lower(n.name) = lower(:q) THEN 0
@@ -278,14 +285,19 @@ class JdbcGraphQueries implements GraphQueryService {
                 .query((rs, i) -> new RelationCount(rs.getString("kind"), rs.getLong("c"))).list();
     }
 
-    private static NodeSummary summary(ResultSet rs, int rowNum) throws SQLException {
+    static NodeSummary summary(ResultSet rs, int rowNum) throws SQLException {
         String path = rs.getString("file_path");
         Integer start = (Integer) rs.getObject("start_line");
         Integer end = (Integer) rs.getObject("end_line");
         Object parent = rs.getObject("parent_id");
         return new NodeSummary(rs.getLong("id"), rs.getString("node_key"), rs.getString("kind"), rs.getString("name"),
                 rs.getString("qualified_name"), parent == null ? null : ((Number) parent).longValue(),
-                rs.getInt("child_count"), rs.getBoolean("test"), path == null ? null : new SourceLocation(path, start, end));
+                rs.getInt("child_count"), rs.getBoolean("test"), path == null ? null : new SourceLocation(path, start, end),
+                rs.getString("role"), rs.getString("layer"));
+    }
+
+    private static AnnotationView annotation(JsonNode a) {
+        return new AnnotationView(a.path("name").asString(), a.path("qualifiedName").asString(), stringMap(a.path("attributes")));
     }
 
     private static Map<String, String> stringMap(JsonNode node) {

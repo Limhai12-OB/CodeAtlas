@@ -292,6 +292,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/snapshots/{snapshotId}/endpoints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["endpoints"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/snapshots/{snapshotId}/endpoints/{endpointId}/flow": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["flow"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/snapshots/{snapshotId}/dependencies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["dependencies"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/snapshots/{snapshotId}/dependencies/evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["dependencyEvidence"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ingestion/capabilities": {
         parameters: {
             query?: never;
@@ -394,6 +458,8 @@ export interface components {
             /** Format: int32 */
             childCount: number;
             test: boolean;
+            role: string | null;
+            layer: string | null;
         };
         Progress: {
             stage: string | null;
@@ -503,6 +569,8 @@ export interface components {
             parseMs: number;
             /** Format: int64 */
             resolveMs: number;
+            /** Format: int64 */
+            frameworksMs: number;
             /** Format: int64 */
             persistMs: number;
             /** Format: int64 */
@@ -677,6 +745,10 @@ export interface components {
             childCount: number;
             test: boolean;
             location: components["schemas"]["SourceLocation"] | null;
+            /** @description Spring role (CONTROLLER, SERVICE, REPOSITORY, ENTITY, ...) */
+            role: string | null;
+            /** @description Architectural layer (web, service, persistence, domain, config, component) */
+            layer: string | null;
         };
         SourceLocation: {
             path: string;
@@ -700,6 +772,7 @@ export interface components {
             attributes: {
                 [key: string]: string;
             };
+            parameters: components["schemas"]["ParameterView"][];
             outgoing: components["schemas"]["RelationCount"][];
             incoming: components["schemas"]["RelationCount"][];
         };
@@ -709,6 +782,13 @@ export interface components {
             key: string;
             kind: string;
             name: string;
+        };
+        ParameterView: {
+            name: string;
+            type: string;
+            resolvedType: string;
+            varArgs: boolean;
+            annotations: components["schemas"]["AnnotationView"][];
         };
         RelationCount: {
             kind: string;
@@ -763,6 +843,113 @@ export interface components {
             endLine: number;
             text: string;
             truncated: boolean;
+        };
+        EndpointView: {
+            /** Format: int64 */
+            id: number;
+            httpMethod: string;
+            path: string;
+            dynamicPath: boolean;
+            consumes: string | null;
+            produces: string | null;
+            handler: components["schemas"]["NodeSummary"];
+            controller: components["schemas"]["NodeRef"];
+        };
+        FlowEdge: {
+            /** Format: int64 */
+            source: number;
+            /** Format: int64 */
+            target: number;
+            kind: string;
+            methods: string[];
+            inferred: boolean;
+        };
+        FlowNode: {
+            /** Format: int64 */
+            id: number;
+            key: string;
+            kind: string;
+            name: string;
+            qualifiedName: string | null;
+            role: string | null;
+            layer: string | null;
+            /** Format: int32 */
+            step: number;
+        };
+        FlowView: {
+            endpoint: components["schemas"]["EndpointView"];
+            nodes: components["schemas"]["FlowNode"][];
+            edges: components["schemas"]["FlowEdge"][];
+            truncated: boolean;
+        };
+        DependencyCell: {
+            /** Format: int64 */
+            source: number;
+            /** Format: int64 */
+            target: number;
+            /** Format: int32 */
+            relationships: number;
+            /** Format: int32 */
+            occurrences: number;
+            kinds: {
+                [key: string]: number;
+            };
+            inCycle: boolean;
+        };
+        DependencyCycle: {
+            members: number[];
+            path: number[];
+        };
+        DependencyUnit: {
+            /** Format: int64 */
+            id: number;
+            key: string;
+            kind: string;
+            name: string;
+            qualifiedName: string | null;
+            /** Format: int32 */
+            types: number;
+            /** Format: int32 */
+            abstractTypes: number;
+            /** Format: int32 */
+            afferent: number;
+            /** Format: int32 */
+            efferent: number;
+            /** Format: double */
+            instability: number | null;
+            /** Format: double */
+            abstractness: number;
+            /** Format: double */
+            distance: number | null;
+            /** Format: int32 */
+            cycle: number;
+        };
+        DependencyView: {
+            /** @enum {string} */
+            level: "MODULE" | "PACKAGE" | "TYPE";
+            units: components["schemas"]["DependencyUnit"][];
+            cells: components["schemas"]["DependencyCell"][];
+            cycles: components["schemas"]["DependencyCycle"][];
+            /** Format: int64 */
+            elapsedMicros: number;
+        };
+        DependencyEvidence: {
+            from: components["schemas"]["NodeSummary"];
+            to: components["schemas"]["NodeSummary"];
+            kind: string;
+            resolution: string;
+            /** Format: int32 */
+            occurrences: number;
+            evidence: components["schemas"]["EvidenceView"][];
+        };
+        DependencyEvidencePage: {
+            items: components["schemas"]["DependencyEvidence"][];
+            /** Format: int64 */
+            total: number;
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
         };
         Capabilities: {
             localImportEnabled: boolean;
@@ -1314,6 +1501,107 @@ export interface operations {
                 };
                 content: {
                     "text/event-stream": components["schemas"]["SnapshotView"];
+                };
+            };
+        };
+    };
+    endpoints: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                snapshotId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EndpointView"][];
+                };
+            };
+        };
+    };
+    flow: {
+        parameters: {
+            query?: {
+                steps?: number;
+            };
+            header?: never;
+            path: {
+                snapshotId: string;
+                endpointId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlowView"];
+                };
+            };
+        };
+    };
+    dependencies: {
+        parameters: {
+            query?: {
+                level?: "MODULE" | "PACKAGE" | "TYPE";
+                scope?: number;
+                includeTests?: boolean;
+            };
+            header?: never;
+            path: {
+                snapshotId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DependencyView"];
+                };
+            };
+        };
+    };
+    dependencyEvidence: {
+        parameters: {
+            query: {
+                source: number;
+                target: number;
+                includeTests?: boolean;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                snapshotId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DependencyEvidencePage"];
                 };
             };
         };

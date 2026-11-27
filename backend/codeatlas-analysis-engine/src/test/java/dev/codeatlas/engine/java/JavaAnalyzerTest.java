@@ -294,7 +294,7 @@ class JavaAnalyzerTest {
                 }
             };
             new JavaAnalyzer(JavaAnalyzer.Config.defaults()).analyze(root, inventory, listener, () -> false);
-            assertThat(stages).containsExactly("PARSE", "RESOLVE");
+            assertThat(stages).containsExactly("PARSE", "RESOLVE", "FRAMEWORKS");
 
             assertThatThrownBy(() -> new JavaAnalyzer(JavaAnalyzer.Config.defaults())
                     .analyze(root, inventory, AnalysisListener.NONE, () -> true))

@@ -20,11 +20,11 @@ vi.mock('@/components/CodeView', () => ({
 
 // module 1 > packages 2 (com.acme.shop.web) and 3 (com.acme.shop.domain); 2 > A (4), 3 > B (5); A has member run (6)
 const N = {
-  module: { id: 1, key: 'module:.', kind: 'MODULE', name: 'shop', qualifiedName: 'shop', parentId: null, childCount: 2 },
-  web: { id: 2, key: 'package:web', kind: 'PACKAGE', name: 'com.acme.shop.web', qualifiedName: 'com.acme.shop.web', parentId: 1, childCount: 1 },
-  domain: { id: 3, key: 'package:domain', kind: 'PACKAGE', name: 'com.acme.shop.domain', qualifiedName: 'com.acme.shop.domain', parentId: 1, childCount: 1 },
-  a: { id: 4, key: 'type:com.acme.shop.web.A', kind: 'CLASS', name: 'A', qualifiedName: 'com.acme.shop.web.A', parentId: 2, childCount: 1 },
-  b: { id: 5, key: 'type:com.acme.shop.domain.Bee', kind: 'CLASS', name: 'Bee', qualifiedName: 'com.acme.shop.domain.Bee', parentId: 3, childCount: 0 },
+  module: { id: 1, key: 'module:.', kind: 'MODULE', name: 'shop', qualifiedName: 'shop', parentId: null, childCount: 2, role: null, layer: null },
+  web: { id: 2, key: 'package:web', kind: 'PACKAGE', name: 'com.acme.shop.web', qualifiedName: 'com.acme.shop.web', parentId: 1, childCount: 1, role: null, layer: null },
+  domain: { id: 3, key: 'package:domain', kind: 'PACKAGE', name: 'com.acme.shop.domain', qualifiedName: 'com.acme.shop.domain', parentId: 1, childCount: 1, role: null, layer: null },
+  a: { id: 4, key: 'type:com.acme.shop.web.A', kind: 'CLASS', name: 'A', qualifiedName: 'com.acme.shop.web.A', parentId: 2, childCount: 1, role: 'CONTROLLER', layer: 'web' },
+  b: { id: 5, key: 'type:com.acme.shop.domain.Bee', kind: 'CLASS', name: 'Bee', qualifiedName: 'com.acme.shop.domain.Bee', parentId: 3, childCount: 0, role: 'ENTITY', layer: 'domain' },
 }
 
 function viewFor(request: ViewRequest, overrides: Partial<GraphView> = {}): GraphView {
@@ -55,6 +55,8 @@ const detailOfA: NodeDetail = {
     childCount: 1,
     test: false,
     location: { path: 'src/main/java/com/acme/shop/web/A.java', startLine: 5, endLine: 20 },
+    role: 'CONTROLLER',
+    layer: 'web',
   },
   ancestors: [
     { id: 1, key: 'module:.', kind: 'MODULE', name: 'shop' },
@@ -62,7 +64,8 @@ const detailOfA: NodeDetail = {
   ],
   modifiers: ['public'],
   annotations: [{ name: 'RestController', qualifiedName: 'org.springframework.web.bind.annotation.RestController', attributes: {} }],
-  attributes: { test: 'false', javadoc: 'Entry point for {@link Bee} orders.' },
+  attributes: { test: 'false', javadoc: 'Entry point for {@link Bee} orders.', role: 'CONTROLLER', layer: 'web' },
+  parameters: [],
   outgoing: [{ kind: 'CALLS', count: 3 }],
   incoming: [],
 }
@@ -141,7 +144,7 @@ describe('architecture explorer', () => {
     expect(screen.getByText('domain')).toBeInTheDocument()
     expect(requests[0]!.expanded).toEqual([])
     await waitFor(() => expect(requests.some((r) => r.expanded?.includes(1))).toBe(true))
-    expect(requests.at(-1)!.edgeKinds).toEqual(['CALLS', 'EXTENDS', 'IMPLEMENTS', 'REFERENCES']) // imports start hidden
+    expect(requests.at(-1)!.edgeKinds).toEqual(['ASSOCIATES', 'CALLS', 'EXTENDS', 'IMPLEMENTS', 'INJECTS', 'REFERENCES']) // imports start hidden
     expect(await screen.findByText(/3 nodes · 1 links/)).toBeInTheDocument()
   })
 

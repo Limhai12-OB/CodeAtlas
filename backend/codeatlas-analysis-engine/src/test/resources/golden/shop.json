@@ -16,7 +16,8 @@
     "annotations" : [ ],
     "attributes" : {
       "signature" : "Preconditions()"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "ctor:com.acme.shop.order.OrderNotFoundException#<init>(long)",
     "kind" : "CONSTRUCTOR",
@@ -34,7 +35,14 @@
     "annotations" : [ ],
     "attributes" : {
       "signature" : "OrderNotFoundException(long id)"
-    }
+    },
+    "parameters" : [ {
+      "name" : "id",
+      "type" : "long",
+      "resolvedType" : "long",
+      "varArgs" : false,
+      "annotations" : [ ]
+    } ]
   }, {
     "key" : "ctor:com.acme.shop.order.OrderServiceImpl#<init>(com.acme.shop.order.OrderRepository,com.acme.shop.payment.PaymentGateway)",
     "kind" : "CONSTRUCTOR",
@@ -52,7 +60,20 @@
     "annotations" : [ ],
     "attributes" : {
       "signature" : "OrderServiceImpl(OrderRepository repository, PaymentGateway payments)"
-    }
+    },
+    "parameters" : [ {
+      "name" : "repository",
+      "type" : "OrderRepository",
+      "resolvedType" : "com.acme.shop.order.OrderRepository",
+      "varArgs" : false,
+      "annotations" : [ ]
+    }, {
+      "name" : "payments",
+      "type" : "PaymentGateway",
+      "resolvedType" : "com.acme.shop.payment.PaymentGateway",
+      "varArgs" : false,
+      "annotations" : [ ]
+    } ]
   }, {
     "key" : "ctor:com.acme.shop.web.OrderController#<init>(com.acme.shop.order.OrderService)",
     "kind" : "CONSTRUCTOR",
@@ -70,7 +91,60 @@
     "annotations" : [ ],
     "attributes" : {
       "signature" : "OrderController(OrderService orders)"
-    }
+    },
+    "parameters" : [ {
+      "name" : "orders",
+      "type" : "OrderService",
+      "resolvedType" : "com.acme.shop.order.OrderService",
+      "varArgs" : false,
+      "annotations" : [ ]
+    } ]
+  }, {
+    "key" : "endpoint:GET /api/orders/{id}",
+    "kind" : "ENDPOINT",
+    "name" : "GET /api/orders/{id}",
+    "qualifiedName" : "GET /api/orders/{id}",
+    "parentKey" : null,
+    "filePath" : "src/main/java/com/acme/shop/web/OrderController.java",
+    "range" : {
+      "startLine" : 30,
+      "startColumn" : 5,
+      "endLine" : 33,
+      "endColumn" : 5
+    },
+    "modifiers" : [ ],
+    "annotations" : [ ],
+    "attributes" : {
+      "controller" : "type:com.acme.shop.web.OrderController",
+      "handler" : "method:com.acme.shop.web.OrderController#get(long)",
+      "httpMethod" : "GET",
+      "path" : "/api/orders/{id}",
+      "responseBody" : "true"
+    },
+    "parameters" : [ ]
+  }, {
+    "key" : "endpoint:POST /api/orders",
+    "kind" : "ENDPOINT",
+    "name" : "POST /api/orders",
+    "qualifiedName" : "POST /api/orders",
+    "parentKey" : null,
+    "filePath" : "src/main/java/com/acme/shop/web/OrderController.java",
+    "range" : {
+      "startLine" : 21,
+      "startColumn" : 5,
+      "endLine" : 28,
+      "endColumn" : 5
+    },
+    "modifiers" : [ ],
+    "annotations" : [ ],
+    "attributes" : {
+      "controller" : "type:com.acme.shop.web.OrderController",
+      "handler" : "method:com.acme.shop.web.OrderController#place(com.acme.shop.order.PlaceOrderCommand)",
+      "httpMethod" : "POST",
+      "path" : "/api/orders",
+      "responseBody" : "true"
+    },
+    "parameters" : [ ]
   }, {
     "key" : "external:com.stripe.Charge",
     "kind" : "EXTERNAL",
@@ -83,7 +157,8 @@
     "annotations" : [ ],
     "attributes" : {
       "package" : "com.stripe"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "external:jakarta.persistence.Entity",
     "kind" : "EXTERNAL",
@@ -96,7 +171,8 @@
     "annotations" : [ ],
     "attributes" : {
       "package" : "jakarta.persistence"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "external:lombok.Getter",
     "kind" : "EXTERNAL",
@@ -109,7 +185,8 @@
     "annotations" : [ ],
     "attributes" : {
       "package" : "lombok"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "external:lombok.RequiredArgsConstructor",
     "kind" : "EXTERNAL",
@@ -122,7 +199,8 @@
     "annotations" : [ ],
     "attributes" : {
       "package" : "lombok"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "external:org.assertj.core.api.Assertions",
     "kind" : "EXTERNAL",
@@ -135,7 +213,8 @@
     "annotations" : [ ],
     "attributes" : {
       "package" : "org.assertj.core.api"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "external:org.junit.jupiter.api.Test",
     "kind" : "EXTERNAL",
@@ -148,7 +227,8 @@
     "annotations" : [ ],
     "attributes" : {
       "package" : "org.junit.jupiter.api"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "external:org.slf4j.Logger",
     "kind" : "EXTERNAL",
@@ -161,7 +241,8 @@
     "annotations" : [ ],
     "attributes" : {
       "package" : "org.slf4j"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "external:org.slf4j.LoggerFactory",
     "kind" : "EXTERNAL",
@@ -174,7 +255,8 @@
     "annotations" : [ ],
     "attributes" : {
       "package" : "org.slf4j"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "external:org.springframework.data.jpa.repository.JpaRepository",
     "kind" : "EXTERNAL",
@@ -187,7 +269,8 @@
     "annotations" : [ ],
     "attributes" : {
       "package" : "org.springframework.data.jpa.repository"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "external:org.springframework.http.ResponseEntity",
     "kind" : "EXTERNAL",
@@ -200,7 +283,8 @@
     "annotations" : [ ],
     "attributes" : {
       "package" : "org.springframework.http"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "external:org.springframework.stereotype.Service",
     "kind" : "EXTERNAL",
@@ -213,7 +297,8 @@
     "annotations" : [ ],
     "attributes" : {
       "package" : "org.springframework.stereotype"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "field:com.acme.shop.common.AbstractEntity#id",
     "kind" : "FIELD",
@@ -231,7 +316,8 @@
     "annotations" : [ ],
     "attributes" : {
       "fieldType" : "Long"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "field:com.acme.shop.common.Money#cents",
     "kind" : "FIELD",
@@ -250,7 +336,8 @@
     "attributes" : {
       "fieldType" : "long",
       "recordComponent" : "true"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "field:com.acme.shop.common.Preconditions#MAX_LENGTH",
     "kind" : "FIELD",
@@ -268,7 +355,8 @@
     "annotations" : [ ],
     "attributes" : {
       "fieldType" : "int"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "field:com.acme.shop.order.Order#lines",
     "kind" : "FIELD",
@@ -286,7 +374,8 @@
     "annotations" : [ ],
     "attributes" : {
       "fieldType" : "List<OrderLine>"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "field:com.acme.shop.order.Order#status",
     "kind" : "FIELD",
@@ -304,7 +393,8 @@
     "annotations" : [ ],
     "attributes" : {
       "fieldType" : "OrderStatus"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "field:com.acme.shop.order.Order.OrderLine#price",
     "kind" : "FIELD",
@@ -323,7 +413,8 @@
     "attributes" : {
       "fieldType" : "Money",
       "recordComponent" : "true"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "field:com.acme.shop.order.Order.OrderLine#sku",
     "kind" : "FIELD",
@@ -342,7 +433,8 @@
     "attributes" : {
       "fieldType" : "String",
       "recordComponent" : "true"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "field:com.acme.shop.order.OrderServiceImpl#log",
     "kind" : "FIELD",
@@ -360,7 +452,8 @@
     "annotations" : [ ],
     "attributes" : {
       "fieldType" : "Logger"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "field:com.acme.shop.order.OrderServiceImpl#payments",
     "kind" : "FIELD",
@@ -378,7 +471,8 @@
     "annotations" : [ ],
     "attributes" : {
       "fieldType" : "PaymentGateway"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "field:com.acme.shop.order.OrderServiceImpl#repository",
     "kind" : "FIELD",
@@ -396,7 +490,8 @@
     "annotations" : [ ],
     "attributes" : {
       "fieldType" : "OrderRepository"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "field:com.acme.shop.order.OrderStatus#NEW",
     "kind" : "FIELD",
@@ -414,7 +509,8 @@
     "annotations" : [ ],
     "attributes" : {
       "enumConstant" : "true"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "field:com.acme.shop.order.OrderStatus#PAID",
     "kind" : "FIELD",
@@ -432,7 +528,8 @@
     "annotations" : [ ],
     "attributes" : {
       "enumConstant" : "true"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "field:com.acme.shop.order.OrderStatus#SHIPPED",
     "kind" : "FIELD",
@@ -450,7 +547,8 @@
     "annotations" : [ ],
     "attributes" : {
       "enumConstant" : "true"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "field:com.acme.shop.order.PlaceOrderCommand#customer",
     "kind" : "FIELD",
@@ -469,7 +567,8 @@
     "attributes" : {
       "fieldType" : "String",
       "recordComponent" : "true"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "field:com.acme.shop.order.PlaceOrderCommand#lines",
     "kind" : "FIELD",
@@ -488,7 +587,8 @@
     "attributes" : {
       "fieldType" : "List<Order.OrderLine>",
       "recordComponent" : "true"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "field:com.acme.shop.shipping.Parcel#trackingCode",
     "kind" : "FIELD",
@@ -506,7 +606,8 @@
     "annotations" : [ ],
     "attributes" : {
       "fieldType" : "String"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "field:com.acme.shop.shipping.ShippingService#repository",
     "kind" : "FIELD",
@@ -524,7 +625,8 @@
     "annotations" : [ ],
     "attributes" : {
       "fieldType" : "OrderRepository"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "field:com.acme.shop.web.OrderController#orders",
     "kind" : "FIELD",
@@ -542,7 +644,8 @@
     "annotations" : [ ],
     "attributes" : {
       "fieldType" : "OrderService"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "method:com.acme.shop.common.AbstractEntity#getId()",
     "kind" : "METHOD",
@@ -561,7 +664,8 @@
     "attributes" : {
       "returnType" : "Long",
       "signature" : "getId(): Long"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "method:com.acme.shop.common.AbstractEntity#isNew()",
     "kind" : "METHOD",
@@ -580,7 +684,8 @@
     "attributes" : {
       "returnType" : "boolean",
       "signature" : "isNew(): boolean"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "method:com.acme.shop.common.Money#plus(com.acme.shop.common.Money)",
     "kind" : "METHOD",
@@ -599,7 +704,14 @@
     "attributes" : {
       "returnType" : "Money",
       "signature" : "plus(Money other): Money"
-    }
+    },
+    "parameters" : [ {
+      "name" : "other",
+      "type" : "Money",
+      "resolvedType" : "com.acme.shop.common.Money",
+      "varArgs" : false,
+      "annotations" : [ ]
+    } ]
   }, {
     "key" : "method:com.acme.shop.common.Money#zero()",
     "kind" : "METHOD",
@@ -618,7 +730,8 @@
     "attributes" : {
       "returnType" : "Money",
       "signature" : "zero(): Money"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "method:com.acme.shop.common.Preconditions#requireNonBlank(java.lang.String)",
     "kind" : "METHOD",
@@ -637,7 +750,14 @@
     "attributes" : {
       "returnType" : "String",
       "signature" : "requireNonBlank(String value): String"
-    }
+    },
+    "parameters" : [ {
+      "name" : "value",
+      "type" : "String",
+      "resolvedType" : "java.lang.String",
+      "varArgs" : false,
+      "annotations" : [ ]
+    } ]
   }, {
     "key" : "method:com.acme.shop.legacy.LegacyAdapter#helper()",
     "kind" : "METHOD",
@@ -656,7 +776,8 @@
     "attributes" : {
       "returnType" : "void",
       "signature" : "helper(): void"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "method:com.acme.shop.legacy.LegacyAdapter#sync()",
     "kind" : "METHOD",
@@ -675,7 +796,8 @@
     "attributes" : {
       "returnType" : "void",
       "signature" : "sync(): void"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "method:com.acme.shop.order.Order#addLine(com.acme.shop.order.Order.OrderLine)",
     "kind" : "METHOD",
@@ -694,7 +816,14 @@
     "attributes" : {
       "returnType" : "void",
       "signature" : "addLine(OrderLine line): void"
-    }
+    },
+    "parameters" : [ {
+      "name" : "line",
+      "type" : "OrderLine",
+      "resolvedType" : "com.acme.shop.order.Order.OrderLine",
+      "varArgs" : false,
+      "annotations" : [ ]
+    } ]
   }, {
     "key" : "method:com.acme.shop.order.Order#getStatus()",
     "kind" : "METHOD",
@@ -713,7 +842,8 @@
     "attributes" : {
       "returnType" : "OrderStatus",
       "signature" : "getStatus(): OrderStatus"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "method:com.acme.shop.order.Order#markPaid()",
     "kind" : "METHOD",
@@ -732,7 +862,8 @@
     "attributes" : {
       "returnType" : "void",
       "signature" : "markPaid(): void"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "method:com.acme.shop.order.Order#total()",
     "kind" : "METHOD",
@@ -751,7 +882,8 @@
     "attributes" : {
       "returnType" : "Money",
       "signature" : "total(): Money"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "method:com.acme.shop.order.OrderRepository#findByStatus(com.acme.shop.order.OrderStatus)",
     "kind" : "METHOD",
@@ -770,7 +902,14 @@
     "attributes" : {
       "returnType" : "List<Order>",
       "signature" : "findByStatus(OrderStatus status): List<Order>"
-    }
+    },
+    "parameters" : [ {
+      "name" : "status",
+      "type" : "OrderStatus",
+      "resolvedType" : "com.acme.shop.order.OrderStatus",
+      "varArgs" : false,
+      "annotations" : [ ]
+    } ]
   }, {
     "key" : "method:com.acme.shop.order.OrderService#find(long)",
     "kind" : "METHOD",
@@ -789,7 +928,14 @@
     "attributes" : {
       "returnType" : "Optional<Order>",
       "signature" : "find(long id): Optional<Order>"
-    }
+    },
+    "parameters" : [ {
+      "name" : "id",
+      "type" : "long",
+      "resolvedType" : "long",
+      "varArgs" : false,
+      "annotations" : [ ]
+    } ]
   }, {
     "key" : "method:com.acme.shop.order.OrderService#place(com.acme.shop.order.PlaceOrderCommand)",
     "kind" : "METHOD",
@@ -808,7 +954,14 @@
     "attributes" : {
       "returnType" : "Order",
       "signature" : "place(PlaceOrderCommand command): Order"
-    }
+    },
+    "parameters" : [ {
+      "name" : "command",
+      "type" : "PlaceOrderCommand",
+      "resolvedType" : "com.acme.shop.order.PlaceOrderCommand",
+      "varArgs" : false,
+      "annotations" : [ ]
+    } ]
   }, {
     "key" : "method:com.acme.shop.order.OrderService#place(com.acme.shop.order.PlaceOrderCommand,boolean)",
     "kind" : "METHOD",
@@ -827,7 +980,20 @@
     "attributes" : {
       "returnType" : "Order",
       "signature" : "place(PlaceOrderCommand command, boolean express): Order"
-    }
+    },
+    "parameters" : [ {
+      "name" : "command",
+      "type" : "PlaceOrderCommand",
+      "resolvedType" : "com.acme.shop.order.PlaceOrderCommand",
+      "varArgs" : false,
+      "annotations" : [ ]
+    }, {
+      "name" : "express",
+      "type" : "boolean",
+      "resolvedType" : "boolean",
+      "varArgs" : false,
+      "annotations" : [ ]
+    } ]
   }, {
     "key" : "method:com.acme.shop.order.OrderServiceImpl#find(long)",
     "kind" : "METHOD",
@@ -850,7 +1016,14 @@
     "attributes" : {
       "returnType" : "Optional<Order>",
       "signature" : "find(long id): Optional<Order>"
-    }
+    },
+    "parameters" : [ {
+      "name" : "id",
+      "type" : "long",
+      "resolvedType" : "long",
+      "varArgs" : false,
+      "annotations" : [ ]
+    } ]
   }, {
     "key" : "method:com.acme.shop.order.OrderServiceImpl#isPaid(long)",
     "kind" : "METHOD",
@@ -869,7 +1042,14 @@
     "attributes" : {
       "returnType" : "boolean",
       "signature" : "isPaid(long id): boolean"
-    }
+    },
+    "parameters" : [ {
+      "name" : "id",
+      "type" : "long",
+      "resolvedType" : "long",
+      "varArgs" : false,
+      "annotations" : [ ]
+    } ]
   }, {
     "key" : "method:com.acme.shop.order.OrderServiceImpl#place(com.acme.shop.order.PlaceOrderCommand)",
     "kind" : "METHOD",
@@ -892,7 +1072,14 @@
     "attributes" : {
       "returnType" : "Order",
       "signature" : "place(PlaceOrderCommand command): Order"
-    }
+    },
+    "parameters" : [ {
+      "name" : "command",
+      "type" : "PlaceOrderCommand",
+      "resolvedType" : "com.acme.shop.order.PlaceOrderCommand",
+      "varArgs" : false,
+      "annotations" : [ ]
+    } ]
   }, {
     "key" : "method:com.acme.shop.order.OrderServiceImpl#place(com.acme.shop.order.PlaceOrderCommand,boolean)",
     "kind" : "METHOD",
@@ -915,7 +1102,20 @@
     "attributes" : {
       "returnType" : "Order",
       "signature" : "place(PlaceOrderCommand command, boolean express): Order"
-    }
+    },
+    "parameters" : [ {
+      "name" : "command",
+      "type" : "PlaceOrderCommand",
+      "resolvedType" : "com.acme.shop.order.PlaceOrderCommand",
+      "varArgs" : false,
+      "annotations" : [ ]
+    }, {
+      "name" : "express",
+      "type" : "boolean",
+      "resolvedType" : "boolean",
+      "varArgs" : false,
+      "annotations" : [ ]
+    } ]
   }, {
     "key" : "method:com.acme.shop.order.OrderServiceImplTest#totalOfEmptyOrderIsZero()",
     "kind" : "METHOD",
@@ -938,7 +1138,8 @@
     "attributes" : {
       "returnType" : "void",
       "signature" : "totalOfEmptyOrderIsZero(): void"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "method:com.acme.shop.order.OrderStatus#isFinal()",
     "kind" : "METHOD",
@@ -957,7 +1158,8 @@
     "attributes" : {
       "returnType" : "boolean",
       "signature" : "isFinal(): boolean"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "method:com.acme.shop.payment.PaymentGateway#charge(com.acme.shop.common.Money)",
     "kind" : "METHOD",
@@ -976,7 +1178,14 @@
     "attributes" : {
       "returnType" : "String",
       "signature" : "charge(Money amount): String"
-    }
+    },
+    "parameters" : [ {
+      "name" : "amount",
+      "type" : "Money",
+      "resolvedType" : "com.acme.shop.common.Money",
+      "varArgs" : false,
+      "annotations" : [ ]
+    } ]
   }, {
     "key" : "method:com.acme.shop.payment.StripePaymentGateway#charge(com.acme.shop.common.Money)",
     "kind" : "METHOD",
@@ -999,7 +1208,14 @@
     "attributes" : {
       "returnType" : "String",
       "signature" : "charge(Money amount): String"
-    }
+    },
+    "parameters" : [ {
+      "name" : "amount",
+      "type" : "Money",
+      "resolvedType" : "com.acme.shop.common.Money",
+      "varArgs" : false,
+      "annotations" : [ ]
+    } ]
   }, {
     "key" : "method:com.acme.shop.shipping.ShippingService#ship(com.acme.shop.order.Order,com.acme.shop.shipping.Parcel)",
     "kind" : "METHOD",
@@ -1018,7 +1234,20 @@
     "attributes" : {
       "returnType" : "String",
       "signature" : "ship(Order order, Parcel parcel): String"
-    }
+    },
+    "parameters" : [ {
+      "name" : "order",
+      "type" : "Order",
+      "resolvedType" : "com.acme.shop.order.Order",
+      "varArgs" : false,
+      "annotations" : [ ]
+    }, {
+      "name" : "parcel",
+      "type" : "Parcel",
+      "resolvedType" : "com.acme.shop.shipping.Parcel",
+      "varArgs" : false,
+      "annotations" : [ ]
+    } ]
   }, {
     "key" : "method:com.acme.shop.web.OrderController#get(long)",
     "kind" : "METHOD",
@@ -1043,7 +1272,18 @@
     "attributes" : {
       "returnType" : "Order",
       "signature" : "get(long id): Order"
-    }
+    },
+    "parameters" : [ {
+      "name" : "id",
+      "type" : "long",
+      "resolvedType" : "long",
+      "varArgs" : false,
+      "annotations" : [ {
+        "name" : "PathVariable",
+        "qualifiedName" : "org.springframework.web.bind.annotation.PathVariable",
+        "attributes" : { }
+      } ]
+    } ]
   }, {
     "key" : "method:com.acme.shop.web.OrderController#place(com.acme.shop.order.PlaceOrderCommand)",
     "kind" : "METHOD",
@@ -1066,7 +1306,18 @@
     "attributes" : {
       "returnType" : "ResponseEntity<Order>",
       "signature" : "place(PlaceOrderCommand command): ResponseEntity<Order>"
-    }
+    },
+    "parameters" : [ {
+      "name" : "command",
+      "type" : "PlaceOrderCommand",
+      "resolvedType" : "com.acme.shop.order.PlaceOrderCommand",
+      "varArgs" : false,
+      "annotations" : [ {
+        "name" : "RequestBody",
+        "qualifiedName" : "org.springframework.web.bind.annotation.RequestBody",
+        "attributes" : { }
+      } ]
+    } ]
   }, {
     "key" : "module:.",
     "kind" : "MODULE",
@@ -1080,7 +1331,8 @@
     "attributes" : {
       "buildSystem" : "MAVEN",
       "path" : ""
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "package:com.acme.shop.common@",
     "kind" : "PACKAGE",
@@ -1091,7 +1343,8 @@
     "range" : null,
     "modifiers" : [ ],
     "annotations" : [ ],
-    "attributes" : { }
+    "attributes" : { },
+    "parameters" : [ ]
   }, {
     "key" : "package:com.acme.shop.legacy@",
     "kind" : "PACKAGE",
@@ -1102,7 +1355,8 @@
     "range" : null,
     "modifiers" : [ ],
     "annotations" : [ ],
-    "attributes" : { }
+    "attributes" : { },
+    "parameters" : [ ]
   }, {
     "key" : "package:com.acme.shop.order@",
     "kind" : "PACKAGE",
@@ -1113,7 +1367,8 @@
     "range" : null,
     "modifiers" : [ ],
     "annotations" : [ ],
-    "attributes" : { }
+    "attributes" : { },
+    "parameters" : [ ]
   }, {
     "key" : "package:com.acme.shop.payment@",
     "kind" : "PACKAGE",
@@ -1124,7 +1379,8 @@
     "range" : null,
     "modifiers" : [ ],
     "annotations" : [ ],
-    "attributes" : { }
+    "attributes" : { },
+    "parameters" : [ ]
   }, {
     "key" : "package:com.acme.shop.shipping@",
     "kind" : "PACKAGE",
@@ -1135,7 +1391,8 @@
     "range" : null,
     "modifiers" : [ ],
     "annotations" : [ ],
-    "attributes" : { }
+    "attributes" : { },
+    "parameters" : [ ]
   }, {
     "key" : "package:com.acme.shop.web@",
     "kind" : "PACKAGE",
@@ -1146,7 +1403,20 @@
     "range" : null,
     "modifiers" : [ ],
     "annotations" : [ ],
-    "attributes" : { }
+    "attributes" : { },
+    "parameters" : [ ]
+  }, {
+    "key" : "table:order",
+    "kind" : "TABLE",
+    "name" : "order",
+    "qualifiedName" : "order",
+    "parentKey" : null,
+    "filePath" : null,
+    "range" : null,
+    "modifiers" : [ ],
+    "annotations" : [ ],
+    "attributes" : { },
+    "parameters" : [ ]
   }, {
     "key" : "type:com.acme.shop.common.AbstractEntity",
     "kind" : "CLASS",
@@ -1164,7 +1434,8 @@
     "annotations" : [ ],
     "attributes" : {
       "test" : "false"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "type:com.acme.shop.common.Money",
     "kind" : "RECORD",
@@ -1183,7 +1454,8 @@
     "attributes" : {
       "javadoc" : "Amount in cents.",
       "test" : "false"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "type:com.acme.shop.common.Preconditions",
     "kind" : "CLASS",
@@ -1201,7 +1473,8 @@
     "annotations" : [ ],
     "attributes" : {
       "test" : "false"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "type:com.acme.shop.legacy.LegacyAdapter",
     "kind" : "CLASS",
@@ -1219,7 +1492,8 @@
     "annotations" : [ ],
     "attributes" : {
       "test" : "false"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "type:com.acme.shop.order.Order",
     "kind" : "CLASS",
@@ -1241,8 +1515,13 @@
     } ],
     "attributes" : {
       "javadoc" : "An order placed by a customer.",
+      "layer" : "domain",
+      "role" : "ENTITY",
+      "table" : "order",
+      "tableSource" : "default naming (snake_case)",
       "test" : "false"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "type:com.acme.shop.order.Order.OrderLine",
     "kind" : "RECORD",
@@ -1261,7 +1540,8 @@
     "attributes" : {
       "nested" : "true",
       "test" : "false"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "type:com.acme.shop.order.OrderNotFoundException",
     "kind" : "CLASS",
@@ -1279,7 +1559,8 @@
     "annotations" : [ ],
     "attributes" : {
       "test" : "false"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "type:com.acme.shop.order.OrderRepository",
     "kind" : "INTERFACE",
@@ -1296,8 +1577,11 @@
     "modifiers" : [ "public" ],
     "annotations" : [ ],
     "attributes" : {
+      "layer" : "persistence",
+      "role" : "REPOSITORY",
       "test" : "false"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "type:com.acme.shop.order.OrderService",
     "kind" : "INTERFACE",
@@ -1315,7 +1599,8 @@
     "annotations" : [ ],
     "attributes" : {
       "test" : "false"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "type:com.acme.shop.order.OrderServiceImpl",
     "kind" : "CLASS",
@@ -1336,8 +1621,11 @@
       "attributes" : { }
     } ],
     "attributes" : {
+      "layer" : "service",
+      "role" : "SERVICE",
       "test" : "false"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "type:com.acme.shop.order.OrderServiceImplTest",
     "kind" : "CLASS",
@@ -1355,7 +1643,8 @@
     "annotations" : [ ],
     "attributes" : {
       "test" : "true"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "type:com.acme.shop.order.OrderStatus",
     "kind" : "ENUM",
@@ -1373,7 +1662,8 @@
     "annotations" : [ ],
     "attributes" : {
       "test" : "false"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "type:com.acme.shop.order.PlaceOrderCommand",
     "kind" : "RECORD",
@@ -1391,7 +1681,8 @@
     "annotations" : [ ],
     "attributes" : {
       "test" : "false"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "type:com.acme.shop.payment.PaymentGateway",
     "kind" : "INTERFACE",
@@ -1409,7 +1700,8 @@
     "annotations" : [ ],
     "attributes" : {
       "test" : "false"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "type:com.acme.shop.payment.StripePaymentGateway",
     "kind" : "CLASS",
@@ -1427,7 +1719,8 @@
     "annotations" : [ ],
     "attributes" : {
       "test" : "false"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "type:com.acme.shop.shipping.Parcel",
     "kind" : "CLASS",
@@ -1449,7 +1742,8 @@
     } ],
     "attributes" : {
       "test" : "false"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "type:com.acme.shop.shipping.ShippingService",
     "kind" : "CLASS",
@@ -1471,7 +1765,8 @@
     } ],
     "attributes" : {
       "test" : "false"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "type:com.acme.shop.web.OrderController",
     "kind" : "CLASS",
@@ -1498,8 +1793,12 @@
       }
     } ],
     "attributes" : {
+      "layer" : "web",
+      "restController" : "true",
+      "role" : "CONTROLLER",
       "test" : "false"
-    }
+    },
+    "parameters" : [ ]
   } ],
   "edges" : [ {
     "sourceKey" : "ctor:com.acme.shop.order.OrderServiceImpl#<init>(com.acme.shop.order.OrderRepository,com.acme.shop.payment.PaymentGateway)",
@@ -2346,6 +2645,18 @@
     } ],
     "attributes" : { }
   }, {
+    "sourceKey" : "method:com.acme.shop.web.OrderController#get(long)",
+    "targetKey" : "endpoint:GET /api/orders/{id}",
+    "kind" : "EXPOSES",
+    "resolution" : "RESOLVED",
+    "occurrences" : 1,
+    "evidence" : [ {
+      "filePath" : "src/main/java/com/acme/shop/web/OrderController.java",
+      "line" : 30,
+      "origin" : "request-mapping"
+    } ],
+    "attributes" : { }
+  }, {
     "sourceKey" : "method:com.acme.shop.web.OrderController#place(com.acme.shop.order.PlaceOrderCommand)",
     "targetKey" : "external:org.springframework.http.ResponseEntity",
     "kind" : "CALLS",
@@ -2428,6 +2739,18 @@
     } ],
     "attributes" : { }
   }, {
+    "sourceKey" : "method:com.acme.shop.web.OrderController#place(com.acme.shop.order.PlaceOrderCommand)",
+    "targetKey" : "endpoint:POST /api/orders",
+    "kind" : "EXPOSES",
+    "resolution" : "RESOLVED",
+    "occurrences" : 1,
+    "evidence" : [ {
+      "filePath" : "src/main/java/com/acme/shop/web/OrderController.java",
+      "line" : 21,
+      "origin" : "request-mapping"
+    } ],
+    "attributes" : { }
+  }, {
     "sourceKey" : "type:com.acme.shop.order.Order",
     "targetKey" : "external:jakarta.persistence.Entity",
     "kind" : "IMPORTS",
@@ -2475,6 +2798,20 @@
       "origin" : "extends"
     } ],
     "attributes" : { }
+  }, {
+    "sourceKey" : "type:com.acme.shop.order.Order",
+    "targetKey" : "table:order",
+    "kind" : "MAPS_TO",
+    "resolution" : "INFERRED",
+    "occurrences" : 1,
+    "evidence" : [ {
+      "filePath" : "src/main/java/com/acme/shop/order/Order.java",
+      "line" : 10,
+      "origin" : "entity-mapping"
+    } ],
+    "attributes" : {
+      "source" : "default naming (snake_case)"
+    }
   }, {
     "sourceKey" : "type:com.acme.shop.order.OrderRepository",
     "targetKey" : "external:org.springframework.data.jpa.repository.JpaRepository",
@@ -2583,6 +2920,34 @@
       "origin" : "implements"
     } ],
     "attributes" : { }
+  }, {
+    "sourceKey" : "type:com.acme.shop.order.OrderServiceImpl",
+    "targetKey" : "type:com.acme.shop.order.OrderRepository",
+    "kind" : "INJECTS",
+    "resolution" : "RESOLVED",
+    "occurrences" : 1,
+    "evidence" : [ {
+      "filePath" : "src/main/java/com/acme/shop/order/OrderServiceImpl.java",
+      "line" : 19,
+      "origin" : "injection:constructor"
+    } ],
+    "attributes" : {
+      "via" : "constructor"
+    }
+  }, {
+    "sourceKey" : "type:com.acme.shop.order.OrderServiceImpl",
+    "targetKey" : "type:com.acme.shop.payment.PaymentGateway",
+    "kind" : "INJECTS",
+    "resolution" : "RESOLVED",
+    "occurrences" : 1,
+    "evidence" : [ {
+      "filePath" : "src/main/java/com/acme/shop/order/OrderServiceImpl.java",
+      "line" : 19,
+      "origin" : "injection:constructor"
+    } ],
+    "attributes" : {
+      "via" : "constructor"
+    }
   }, {
     "sourceKey" : "type:com.acme.shop.order.OrderServiceImplTest",
     "targetKey" : "external:org.assertj.core.api.Assertions",
@@ -2763,6 +3128,20 @@
       "origin" : "import"
     } ],
     "attributes" : { }
+  }, {
+    "sourceKey" : "type:com.acme.shop.web.OrderController",
+    "targetKey" : "type:com.acme.shop.order.OrderService",
+    "kind" : "INJECTS",
+    "resolution" : "RESOLVED",
+    "occurrences" : 1,
+    "evidence" : [ {
+      "filePath" : "src/main/java/com/acme/shop/web/OrderController.java",
+      "line" : 17,
+      "origin" : "injection:constructor"
+    } ],
+    "attributes" : {
+      "via" : "constructor"
+    }
   } ],
   "diagnostics" : [ {
     "category" : "UNRESOLVED_CALL",

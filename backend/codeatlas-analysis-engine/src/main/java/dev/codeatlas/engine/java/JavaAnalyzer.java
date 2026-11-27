@@ -20,7 +20,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Java language analyzer: PARSE → declare → RESOLVE (docs/02-analysis-engine.md §2, stages 3–5).
+ * Java language analyzer: PARSE → declare → RESOLVE → FRAMEWORKS (docs/02-analysis-engine.md §2, stages 3–6).
  *
  * <p>Reads only the Java files listed in the inventory. Nothing is compiled or executed, and no build
  * classpath is used (decision #4): platform types come from the running JDK, library types are named
@@ -30,6 +30,7 @@ public final class JavaAnalyzer {
 
     public static final String STAGE_PARSE = "PARSE";
     public static final String STAGE_RESOLVE = "RESOLVE";
+    public static final String STAGE_FRAMEWORKS = SpringDetector.STAGE;
 
     public record Config(int parseThreads) {
         public static Config defaults() {
@@ -89,6 +90,10 @@ public final class JavaAnalyzer {
             done++;
             listener.onProgress(done, units.size(), "Resolved " + done + " of " + units.size() + " files");
         }
+
+        listener.stage(STAGE_FRAMEWORKS);
+        new SpringDetector(graph, resolver::diagnostic).detect();
+        cancel.throwIfCancelled();
 
         List<Diagnostic> diagnostics = new ArrayList<>(resolver.diagnostics());
         diagnostics.sort(Comparator.comparing(Diagnostic::filePath)

@@ -133,10 +133,10 @@ final class GraphProjector {
             int p = g.parent[i];
             nodes.add(new ViewNode(g.ids[i], g.keys[i], SnapshotGraph.NODE_KINDS.get(g.kind[i]), g.names[i],
                     g.qualifiedNames[i], p >= 0 ? g.ids[p] : null, expanded[i] && visibleChildren > 0, visibleChildren,
-                    g.test[i]));
+                    g.test[i], g.role[i], g.layer[i]));
         }
         groupIndex.forEach((group, gi) -> nodes.add(new ViewNode(groupId(gi, n), "library:" + group, "LIBRARY", group, group,
-                null, false, groupMembers.get(gi), false)));
+                null, false, groupMembers.get(gi), false, null, null)));
 
         List<ViewEdge> edges = new ArrayList<>(merged.size());
         merged.forEach((pair, agg) -> {

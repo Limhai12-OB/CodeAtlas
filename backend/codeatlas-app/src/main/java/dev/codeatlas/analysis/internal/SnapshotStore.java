@@ -285,9 +285,9 @@ class SnapshotStore {
 
     static List<String> stagesFor(SourceType type) {
         return switch (type) {
-            case GITHUB -> List.of("FETCH", "EXTRACT", "INVENTORY", "PARSE", "RESOLVE", "PERSIST");
-            case ZIP -> List.of("EXTRACT", "INVENTORY", "PARSE", "RESOLVE", "PERSIST");
-            case LOCAL -> List.of("FETCH", "INVENTORY", "PARSE", "RESOLVE", "PERSIST");
+            case GITHUB -> List.of("FETCH", "EXTRACT", "INVENTORY", "PARSE", "RESOLVE", "FRAMEWORKS", "PERSIST");
+            case ZIP -> List.of("EXTRACT", "INVENTORY", "PARSE", "RESOLVE", "FRAMEWORKS", "PERSIST");
+            case LOCAL -> List.of("FETCH", "INVENTORY", "PARSE", "RESOLVE", "FRAMEWORKS", "PERSIST");
         };
     }
 

@@ -43,6 +43,7 @@ export const projectSections: ProjectSection[] = [
     icon: Waypoints,
     milestone: 'M6',
     summary: 'Dependency matrix, chains between components, circular dependencies and coupling metrics.',
+    built: true,
   },
   {
     path: 'api',
@@ -50,6 +51,7 @@ export const projectSections: ProjectSection[] = [
     icon: Webhook,
     milestone: 'M6',
     summary: 'Every HTTP endpoint with its handler → service → repository → entity flow.',
+    built: true,
   },
   {
     path: 'assistant',

@@ -7,6 +7,7 @@ const STAGE_LABELS: Record<string, string> = {
   INVENTORY: 'Inventory & structure',
   PARSE: 'Parse Java sources',
   RESOLVE: 'Resolve relationships',
+  FRAMEWORKS: 'Detect Spring roles & endpoints',
   PERSIST: 'Store graph & sources',
 }
 

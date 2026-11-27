@@ -86,7 +86,8 @@ export function leafSize(node: ViewNode, label: string = node.name): { width: nu
   const member = node.kind === 'METHOD' || node.kind === 'CONSTRUCTOR' || node.kind === 'FIELD'
   const container = node.kind === 'MODULE' || node.kind === 'PACKAGE'
   const text = labelWidth(label, member ? 6.8 : 7.4)
-  const chrome = member ? 40 : 70
+  const role = node.role ? labelWidth(node.role, 5.6) + 14 : 0 // role chip beside the name
+  const chrome = (member ? 40 : 70) + role
   return {
     width: Math.min(member ? 260 : 320, Math.max(member ? 110 : 140, text + chrome)),
     height: member ? 30 : container ? 52 : 44,

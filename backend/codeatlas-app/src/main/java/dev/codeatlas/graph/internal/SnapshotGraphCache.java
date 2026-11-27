@@ -41,12 +41,13 @@ class SnapshotGraphCache {
     private SnapshotGraph load(UUID snapshotId) {
         long start = System.nanoTime();
         List<SnapshotGraph.NodeRow> nodes = jdbc.sql("""
-                SELECT id, parent_id, kind, node_key, name, qualified_name, test
+                SELECT id, parent_id, kind, node_key, name, qualified_name, test, role, layer,
+                       (kind IN ('INTERFACE', 'ANNOTATION') OR metadata->'modifiers' @> '["abstract"]') AS abstract_type
                   FROM code_nodes WHERE snapshot_id = :s""")
                 .param("s", snapshotId)
                 .query((rs, i) -> new SnapshotGraph.NodeRow(rs.getLong("id"), (Long) rs.getObject("parent_id"),
                         rs.getString("kind"), rs.getString("node_key"), rs.getString("name"), rs.getString("qualified_name"),
-                        rs.getBoolean("test")))
+                        rs.getBoolean("test"), rs.getString("role"), rs.getString("layer"), rs.getBoolean("abstract_type")))
                 .list();
         List<SnapshotGraph.EdgeRow> edges = jdbc.sql("""
                 SELECT source_id, target_id, kind, resolution, occurrences FROM code_edges WHERE snapshot_id = :s""")

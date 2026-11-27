@@ -32,7 +32,7 @@ import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Executes one claimed job: FETCH → EXTRACT → INVENTORY (later milestones append PARSE, RESOLVE, ...).
+ * Executes one claimed job: FETCH → EXTRACT → INVENTORY → PARSE → RESOLVE → FRAMEWORKS → PERSIST.
  * Every outcome ends the snapshot in a terminal state, and the workspace and uploaded archive are
  * always deleted.
  */
@@ -98,7 +98,7 @@ class AnalysisRunner {
                 job.token().throwIfCancelled();
                 GraphStore.PersistResult persisted = graphStore.persist(job.snapshotId(), source.root(), files, graph);
                 AnalysisMetrics metrics = new AnalysisMetrics(timer.ms("FETCH"), timer.ms("EXTRACT"), timer.ms("INVENTORY"),
-                        timer.ms("PARSE"), timer.ms("RESOLVE"), persisted.elapsedMs(),
+                        timer.ms("PARSE"), timer.ms("RESOLVE"), timer.ms("FRAMEWORKS"), persisted.elapsedMs(),
                         TimeUnit.NANOSECONDS.toMillis(job.elapsedNanos()), source.archiveEntries(), source.extractedBytes(),
                         persisted.nodes(), persisted.edges(), persisted.files(), persisted.storedBytes());
                 store.complete(job.snapshotId(), job.jobId(), json.writeValueAsString(summary),
@@ -169,7 +169,7 @@ class AnalysisRunner {
         private Stage current;
         private long since;
 
-        enum Stage { FETCH, EXTRACT, INVENTORY, PARSE, RESOLVE, PERSIST }
+        enum Stage { FETCH, EXTRACT, INVENTORY, PARSE, RESOLVE, FRAMEWORKS, PERSIST }
 
         void enter(String stage) {
             long now = System.nanoTime();

@@ -28,6 +28,7 @@ final class GraphBuilder {
         int occurrences;
         final TreeSet<Evidence> evidence = new TreeSet<>();
         final TreeSet<String> methods = new TreeSet<>();
+        final Map<String, TreeSet<String>> extra = new TreeMap<>();
         boolean ambiguous;
     }
 
@@ -43,6 +44,14 @@ final class GraphBuilder {
 
     boolean hasNode(String key) {
         return nodes.containsKey(key);
+    }
+
+    CodeNode node(String key) {
+        return nodes.get(key);
+    }
+
+    void replaceNode(CodeNode node) {
+        nodes.put(node.key(), node);
     }
 
     /** Library type node, created on first reference. */
@@ -77,6 +86,16 @@ final class GraphBuilder {
         acc.ambiguous |= ambiguous;
     }
 
+    /** As {@link #edge}, plus free-form attributes; repeated values for one key are merged ("; "-joined, sorted). */
+    void edge(String source, String target, EdgeKind kind, Resolution resolution, Evidence evidence,
+            Map<String, String> attributes) {
+        edge(source, target, kind, resolution, evidence, null, false);
+        EdgeAcc acc = edges.get(new EdgeId(source, target, kind));
+        if (acc != null) {
+            attributes.forEach((k, v) -> acc.extra.computeIfAbsent(k, x -> new TreeSet<>()).add(v));
+        }
+    }
+
     List<CodeNode> nodes() {
         return List.copyOf(nodes.values());
     }
@@ -91,6 +110,7 @@ final class GraphBuilder {
             if (acc.ambiguous) {
                 attributes.put("ambiguous", "true");
             }
+            acc.extra.forEach((k, values) -> attributes.put(k, String.join("; ", values)));
             result.add(new CodeEdge(id.source(), id.target(), id.kind(), acc.resolution, acc.occurrences,
                     List.copyOf(acc.evidence), attributes));
         });

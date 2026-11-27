@@ -2,6 +2,8 @@ import { Navigate, type RouteObject } from 'react-router'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { RegisterPage } from '@/features/auth/RegisterPage'
 import { RequireAuth } from '@/features/auth/RequireAuth'
+import { ApiExplorerPage } from '@/features/api/ApiExplorerPage'
+import { DependenciesPage } from '@/features/dependencies/DependenciesPage'
 import { HistoryPage } from '@/features/history/HistoryPage'
 import { NotYetBuilt } from '@/features/placeholder/NotYetBuilt'
 import { ProjectSettingsPage } from '@/features/project-settings/ProjectSettingsPage'
@@ -33,6 +35,8 @@ export const routes: RouteObject[] = [
                 path: 'explorer',
                 lazy: async () => ({ Component: (await import('@/features/explorer/ExplorerPage')).ExplorerPage }),
               },
+              { path: 'dependencies', element: <DependenciesPage /> },
+              { path: 'api', element: <ApiExplorerPage /> },
               { path: 'history', element: <HistoryPage /> },
               { path: 'settings', element: <ProjectSettingsPage /> },
               ...projectSections

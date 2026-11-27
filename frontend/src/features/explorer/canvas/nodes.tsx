@@ -2,6 +2,7 @@ import { Handle, Position, type Node, type NodeProps } from '@xyflow/react'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import { memo, useContext, type MouseEvent } from 'react'
 import type { ViewNode } from '@/api/graph'
+import { LAYERS, roleLabel } from '@/lib/architecture'
 import { cn } from '@/lib/utils'
 import { CONTAINER_HEADER } from '../layout'
 import type { LayoutDirection } from '../state'
@@ -50,6 +51,16 @@ function ExpandButton({ node }: { node: ViewNode }) {
   )
 }
 
+/** Spring role as a quiet text chip; the layer is a coloured left stripe on the box. */
+function RoleChip({ role }: { role: string | null }) {
+  if (!role) return null
+  return (
+    <span className="shrink-0 rounded border px-1 text-[9.5px] leading-4 text-muted-foreground">{roleLabel(role).toLowerCase()}</span>
+  )
+}
+
+const layerStripe = (layer: string | null) => (layer && LAYERS[layer] ? cn('border-l-[3px]', LAYERS[layer].stripe) : '')
+
 const frame = (selected: boolean, dimmed: boolean) =>
   cn(
     'h-full w-full transition-opacity duration-150',
@@ -68,6 +79,7 @@ export const ContainerNode = memo(function ContainerNode({ data }: NodeProps<Can
         'rounded-lg border',
         node.kind === 'MODULE' ? 'border-foreground/15 bg-foreground/[0.025]' : 'border-dashed border-foreground/15 bg-card/40',
         isType && 'border-solid bg-card/70',
+        isType && layerStripe(node.layer),
       )}
     >
       <Handles direction={direction} />
@@ -77,7 +89,9 @@ export const ContainerNode = memo(function ContainerNode({ data }: NodeProps<Can
         <span className="truncate text-[12.5px] font-medium" title={node.qualifiedName ?? node.name}>
           {label}
         </span>
-        <span className="ml-auto shrink-0 text-[10.5px] text-muted-foreground">{kindLabel(node.kind)}</span>
+        <span className="ml-auto shrink-0 text-[10.5px] text-muted-foreground">
+          {node.role ? roleLabel(node.role) : kindLabel(node.kind)}
+        </span>
       </div>
     </div>
   )
@@ -95,6 +109,7 @@ export const BoxNode = memo(function BoxNode({ data }: NodeProps<CanvasNode>) {
         'flex flex-col justify-center rounded-md border bg-card px-2.5 shadow-xs',
         library && 'border-dashed bg-transparent shadow-none',
         container && 'bg-card/80',
+        layerStripe(node.layer),
       )}
     >
       <Handles direction={direction} />
@@ -106,6 +121,7 @@ export const BoxNode = memo(function BoxNode({ data }: NodeProps<CanvasNode>) {
         >
           {label}
         </span>
+        <RoleChip role={node.role} />
         {node.test && <span className="shrink-0 rounded border px-1 text-[9.5px] text-muted-foreground">test</span>}
         <span className="ml-auto" />
         {!library && <ExpandButton node={node} />}

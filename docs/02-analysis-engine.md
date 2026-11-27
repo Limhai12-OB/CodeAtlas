@@ -62,21 +62,31 @@ Known blind spots, reported in every snapshot's limitations section:
 - Lombok-generated members are invisible to the AST. We detect Lombok annotations (`@RequiredArgsConstructor`, `@Getter`, `@Data`…) and synthesise *only* constructor-injection edges from `final` fields when `@RequiredArgsConstructor`/`@AllArgsConstructor` is present, marked `INFERRED`.
 - Library generics (e.g. `JpaRepository<Order, Long>`) are read from the declaration's type arguments, not resolved from library jars.
 
-## 4. Spring detection rules (MVP)
+## 4. Spring detection rules (implemented in M6, stage `FRAMEWORKS`)
+
+The detector (`SpringDetector`) runs after resolution on the evidence-backed graph, so every result it adds rests on references the resolver already established. Annotations are matched by qualified name, or by simple name when the annotation's import could not be resolved.
 
 | Pattern | Result |
 |---|---|
-| `@RestController`, `@Controller` | role `CONTROLLER`, layer `web` |
+| `@RestController`, `@Controller` | role `CONTROLLER`, layer `web` (`restController=true` for `@RestController`) |
+| `@ControllerAdvice`, `@RestControllerAdvice` | role `CONTROLLER_ADVICE`, layer `web` |
 | `@Service` | role `SERVICE`, layer `service` |
-| `@Repository`, or interface extending `*Repository`/`CrudRepository`/`JpaRepository`… | role `REPOSITORY`, layer `persistence`; entity type argument → `REFERENCES` (kind `manages`) |
-| `@Component` | role `COMPONENT` |
-| `@Configuration` + `@Bean` methods | role `CONFIGURATION`; each `@Bean` method → bean of its return type (`DECLARES_BEAN` metadata) |
-| `@Autowired` field/setter, single or `@Autowired` constructor, `@RequiredArgsConstructor` + final fields | `INJECTS` edge from consumer class to the injected type (interface or class), evidence = injection site |
-| `@RequestMapping` (class) + `@Get/Post/Put/Delete/PatchMapping`/`@RequestMapping(method=…)` | `ENDPOINT` node `{method, path}` with class prefix joined. `EXPOSES` edge from handler method to endpoint. Path variables, consumes/produces, and `@RequestBody`/`@PathVariable`/`@RequestParam` params in metadata. Constant-expression paths resolved where literal; otherwise flagged |
-| `@Entity`, `@Table(name)` | role `ENTITY`; `TABLE` node; `MAPS_TO` entity→table |
-| `@OneToOne/@OneToMany/@ManyToOne/@ManyToMany` | `REFERENCES` edge entity→entity with `{association, mappedBy, fetch, cascade}` |
+| `@Repository`, or an interface extending (transitively) an `org.springframework.data.*Repository` | role `REPOSITORY`, layer `persistence` |
+| `@Component` / `@Configuration` / `@SpringBootApplication` | roles `COMPONENT` / `CONFIGURATION` / `APPLICATION` |
+| Custom stereotype: an annotation type annotated with one of the above | the same role as its meta-annotation (one level) |
+| `@Entity`, `@Embeddable`, `@MappedSuperclass` (jakarta or javax) | roles `ENTITY`, `EMBEDDABLE`, `MAPPED_SUPERCLASS`, layer `domain` |
+| `@Autowired`/`@Inject`/`@Resource` field or method; the single or `@Autowired` constructor; `@Bean` method parameters | `INJECTS` from the bean type to each declared parameter/field type, evidence = the parameter/field, `via` = member (`constructor` for constructors) |
+| Lombok `@RequiredArgsConstructor` (final, non-static fields) / `@AllArgsConstructor`, no explicit constructor | `INJECTS`, resolution `INFERRED` (the constructor is generated, not in the source) |
+| `@Bean` method | attribute `bean=true` |
+| class `@RequestMapping` × method `@Get/Post/Put/Delete/PatchMapping` or `@RequestMapping(method=…)` | `ENDPOINT` node per (HTTP method, path), key `endpoint:GET /path`; `EXPOSES` handler → endpoint. Paths are evaluated from literals, `+` concatenation, arrays and `static final String` constants (own type, enclosing types, supertypes, interface constants). Anything else is kept as written, `{?expr}`, with a `DYNAMIC_PATH` diagnostic. `RequestMapping` without `method` is `ANY`. "/x" and "/x/" are one endpoint |
+| The same (method, path) mapped twice | first handler (sorted by type key) keeps it; `DUPLICATE_ENDPOINT` diagnostic for the other |
+| `@Table(name)` / no `@Table` | `TABLE` node, `MAPS_TO` entity → table; without `@Table` the name is Spring Boot's snake_case default of `@Entity(name)` or the class name, resolution `INFERRED` |
+| `@OneToOne/@OneToMany/@ManyToOne/@ManyToMany` on a field whose type (or type argument) is an entity | `ASSOCIATES` entity → entity with `association` ("pets: ONE_TO_MANY (mappedBy=…, cascade=…)") |
+| Method and constructor parameters | stored on the node with annotations (`@PathVariable`, `@RequestParam`, `@RequestBody`, …) |
 
-Endpoint → service → repository chains (API Explorer) are computed at query time by walking `EXPOSES⁻¹ → CALLS / INJECTS` through roles. They are not stored.
+Not modelled: conditional beans (`@Conditional*`, `@Profile`), component-scan boundaries, AOP, beans registered at runtime, injection of JDK types (JDK targets are counted, never edges, §3), collection injection (`List<Plugin>` injects `List`, not each `Plugin`), functional routes (`RouterFunction`), meta-annotations deeper than one level.
+
+Request flows (API Explorer) are computed at query time on the cached graph (decision #43), not stored.
 
 ## 5. Graph data model
 

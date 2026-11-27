@@ -17,7 +17,8 @@
     "attributes" : {
       "returnType" : "int",
       "signature" : "answer(): int"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "module:.",
     "kind" : "MODULE",
@@ -32,7 +33,8 @@
       "buildSystem" : "NONE",
       "path" : "",
       "synthetic" : "true"
-    }
+    },
+    "parameters" : [ ]
   }, {
     "key" : "package:com.acme@",
     "kind" : "PACKAGE",
@@ -43,7 +45,8 @@
     "range" : null,
     "modifiers" : [ ],
     "annotations" : [ ],
-    "attributes" : { }
+    "attributes" : { },
+    "parameters" : [ ]
   }, {
     "key" : "type:com.acme.Good",
     "kind" : "CLASS",
@@ -61,7 +64,8 @@
     "annotations" : [ ],
     "attributes" : {
       "test" : "false"
-    }
+    },
+    "parameters" : [ ]
   } ],
   "edges" : [ ],
   "diagnostics" : [ {

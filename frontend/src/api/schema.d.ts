@@ -20,6 +20,39 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/snapshots/{snapshotId}/chat/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["sessions"];
+        put?: never;
+        post: operations["createSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/snapshots/{snapshotId}/chat/sessions/{sessionId}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask a question (Server-Sent Events: sources, token, done, error) */
+        post: operations["ask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/snapshots/{snapshotId}/cancel": {
         parameters: {
             query?: never;
@@ -30,6 +63,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/snapshots/{snapshotId}/assistant/index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["index"];
+        put?: never;
+        post: operations["buildIndex"];
         delete?: never;
         options?: never;
         head?: never;
@@ -420,6 +469,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/snapshots/{snapshotId}/chat/sessions/{sessionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["session"];
+        put?: never;
+        post?: never;
+        delete: operations["deleteSession"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/snapshots/{snapshotId}/assistant/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["search_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ingestion/capabilities": {
         parameters: {
             query?: never;
@@ -460,6 +541,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["csrf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["status"];
         put?: never;
         post?: never;
         delete?: never;
@@ -525,6 +622,25 @@ export interface components {
             role: string | null;
             layer: string | null;
         };
+        CreateSession: {
+            title?: string;
+        };
+        SessionSummary: {
+            id: string;
+            title: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        SendMessage: {
+            content: string;
+            contextNodeIds?: number[];
+        };
+        SseEmitter: {
+            /** Format: int64 */
+            timeout: number;
+        };
         Progress: {
             stage: string | null;
             /** Format: int64 */
@@ -555,6 +671,17 @@ export interface components {
             startedAt: string | null;
             /** Format: date-time */
             finishedAt: string | null;
+        };
+        IndexStatus: {
+            /** @enum {string} */
+            state: "NONE" | "LEXICAL" | "EMBEDDING" | "READY" | "FAILED";
+            /** Format: int32 */
+            chunks: number;
+            /** Format: int32 */
+            embedded: number;
+            embeddingModel: string | null;
+            semanticAvailable: boolean;
+            error: string | null;
         };
         CreateProjectRequest: {
             name: string;
@@ -587,6 +714,8 @@ export interface components {
             defaultBranch: string | null;
             localPath: string | null;
             latestAnalysis: components["schemas"]["LatestAnalysis"] | null;
+            /** @description Whether source excerpts of this project may be sent to an external AI provider */
+            aiExternalConsent: boolean;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -621,6 +750,7 @@ export interface components {
             name?: string;
             description?: string;
             defaultBranch?: string;
+            aiExternalConsent?: boolean;
         };
         AnalysisMetrics: {
             /** Format: int64 */
@@ -1159,6 +1289,54 @@ export interface components {
             /** Format: int32 */
             size: number;
         };
+        Citation: {
+            /** Format: int32 */
+            number: number;
+            /** Format: int64 */
+            chunkId: number;
+            /** Format: int64 */
+            nodeId: number | null;
+            path: string;
+            /** Format: int32 */
+            startLine: number;
+            /** Format: int32 */
+            endLine: number;
+        };
+        MessageView: {
+            id: string;
+            role: string;
+            content: string;
+            citations: components["schemas"]["Citation"][];
+            sources: components["schemas"]["SourceHit"][];
+            invalidCitations: number[];
+            ungrounded: boolean;
+            warnings: string[];
+            model: string | null;
+            status: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        SessionDetail: {
+            session: components["schemas"]["SessionSummary"];
+            messages: components["schemas"]["MessageView"][];
+        };
+        SourceHit: {
+            /** Format: int32 */
+            number: number;
+            /** Format: int64 */
+            chunkId: number;
+            /** Format: int64 */
+            nodeId: number | null;
+            header: string;
+            path: string;
+            /** Format: int32 */
+            startLine: number;
+            /** Format: int32 */
+            endLine: number;
+            excerpt: string | null;
+            matchedBy: string[];
+            suspicious: boolean;
+        };
         Capabilities: {
             localImportEnabled: boolean;
             /** Format: int64 */
@@ -1168,6 +1346,15 @@ export interface components {
         CsrfResponse: {
             headerName: string;
             token: string;
+        };
+        AiStatus: {
+            provider: string;
+            enabled: boolean;
+            external: boolean;
+            chatModel: string | null;
+            embedModel: string | null;
+            reachable: boolean;
+            problem: string | null;
         };
     };
     responses: never;
@@ -1204,6 +1391,81 @@ export interface operations {
             };
         };
     };
+    sessions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                snapshotId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionSummary"][];
+                };
+            };
+        };
+    };
+    createSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                snapshotId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CreateSession"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionSummary"];
+                };
+            };
+        };
+    };
+    ask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                snapshotId: string;
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendMessage"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": components["schemas"]["SseEmitter"];
+                };
+            };
+        };
+    };
     cancel: {
         parameters: {
             query?: never;
@@ -1222,6 +1484,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SnapshotView"];
+                };
+            };
+        };
+    };
+    index: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                snapshotId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IndexStatus"];
+                };
+            };
+        };
+    };
+    buildIndex: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                snapshotId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IndexStatus"];
                 };
             };
         };
@@ -1903,6 +2209,75 @@ export interface operations {
             };
         };
     };
+    session: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                snapshotId: string;
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionDetail"];
+                };
+            };
+        };
+    };
+    deleteSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                snapshotId: string;
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    search_1: {
+        parameters: {
+            query: {
+                q: string;
+                nodes?: string;
+            };
+            header?: never;
+            path: {
+                snapshotId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourceHit"][];
+                };
+            };
+        };
+    };
     capabilities: {
         parameters: {
             query?: never;
@@ -1959,6 +2334,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CsrfResponse"];
+                };
+            };
+        };
+    };
+    status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiStatus"];
                 };
             };
         };

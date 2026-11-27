@@ -34,6 +34,15 @@ services:
       CODEATLAS_GITHUB_TOKEN: ${CODEATLAS_GITHUB_TOKEN:-}
       # Local-folder import: mount the folders into this container and list them here (comma-separated).
       CODEATLAS_LOCAL_ROOTS: ${CODEATLAS_LOCAL_ROOTS:-}
+      # AI assistant: off by default. With the "ai" profile use http://ollama:11434; for an Ollama running on
+      # the host use http://host.docker.internal:11434. CODEATLAS_AI_EXTERNAL=true for providers you do not control.
+      CODEATLAS_AI_PROVIDER: ${CODEATLAS_AI_PROVIDER:-none}
+      CODEATLAS_AI_BASE_URL: ${CODEATLAS_AI_BASE_URL:-http://ollama:11434}
+      CODEATLAS_AI_CHAT_MODEL: ${CODEATLAS_AI_CHAT_MODEL:-qwen2.5:7b}
+      CODEATLAS_AI_EMBED_MODEL: ${CODEATLAS_AI_EMBED_MODEL:-}
+      CODEATLAS_AI_EXTERNAL: ${CODEATLAS_AI_EXTERNAL:-false}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - appdata:/var/lib/codeatlas   # uploads + per-analysis workspaces (ephemeral)
     depends_on:

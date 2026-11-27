@@ -108,6 +108,39 @@ class JdbcGraphFacts implements GraphFacts {
     }
 
     @Override
+    public void forEachSourceFile(UUID snapshotId, java.util.function.Consumer<SourceFileUnits> visitor) {
+        Map<Long, List<CodeUnit>> unitsByFile = new HashMap<>();
+        jdbc.sql("""
+                SELECT n.id, n.node_key, n.kind, n.name, n.qualified_name, n.file_id, n.start_line, n.end_line,
+                       n.metadata->'attributes'->>'signature' AS signature,
+                       CASE WHEN p.kind IN ('CLASS', 'INTERFACE', 'ENUM', 'RECORD', 'ANNOTATION') THEN p.name END AS owner,
+                       (SELECT string_agg(ep.name, '|' ORDER BY ep.name) FROM code_edges x
+                          JOIN code_nodes ep ON ep.id = x.target_id AND ep.snapshot_id = x.snapshot_id
+                         WHERE x.snapshot_id = n.snapshot_id AND x.source_id = n.id AND x.kind = 'EXPOSES') AS endpoints
+                  FROM code_nodes n LEFT JOIN code_nodes p ON p.id = n.parent_id AND p.snapshot_id = n.snapshot_id
+                 WHERE n.snapshot_id = :s AND n.file_id IS NOT NULL AND n.start_line IS NOT NULL
+                   AND n.kind IN ('CLASS', 'INTERFACE', 'ENUM', 'RECORD', 'ANNOTATION', 'METHOD', 'CONSTRUCTOR', 'FIELD')
+                 ORDER BY n.file_id, n.start_line, n.id""")
+                .param("s", snapshotId)
+                .query((rs, i) -> Map.entry(rs.getLong("file_id"), new CodeUnit(rs.getLong("id"), rs.getString("node_key"),
+                        rs.getString("kind"), rs.getString("name"), rs.getString("qualified_name"), rs.getString("owner"),
+                        rs.getString("signature"), rs.getInt("start_line"), rs.getInt("end_line"),
+                        rs.getString("endpoints") == null ? List.of() : List.of(rs.getString("endpoints").split("\\|")))))
+                .list()
+                .forEach(e -> unitsByFile.computeIfAbsent(e.getKey(), k -> new ArrayList<>()).add(e.getValue()));
+        // One file at a time: decompressed text is handed to the visitor and released.
+        List<Long> fileIds = jdbc.sql("SELECT id FROM source_files WHERE snapshot_id = :s ORDER BY path")
+                .param("s", snapshotId).query(Long.class).list();
+        for (long fileId : fileIds) {
+            jdbc.sql("SELECT path, language, content FROM source_files WHERE id = :id AND snapshot_id = :s")
+                    .param("id", fileId).param("s", snapshotId)
+                    .query((rs, i) -> new SourceFileUnits(fileId, rs.getString("path"), rs.getString("language"),
+                            JdbcGraphQueries.gunzip(rs.getBytes("content")), unitsByFile.getOrDefault(fileId, List.of())))
+                    .optional().ifPresent(visitor);
+        }
+    }
+
+    @Override
     public List<FieldInjection> fieldInjections(UUID snapshotId) {
         return jdbc.sql("""
                 SELECT e.source_id, e.target_id, coalesce(e.metadata->>'via', '') AS via,

@@ -50,7 +50,8 @@ class ProjectController {
     record UpdateProjectRequest(
             @Size(min = 1, max = 100) String name,
             @Size(max = 2000) String description,
-            @Size(max = 200) String defaultBranch) {
+            @Size(max = 200) String defaultBranch,
+            Boolean aiExternalConsent) {
     }
 
     @GetMapping
@@ -74,7 +75,8 @@ class ProjectController {
     @PatchMapping("/{projectId}")
     ProjectSummary update(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable UUID projectId,
             @Valid @RequestBody UpdateProjectRequest req) {
-        return commands.update(user.id(), projectId, new UpdateProject(req.name(), req.description(), req.defaultBranch()));
+        return commands.update(user.id(), projectId, new UpdateProject(req.name(), req.description(), req.defaultBranch(),
+                req.aiExternalConsent()));
     }
 
     @DeleteMapping("/{projectId}")

@@ -14,6 +14,8 @@ public record ProjectSummary(
         String defaultBranch,
         @Schema(nullable = true) String localPath,
         @Schema(nullable = true) LatestAnalysis latestAnalysis,
+        @Schema(description = "Whether source excerpts of this project may be sent to an external AI provider")
+        boolean aiExternalConsent,
         Instant createdAt,
         Instant updatedAt) {
 }

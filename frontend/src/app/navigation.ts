@@ -60,6 +60,7 @@ export const projectSections: ProjectSection[] = [
     icon: Bot,
     milestone: 'M8',
     summary: 'Questions about the codebase answered from retrieved source, with file and line citations.',
+    built: true,
   },
   {
     path: 'issues',

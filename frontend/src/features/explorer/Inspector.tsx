@@ -1,4 +1,5 @@
-import { ArrowDownLeft, ArrowUpRight, ChevronRight, FileCode2, Minus, MousePointerClick, Plus, Search } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, Bot, ChevronRight, FileCode2, Minus, MousePointerClick, Plus, Search } from 'lucide-react'
+import { Link, useParams } from 'react-router'
 import { useState } from 'react'
 import { useFileContent, useNodeDetail, useRelations, type Direction, type GraphView, type ViewNode } from '@/api/graph'
 import { CodeView } from '@/components/CodeView'
@@ -81,6 +82,7 @@ function LibraryInspector({ node }: { node: ViewNode }) {
 }
 
 function NodeInspector({ snapshotId, selectedId, viewNode, view, expanded, onReveal, onToggle }: Props & { selectedId: number }) {
+  const { projectId } = useParams()
   const detail = useNodeDetail(snapshotId, selectedId)
   const [tab, setTab] = useState('overview')
   const [source, setSource] = useState<SourceTarget | null>(null)
@@ -137,6 +139,12 @@ function NodeInspector({ snapshotId, selectedId, viewNode, view, expanded, onRev
             </Button>
           )}
         </div>
+        <Link
+          to={`/p/${projectId}/assistant?snapshot=${snapshotId}&node=${selectedId}`}
+          className="inline-flex w-fit items-center gap-1 text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+        >
+          <Bot className="size-3.5" aria-hidden="true" /> Ask the assistant about {d.node.name}
+        </Link>
       </header>
 
       <Tabs value={tab} onValueChange={setTab} className="flex min-h-0 flex-1 flex-col gap-0">

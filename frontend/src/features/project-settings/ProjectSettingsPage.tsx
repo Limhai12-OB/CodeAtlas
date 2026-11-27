@@ -1,6 +1,8 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router'
+import { useAiStatus } from '@/api/assistant'
 import { useDeleteProject, useProject, useUpdateProject, type ProjectSummary } from '@/api/projects'
+import { Checkbox } from '@/components/ui/checkbox'
 import { ErrorState, InlineError, Spinner } from '@/components/StatusViews'
 import {
   AlertDialog,
@@ -144,6 +146,38 @@ function DeleteProject({ project }: { project: ProjectSummary }) {
   )
 }
 
+function AiConsent({ project }: { project: ProjectSummary }) {
+  const update = useUpdateProject(project.id)
+  const status = useAiStatus()
+  const provider = status.data
+  return (
+    <div className="flex max-w-md flex-col gap-3 text-[13px]">
+      <p className="text-muted-foreground">
+        {!provider
+          ? 'Checking the server’s AI provider…'
+          : !provider.enabled
+            ? 'AI is switched off on this server: no repository content is sent anywhere.'
+            : provider.external
+              ? `This server uses an external AI provider (${provider.provider}). Without consent, the assistant and the semantic index are not available for this project.`
+              : `This server uses a local AI provider (${provider.provider}): source excerpts stay on infrastructure the operator controls. Consent only matters if an external provider is configured.`}
+      </p>
+      <div className="flex items-start gap-2">
+        <Checkbox
+          id="ai-consent"
+          checked={project.aiExternalConsent}
+          disabled={update.isPending}
+          onCheckedChange={(v) => update.mutate({ aiExternalConsent: v === true })}
+        />
+        <label htmlFor="ai-consent" className="leading-snug">
+          Allow source excerpts of this project to be sent to an external AI provider to answer questions and build the
+          semantic index
+        </label>
+      </div>
+      {update.isError && <InlineError>{update.error.message}</InlineError>}
+    </div>
+  )
+}
+
 export function ProjectSettingsPage() {
   const { projectId } = useParams()
   const project = useProject(projectId)
@@ -167,9 +201,7 @@ export function ProjectSettingsPage() {
         <SourceInfo project={project.data} />
       </Section>
       <Section title="AI data sharing" description="Whether repository content may be sent to an external AI provider.">
-        <p className="text-[13px] text-muted-foreground">
-          Not configurable yet: the assistant arrives in milestone M8. Until then no repository content is sent anywhere.
-        </p>
+        <AiConsent project={project.data} />
       </Section>
       <Section title="Danger zone" description="Irreversible actions.">
         <DeleteProject project={project.data} />

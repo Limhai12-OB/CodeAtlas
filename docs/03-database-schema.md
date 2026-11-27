@@ -206,6 +206,8 @@ CREATE TABLE chat_messages (
   created_at  timestamptz NOT NULL DEFAULT now()
 );
 
+-- NOT CREATED (decision #53): the AI provider is server configuration. As implemented in V5/V6, code_chunks has
+-- `content` and an untyped `embedding vector` (decision #54), plus chunk_index (state, model, chunk_format).
 -- AI provider settings (per user; secrets encrypted)
 CREATE TABLE ai_provider_settings (
   user_id      uuid PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,

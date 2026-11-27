@@ -123,4 +123,15 @@ class ProjectEntity {
     Instant getUpdatedAt() {
         return updatedAt;
     }
+
+    public boolean isAiExternalConsent() {
+        return aiExternalConsent;
+    }
+
+    public void setAiExternalConsent(boolean consent, Instant now) {
+        if (consent != aiExternalConsent) {
+            aiExternalConsent = consent;
+            updatedAt = now;
+        }
+    }
 }

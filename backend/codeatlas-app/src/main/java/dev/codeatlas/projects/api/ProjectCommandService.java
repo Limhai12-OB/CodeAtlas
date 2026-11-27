@@ -19,6 +19,10 @@ public interface ProjectCommandService {
     }
 
     /** Null fields are left unchanged; an empty description or branch clears it. */
-    record UpdateProject(String name, String description, String defaultBranch) {
+    record UpdateProject(String name, String description, String defaultBranch, Boolean aiExternalConsent) {
+
+        public UpdateProject(String name, String description, String defaultBranch) {
+            this(name, description, defaultBranch, null);
+        }
     }
 }

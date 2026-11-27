@@ -4,14 +4,22 @@
 
 CodeAtlas turns Java / Spring Boot repositories into interactive, evidence-backed architecture maps. Every relationship traces back to a line of source. Static analysis comes first, and AI is optional.
 
-> Status: **M7 — architecture issues, report and overview.** Import a repository from GitHub (public), a ZIP upload or an allow-listed server folder. CodeAtlas inventories it, parses the Java sources and resolves imports, inheritance, calls and type references with evidence and confidence levels (99.8% of call sites classified on spring-petclinic). Explore the result in an interactive, hierarchical graph (module ▸ package ▸ type ▸ member) with ⌘K search, an inspector showing every relationship's evidence, and the source at the exact line. Spring roles, injection, HTTP endpoints and JPA mappings are detected; the API Explorer shows each endpoint's request flow, and the Dependencies view shows a dependency matrix, cycles and coupling metrics. Rule-based architecture issues (cycles, layer violations, coupling, large classes, field injection) come with evidence that opens the source, and a deterministic architecture report can be downloaded as Markdown. See the [roadmap](docs/05-roadmap-and-risks.md).
+> Status: **M8 — AI assistant.** Import a repository from GitHub (public), a ZIP upload or an allow-listed server folder. CodeAtlas inventories it, parses the Java sources and resolves imports, inheritance, calls and type references with evidence and confidence levels (99.8% of call sites classified on spring-petclinic). Explore the result in an interactive, hierarchical graph (module ▸ package ▸ type ▸ member) with ⌘K search, an inspector showing every relationship's evidence, and the source at the exact line. Spring roles, injection, HTTP endpoints and JPA mappings are detected; the API Explorer shows each endpoint's request flow, and the Dependencies view shows a dependency matrix, cycles and coupling metrics. Rule-based architecture issues (cycles, layer violations, coupling, large classes, field injection) come with evidence that opens the source, and a deterministic architecture report can be downloaded as Markdown. An optional AI assistant (off by default; local Ollama supported) answers questions from retrieved source excerpts with checked file/line citations, and code search works without AI. See the [roadmap](docs/05-roadmap-and-risks.md).
 
 ## Quick start (Docker)
 ```bash
 cp .env.example .env          # set CODEATLAS_DB_PASSWORD
 docker compose up --build     # → http://localhost:3000
 ```
-`docker compose --profile ai up` also starts Ollama, which won't be used until M8.
+### AI assistant (optional)
+AI is off by default; code search works without it. To get answers from local models:
+```bash
+# Ollama in Docker: set CODEATLAS_AI_PROVIDER=ollama in .env, then
+docker compose --profile ai up --build
+docker compose exec ollama ollama pull qwen2.5:7b    # and bge-m3 for semantic search
+# Or an Ollama already running on the host: also set CODEATLAS_AI_BASE_URL=http://host.docker.internal:11434
+```
+Source excerpts go only to the configured provider. For a provider outside your control set `CODEATLAS_AI_EXTERNAL=true`; each project then needs AI data sharing allowed in its settings.
 
 ## Development
 Requirements: JDK 21, Node 24, Docker (for Postgres and Testcontainers).

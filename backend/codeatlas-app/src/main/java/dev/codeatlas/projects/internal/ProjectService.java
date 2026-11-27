@@ -108,6 +108,9 @@ class ProjectService implements ProjectQueryService, ProjectCommandService {
         if (command.description() != null) {
             p.describe(blankToNull(command.description()), clock.instant());
         }
+        if (command.aiExternalConsent() != null) {
+            p.setAiExternalConsent(command.aiExternalConsent(), clock.instant());
+        }
         if (command.defaultBranch() != null) {
             if (p.getSourceType() != SourceType.GITHUB) {
                 throw new ApiException(HttpStatus.BAD_REQUEST, "branch-not-applicable",
@@ -167,7 +170,7 @@ class ProjectService implements ProjectQueryService, ProjectCommandService {
 
     private static ProjectSummary toSummary(ProjectEntity p, LatestAnalysis latest) {
         return new ProjectSummary(p.getId(), p.getName(), p.getDescription(), p.getSourceType(), p.getRepositoryUrl(),
-                p.getDefaultBranch(), p.getLocalPath(), latest, p.getCreatedAt(), p.getUpdatedAt());
+                p.getDefaultBranch(), p.getLocalPath(), latest, p.isAiExternalConsent(), p.getCreatedAt(), p.getUpdatedAt());
     }
 
     private static ApiException nameTaken() {

@@ -85,6 +85,17 @@ codeatlas:
     cache-snapshots: 8               # in-memory explorer graphs (LRU)
     max-view-nodes: 400              # projection cap; larger views are truncated
     max-view-edges: 1500             # strongest edges kept beyond this (rendering budget)
+  ai:                                # AI assistant; off unless configured (decisions #14, #53)
+    provider: ${CODEATLAS_AI_PROVIDER:none}          # none | ollama
+    base-url: ${CODEATLAS_AI_BASE_URL:http://localhost:11434}
+    chat-model: ${CODEATLAS_AI_CHAT_MODEL:qwen2.5:7b}
+    embed-model: ${CODEATLAS_AI_EMBED_MODEL:}        # e.g. bge-m3; empty = no semantic index
+    external: ${CODEATLAS_AI_EXTERNAL:false}         # true: provider outside your control, needs project consent
+    request-timeout: 180s
+    context-chars: 16000             # source text per question
+    max-sources: 12
+    max-question-chars: 2000
+    num-ctx: 8192
   insights:                          # issue rules (thresholds are shown with every result)
     cache-snapshots: 8
     god-class-lines: 500             # with god-class-methods

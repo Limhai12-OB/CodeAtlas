@@ -46,6 +46,116 @@
         }
       }
     },
+    "/api/v1/snapshots/{snapshotId}/chat/sessions" : {
+      "get" : {
+        "tags" : [ "assistant-controller" ],
+        "operationId" : "sessions",
+        "parameters" : [ {
+          "name" : "snapshotId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/SessionSummary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "assistant-controller" ],
+        "operationId" : "createSession",
+        "parameters" : [ {
+          "name" : "snapshotId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateSession"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SessionSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/snapshots/{snapshotId}/chat/sessions/{sessionId}/messages" : {
+      "post" : {
+        "tags" : [ "assistant-controller" ],
+        "summary" : "Ask a question (Server-Sent Events: sources, token, done, error)",
+        "operationId" : "ask",
+        "parameters" : [ {
+          "name" : "snapshotId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "sessionId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SendMessage"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "text/event-stream" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SseEmitter"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/snapshots/{snapshotId}/cancel" : {
       "post" : {
         "tags" : [ "analysis-controller" ],
@@ -66,6 +176,58 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/SnapshotView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/snapshots/{snapshotId}/assistant/index" : {
+      "get" : {
+        "tags" : [ "assistant-controller" ],
+        "operationId" : "index",
+        "parameters" : [ {
+          "name" : "snapshotId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IndexStatus"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "assistant-controller" ],
+        "operationId" : "buildIndex",
+        "parameters" : [ {
+          "name" : "snapshotId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "202" : {
+            "description" : "Accepted",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IndexStatus"
                 }
               }
             }
@@ -1099,6 +1261,111 @@
         }
       }
     },
+    "/api/v1/snapshots/{snapshotId}/chat/sessions/{sessionId}" : {
+      "get" : {
+        "tags" : [ "assistant-controller" ],
+        "operationId" : "session",
+        "parameters" : [ {
+          "name" : "snapshotId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "sessionId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SessionDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "assistant-controller" ],
+        "operationId" : "deleteSession",
+        "parameters" : [ {
+          "name" : "snapshotId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "sessionId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/snapshots/{snapshotId}/assistant/search" : {
+      "get" : {
+        "tags" : [ "assistant-controller" ],
+        "operationId" : "search_1",
+        "parameters" : [ {
+          "name" : "snapshotId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "q",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "nodes",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/SourceHit"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/ingestion/capabilities" : {
       "get" : {
         "tags" : [ "ingestion-controller" ],
@@ -1146,6 +1413,24 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/CsrfResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ai/status" : {
+      "get" : {
+        "tags" : [ "assistant-controller" ],
+        "operationId" : "status",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AiStatus"
                 }
               }
             }
@@ -1302,6 +1587,66 @@
         },
         "required" : [ "childCount", "expanded", "id", "key", "kind", "layer", "name", "parentId", "qualifiedName", "role", "test" ]
       },
+      "CreateSession" : {
+        "type" : "object",
+        "properties" : {
+          "title" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          }
+        }
+      },
+      "SessionSummary" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "createdAt", "id", "title", "updatedAt" ]
+      },
+      "SendMessage" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "type" : "string",
+            "maxLength" : 4000,
+            "minLength" : 0
+          },
+          "contextNodeIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            },
+            "maxItems" : 10,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "content" ]
+      },
+      "SseEmitter" : {
+        "type" : "object",
+        "properties" : {
+          "timeout" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "timeout" ]
+      },
       "Progress" : {
         "type" : "object",
         "properties" : {
@@ -1379,6 +1724,33 @@
           }
         },
         "required" : [ "cancelRequested", "commitSha", "createdAt", "engineVersion", "errorMessage", "finishedAt", "id", "progress", "projectId", "ref", "sourceLabel", "stages", "startedAt", "status" ]
+      },
+      "IndexStatus" : {
+        "type" : "object",
+        "properties" : {
+          "state" : {
+            "type" : "string",
+            "enum" : [ "NONE", "LEXICAL", "EMBEDDING", "READY", "FAILED" ]
+          },
+          "chunks" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "embedded" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "embeddingModel" : {
+            "type" : [ "string", "null" ]
+          },
+          "semanticAvailable" : {
+            "type" : "boolean"
+          },
+          "error" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "chunks", "embedded", "embeddingModel", "error", "semanticAvailable", "state" ]
       },
       "CreateProjectRequest" : {
         "type" : "object",
@@ -1473,6 +1845,10 @@
               "type" : "null"
             } ]
           },
+          "aiExternalConsent" : {
+            "type" : "boolean",
+            "description" : "Whether source excerpts of this project may be sent to an external AI provider"
+          },
           "createdAt" : {
             "type" : "string",
             "format" : "date-time"
@@ -1482,7 +1858,7 @@
             "format" : "date-time"
           }
         },
-        "required" : [ "createdAt", "defaultBranch", "description", "id", "latestAnalysis", "localPath", "name", "repositoryUrl", "sourceType", "updatedAt" ]
+        "required" : [ "aiExternalConsent", "createdAt", "defaultBranch", "description", "id", "latestAnalysis", "localPath", "name", "repositoryUrl", "sourceType", "updatedAt" ]
       },
       "StartAnalysisRequest" : {
         "type" : "object",
@@ -1579,6 +1955,9 @@
             "type" : "string",
             "maxLength" : 200,
             "minLength" : 0
+          },
+          "aiExternalConsent" : {
+            "type" : "boolean"
           }
         }
       },
@@ -3144,6 +3523,147 @@
         },
         "required" : [ "items", "page", "size", "total" ]
       },
+      "Citation" : {
+        "type" : "object",
+        "properties" : {
+          "number" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "chunkId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nodeId" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int64"
+          },
+          "path" : {
+            "type" : "string"
+          },
+          "startLine" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "endLine" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "chunkId", "endLine", "nodeId", "number", "path", "startLine" ]
+      },
+      "MessageView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "role" : {
+            "type" : "string"
+          },
+          "content" : {
+            "type" : "string"
+          },
+          "citations" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Citation"
+            }
+          },
+          "sources" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SourceHit"
+            }
+          },
+          "invalidCitations" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          },
+          "ungrounded" : {
+            "type" : "boolean"
+          },
+          "warnings" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "model" : {
+            "type" : [ "string", "null" ]
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "citations", "content", "createdAt", "id", "invalidCitations", "model", "role", "sources", "status", "ungrounded", "warnings" ]
+      },
+      "SessionDetail" : {
+        "type" : "object",
+        "properties" : {
+          "session" : {
+            "$ref" : "#/components/schemas/SessionSummary"
+          },
+          "messages" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MessageView"
+            }
+          }
+        },
+        "required" : [ "messages", "session" ]
+      },
+      "SourceHit" : {
+        "type" : "object",
+        "properties" : {
+          "number" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "chunkId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nodeId" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int64"
+          },
+          "header" : {
+            "type" : "string"
+          },
+          "path" : {
+            "type" : "string"
+          },
+          "startLine" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "endLine" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "excerpt" : {
+            "type" : [ "string", "null" ]
+          },
+          "matchedBy" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "suspicious" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "chunkId", "endLine", "excerpt", "header", "matchedBy", "nodeId", "number", "path", "startLine", "suspicious" ]
+      },
       "Capabilities" : {
         "type" : "object",
         "properties" : {
@@ -3171,6 +3691,33 @@
           }
         },
         "required" : [ "headerName", "token" ]
+      },
+      "AiStatus" : {
+        "type" : "object",
+        "properties" : {
+          "provider" : {
+            "type" : "string"
+          },
+          "enabled" : {
+            "type" : "boolean"
+          },
+          "external" : {
+            "type" : "boolean"
+          },
+          "chatModel" : {
+            "type" : [ "string", "null" ]
+          },
+          "embedModel" : {
+            "type" : [ "string", "null" ]
+          },
+          "reachable" : {
+            "type" : "boolean"
+          },
+          "problem" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "chatModel", "embedModel", "enabled", "external", "problem", "provider", "reachable" ]
       }
     }
   }

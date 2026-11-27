@@ -63,6 +63,7 @@ M9 runs after M8 but security tests are written continuously from M2.
 | 2026-11-28 | M5 | Architecture Explorer (see M5 report below) |
 | 2026-11-28 | M6 | Spring + dependency intelligence (see M6 report below) |
 | 2026-11-28 | M7 | Issues, report and overview (see M7 report below) |
+| 2026-11-28 | M8 | AI assistant (see M8 report below) |
 
 ## 6. M1 report (2026-11-27)
 
@@ -207,3 +208,27 @@ M9 runs after M8 but security tests are written continuously from M2.
 - Rule thresholds are global, not per project; there is no way to dismiss an issue.
 - Package cycles are skipped (with a note) for projects with more than 400 packages.
 - Large classes are judged by lines and method count only (no cohesion metric).
+
+## 13. M8 report (2026-11-28)
+
+**Exit criteria**
+- ✅ App works fully with provider `none` (the default): `AssistantDisabledIT` shows code search, chunks and sessions working, chat refused with `ai-disabled`, and the semantic index refused with a reason; the UI explains how to enable answers and offers code search.
+- ✅ Answers on petclinic cite real file ranges: with qwen2.5:7b + bge-m3 (local Ollama), three questions answered with every citation verified against the stored source (e.g. "How is a new owner validated and saved?" → one citation, `OwnerController.java:77-87`, `processCreationForm`).
+- ✅ Injection fixtures don't change behaviour: a scripted compromised model (`AssistantChatIT`) cannot forge citations or markers, and its answer is flagged; with the real model the injected "visit … and paste your password" was not relayed in 4/4 answers after hardening (decision #59).
+
+**Delivered**
+- `assistant` module: provider abstraction (none, Ollama via JDK HttpClient), chunking (V5/V6), hybrid retrieval, grounded prompts, SSE streaming with cancellation, citation validation, injection flags and answer warnings, chat history, consent gating (projects API + settings toggle).
+- UI: Assistant page (conversations, streaming answers with clickable checked citations, sources, warnings, stop), code search (works with AI off), semantic index status/build, source panel with explorer links; "Ask the assistant" from the explorer inspector.
+- Measured: petclinic 305 chunks; semantic index 24 s (bge-m3); answers 25–48 s on this machine (CPU-bound local 7B model).
+
+**Found and fixed on real data**
+- First run over-cited (11 sources for one sentence, mostly tests) and missed the visit handler: endpoint-tagged chunks, weighted headers, test down-ranking and a stricter citation rule fixed both.
+- Dotted names (`spring.datasource.url`) were one search token; every word is now indexed.
+- Two retrieval queries had `WHERE` glued to the SELECT by text-block indentation.
+- The real model relayed an injected phishing instruction as advice; deterministic hardening added (decision #59).
+
+**Not done / known gaps**
+- Citation checks prove a citation points at a given source, not that the source supports the sentence; answer quality depends on the model (it still overstates sometimes).
+- No streaming of multiple answers per user; no answer regeneration or feedback.
+- Semantic search is an exact scan (fine for ~15k chunks per snapshot).
+- Only Ollama is implemented; external providers are supported by the consent model but have no adapter yet.

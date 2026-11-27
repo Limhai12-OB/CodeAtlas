@@ -17,6 +17,7 @@ export function project(overrides: Partial<ProjectSummary> = {}): ProjectSummary
     defaultBranch: null,
     localPath: null,
     latestAnalysis: null,
+    aiExternalConsent: false,
     createdAt: '2026-11-01T10:00:00Z',
     updatedAt: '2026-11-20T10:00:00Z',
     ...overrides,

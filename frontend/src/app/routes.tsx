@@ -3,6 +3,7 @@ import { LoginPage } from '@/features/auth/LoginPage'
 import { RegisterPage } from '@/features/auth/RegisterPage'
 import { RequireAuth } from '@/features/auth/RequireAuth'
 import { ApiExplorerPage } from '@/features/api/ApiExplorerPage'
+import { AssistantPage } from '@/features/assistant/AssistantPage'
 import { DependenciesPage } from '@/features/dependencies/DependenciesPage'
 import { HistoryPage } from '@/features/history/HistoryPage'
 import { IssuesPage } from '@/features/issues/IssuesPage'
@@ -38,6 +39,7 @@ export const routes: RouteObject[] = [
                 lazy: async () => ({ Component: (await import('@/features/explorer/ExplorerPage')).ExplorerPage }),
               },
               { path: 'overview', element: <OverviewPage /> },
+              { path: 'assistant', element: <AssistantPage /> },
               { path: 'issues', element: <IssuesPage /> },
               { path: 'dependencies', element: <DependenciesPage /> },
               { path: 'api', element: <ApiExplorerPage /> },

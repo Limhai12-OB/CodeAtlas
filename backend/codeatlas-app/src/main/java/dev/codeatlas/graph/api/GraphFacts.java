@@ -23,6 +23,24 @@ public interface GraphFacts {
     List<FieldInjection> fieldInjections(UUID snapshotId);
 
     /**
+     * Visits every stored source file with its text and the code units (types, constructors, methods, fields)
+     * declared in it, one file at a time (memory stays bounded by the largest file).
+     */
+    void forEachSourceFile(UUID snapshotId, java.util.function.Consumer<SourceFileUnits> visitor);
+
+    /** @param units ordered by start line */
+    record SourceFileUnits(long fileId, String path, String language, String text, List<CodeUnit> units) {
+    }
+
+    /**
+     * @param ownerName simple name of the declaring type (null for top-level types)
+     * @param endpoints HTTP endpoints the unit serves ("GET /owners", ...; empty for non-handlers)
+     */
+    record CodeUnit(long id, String key, String kind, String name, String qualifiedName, String ownerName,
+            String signature, int startLine, int endLine, List<String> endpoints) {
+    }
+
+    /**
      * @param lines        declared lines (end - start + 1), 0 when unknown
      * @param methods      methods declared directly in the type
      * @param outerTypeId  enclosing type for nested types, else null

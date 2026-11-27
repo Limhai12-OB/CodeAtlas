@@ -5,6 +5,8 @@ const STAGE_LABELS: Record<string, string> = {
   FETCH: 'Fetch sources',
   EXTRACT: 'Extract archive',
   INVENTORY: 'Inventory & structure',
+  PARSE: 'Parse Java sources',
+  RESOLVE: 'Resolve relationships',
 }
 
 export const stageLabel = (stage: string) => STAGE_LABELS[stage] ?? stage

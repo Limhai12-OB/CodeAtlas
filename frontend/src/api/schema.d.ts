@@ -321,11 +321,52 @@ export interface components {
             /** Format: int64 */
             inventoryMs: number;
             /** Format: int64 */
+            parseMs: number;
+            /** Format: int64 */
+            resolveMs: number;
+            /** Format: int64 */
             totalMs: number;
             /** Format: int64 */
             archiveEntries: number;
             /** Format: int64 */
             extractedBytes: number;
+            /** Format: int64 */
+            graphNodes: number;
+            /** Format: int64 */
+            graphEdges: number;
+        };
+        CodeSummary: {
+            /** Format: int32 */
+            filesParsed: number;
+            /** Format: int32 */
+            filesWithErrors: number;
+            nodes: components["schemas"]["KindCount"][];
+            edges: components["schemas"]["EdgeKindCount"][];
+            calls: components["schemas"]["ResolutionCounts"];
+            typeReferences: components["schemas"]["ResolutionCounts"];
+            diagnostics: components["schemas"]["KindCount"][];
+            topUnresolved: components["schemas"]["SubjectCount"][];
+            diagnosticSample: components["schemas"]["DiagnosticSample"][];
+            hotspots: components["schemas"]["TypeHotspot"][];
+            limitations: string[];
+        };
+        DiagnosticSample: {
+            category: string;
+            filePath: string;
+            /** Format: int32 */
+            line: number;
+            message: string;
+        };
+        EdgeKindCount: {
+            kind: string;
+            /** Format: int64 */
+            total: number;
+            /** Format: int64 */
+            resolved: number;
+            /** Format: int64 */
+            inferred: number;
+            /** Format: int64 */
+            external: number;
         };
         Excluded: {
             /** Format: int64 */
@@ -342,6 +383,11 @@ export interface components {
             excluded: components["schemas"]["Excluded"];
             stagesCompleted: string[];
             limitations: string[];
+        };
+        KindCount: {
+            kind: string;
+            /** Format: int64 */
+            count: number;
         };
         LanguageCount: {
             language: string;
@@ -363,6 +409,22 @@ export interface components {
             /** Format: int64 */
             count: number;
         };
+        ResolutionCounts: {
+            /** Format: int64 */
+            total: number;
+            /** Format: int64 */
+            resolved: number;
+            /** Format: int64 */
+            inferred: number;
+            /** Format: int64 */
+            external: number;
+            /** Format: int64 */
+            jdk: number;
+            /** Format: int64 */
+            unresolved: number;
+            /** Format: double */
+            classifiedPercent: number;
+        };
         Skipped: {
             /** Format: int64 */
             count: number;
@@ -378,6 +440,7 @@ export interface components {
         SnapshotDetail: {
             snapshot: components["schemas"]["SnapshotView"];
             summary: components["schemas"]["InventorySummary"] | null;
+            code: components["schemas"]["CodeSummary"] | null;
             metrics: components["schemas"]["AnalysisMetrics"] | null;
         };
         SourceRoot: {
@@ -385,6 +448,12 @@ export interface components {
             modulePath: string | null;
             language: string;
             test: boolean;
+        };
+        SubjectCount: {
+            category: string;
+            subject: string;
+            /** Format: int64 */
+            count: number;
         };
         Totals: {
             /** Format: int64 */
@@ -399,6 +468,16 @@ export interface components {
             sourceFiles: number;
             /** Format: int64 */
             testFiles: number;
+        };
+        TypeHotspot: {
+            key: string;
+            name: string;
+            qualifiedName: string;
+            kind: string;
+            /** Format: int64 */
+            fanIn: number;
+            /** Format: int64 */
+            fanOut: number;
         };
         Capabilities: {
             localImportEnabled: boolean;

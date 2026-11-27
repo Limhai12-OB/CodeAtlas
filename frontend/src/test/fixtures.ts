@@ -28,7 +28,7 @@ export function snapshot(overrides: Partial<SnapshotView> = {}): SnapshotView {
     id: SNAPSHOT_ID,
     projectId: PROJECT_ID,
     status: 'COMPLETED',
-    stages: ['FETCH', 'EXTRACT', 'INVENTORY'],
+    stages: ['FETCH', 'EXTRACT', 'INVENTORY', 'PARSE', 'RESOLVE'],
     progress: { stage: null, done: 0, total: -1, message: null },
     cancelRequested: false,
     ref: 'main',
@@ -59,17 +59,58 @@ export const inventory: InventorySummary = {
   ],
   skipped: { count: 0, byReason: [], sample: [] },
   excluded: { count: 0, sample: [] },
-  stagesCompleted: ['INVENTORY'],
-  limitations: ['Source code has not been parsed yet (planned for M3).'],
+  stagesCompleted: ['INVENTORY', 'PARSE', 'RESOLVE'],
+  limitations: ['.gitignore rules are not applied.'],
+}
+
+export const code: NonNullable<SnapshotDetail['code']> = {
+  filesParsed: 50,
+  filesWithErrors: 0,
+  nodes: [
+    { kind: 'MODULE', count: 1 },
+    { kind: 'PACKAGE', count: 7 },
+    { kind: 'CLASS', count: 41 },
+    { kind: 'INTERFACE', count: 3 },
+    { kind: 'METHOD', count: 220 },
+    { kind: 'CONSTRUCTOR', count: 12 },
+    { kind: 'FIELD', count: 96 },
+  ],
+  edges: [
+    { kind: 'CALLS', total: 610, resolved: 300, inferred: 60, external: 250 },
+    { kind: 'EXTENDS', total: 20, resolved: 14, inferred: 0, external: 6 },
+  ],
+  calls: { total: 1714, resolved: 316, inferred: 68, external: 1081, jdk: 245, unresolved: 4, classifiedPercent: 99.8 },
+  typeReferences: { total: 625, resolved: 222, inferred: 0, external: 129, jdk: 274, unresolved: 0, classifiedPercent: 100 },
+  diagnostics: [{ kind: 'UNRESOLVED_CALL', count: 4 }],
+  topUnresolved: [{ category: 'UNRESOLVED_CALL', subject: 'value.getId()', count: 1 }],
+  diagnosticSample: [
+    { category: 'UNRESOLVED_CALL', filePath: 'src/test/java/ClinicServiceTests.java', line: 234, message: 'Could not resolve the target of value.getId()' },
+  ],
+  hotspots: [
+    { key: 'type:org.example.Owner', name: 'Owner', qualifiedName: 'org.example.Owner', kind: 'CLASS', fanIn: 12, fanOut: 3 },
+  ],
+  limitations: ['The code graph is computed but not stored or browsable yet; the Architecture Explorer arrives in M4–M5.'],
 }
 
 export function detail(view: SnapshotView = snapshot()): SnapshotDetail {
   return {
     snapshot: view,
     summary: view.status === 'COMPLETED' ? inventory : null,
+    code: view.status === 'COMPLETED' ? code : null,
     metrics:
       view.status === 'COMPLETED'
-        ? { fetchMs: 4200, extractMs: 300, inventoryMs: 120, totalMs: 4700, archiveEntries: 180, extractedBytes: 1_300_000 }
+        ? {
+            fetchMs: 4200,
+            extractMs: 300,
+            inventoryMs: 120,
+            parseMs: 240,
+            resolveMs: 210,
+            totalMs: 5100,
+            archiveEntries: 180,
+            extractedBytes: 1_300_000,
+            graphNodes: 467,
+            graphEdges: 1222,
+          }
         : null,
   }
 }

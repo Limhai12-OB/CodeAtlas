@@ -53,14 +53,12 @@ final class InventorySummaries {
                 inv.excludedDirectories().stream().limit(SAMPLE).toList());
 
         return new InventorySummary(inv.buildSystem().name(), totals, languages, modules, roots, skipped, excluded,
-                List.of("INVENTORY"), limitations(inv, source, sourceType, maxSourceFileBytes));
+                List.of("INVENTORY", "PARSE", "RESOLVE"), limitations(inv, source, sourceType, maxSourceFileBytes));
     }
 
     private static List<String> limitations(ProjectInventory inv, PreparedSource source, SourceType sourceType,
             long maxSourceFileBytes) {
         List<String> notes = new ArrayList<>();
-        notes.add("Source code has not been parsed yet (planned for M3): this snapshot contains the file inventory "
-                + "and project structure only, with no classes, dependencies or endpoints.");
         notes.add(".gitignore rules are not applied. Standard build, dependency and IDE directories are excluded.");
         long tooLarge = inv.skippedFiles().stream().filter(s -> s.reason() == SkippedFile.Reason.TOO_LARGE).count();
         if (tooLarge > 0) {

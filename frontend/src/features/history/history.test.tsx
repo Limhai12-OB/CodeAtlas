@@ -43,8 +43,21 @@ describe('analysis history', () => {
     expect(within(figures).getByText('132')).toBeInTheDocument()
     expect(within(figures).getByText('30')).toBeInTheDocument()
     expect(screen.getAllByText('main @ 3aae6cc').length).toBeGreaterThan(0)
-    expect(screen.getByText(/has not been parsed yet/)).toBeInTheDocument()
     expect(screen.getByText('src/test/java')).toBeInTheDocument()
+  })
+
+  it('shows the code structure with resolution statistics and diagnostics', async () => {
+    backend([snapshot()])
+    renderRoute(`/p/${PROJECT_ID}/history`)
+
+    const figures = await screen.findByLabelText('Code structure')
+    expect(within(figures).getByText('44')).toBeInTheDocument() // 41 classes + 3 interfaces
+    expect(within(figures).getByText('232')).toBeInTheDocument() // methods + constructors
+    expect(screen.getByRole('img', { name: 'Call sites: 99.8% classified' })).toBeInTheDocument()
+    expect(screen.getByText('Owner')).toBeInTheDocument()
+    expect(screen.getByText('12 in · 3 out')).toBeInTheDocument()
+    expect(screen.getByText('value.getId()')).toBeInTheDocument()
+    expect(screen.getByText(/not stored or browsable yet/)).toBeInTheDocument()
   })
 
   it('shows live stage progress and applies server-sent updates until completion', async () => {

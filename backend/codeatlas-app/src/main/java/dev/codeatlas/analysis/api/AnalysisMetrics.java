@@ -1,11 +1,15 @@
 package dev.codeatlas.analysis.api;
 
-/** Stage timings (ms) and ingestion counters of a completed run. */
+/** Stage timings (ms) and size counters of a completed run. */
 public record AnalysisMetrics(
         long fetchMs,
         long extractMs,
         long inventoryMs,
+        long parseMs,
+        long resolveMs,
         long totalMs,
         long archiveEntries,
-        long extractedBytes) {
+        long extractedBytes,
+        long graphNodes,
+        long graphEdges) {
 }

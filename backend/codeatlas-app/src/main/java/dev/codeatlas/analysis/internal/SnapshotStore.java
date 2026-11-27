@@ -94,12 +94,14 @@ class SnapshotStore {
         return jdbc.sql(VIEW_SELECT + " WHERE s.id IN (:ids)").param("ids", ids).query(this::mapRow).list();
     }
 
-    /** {@code [summaryJson, metricsJson]}, either may be null. */
+    /** {@code [summaryJson, codeSummaryJson, metricsJson]}, any may be null. */
     String[] results(UUID snapshotId) {
-        return jdbc.sql("SELECT summary::text AS summary, metrics::text AS metrics FROM analysis_snapshots WHERE id = :id")
+        return jdbc.sql("""
+                SELECT summary::text AS summary, code_summary::text AS code, metrics::text AS metrics
+                  FROM analysis_snapshots WHERE id = :id""")
                 .param("id", snapshotId)
-                .query((rs, n) -> new String[] {rs.getString("summary"), rs.getString("metrics")})
-                .optional().orElse(new String[2]);
+                .query((rs, n) -> new String[] {rs.getString("summary"), rs.getString("code"), rs.getString("metrics")})
+                .optional().orElse(new String[3]);
     }
 
     Map<UUID, LatestAnalysis> latestFor(Collection<UUID> projectIds) {
@@ -190,13 +192,15 @@ class SnapshotStore {
     }
 
     @Transactional
-    void complete(UUID snapshotId, UUID jobId, String summaryJson, String metricsJson) {
+    void complete(UUID snapshotId, UUID jobId, String summaryJson, String codeJson, String metricsJson) {
         jdbc.sql("""
                 UPDATE analysis_snapshots
                    SET status = 'COMPLETED', finished_at = now(),
-                       summary = CAST(:summary AS jsonb), metrics = CAST(:metrics AS jsonb)
+                       summary = CAST(:summary AS jsonb), code_summary = CAST(:code AS jsonb),
+                       metrics = CAST(:metrics AS jsonb)
                  WHERE id = :id""")
-                .param("summary", summaryJson).param("metrics", metricsJson).param("id", snapshotId).update();
+                .param("summary", summaryJson).param("code", codeJson).param("metrics", metricsJson)
+                .param("id", snapshotId).update();
         jdbc.sql("UPDATE analysis_jobs SET state = 'SUCCEEDED', updated_at = now() WHERE id = :id")
                 .param("id", jobId).update();
     }
@@ -281,9 +285,9 @@ class SnapshotStore {
 
     static List<String> stagesFor(SourceType type) {
         return switch (type) {
-            case GITHUB -> List.of("FETCH", "EXTRACT", "INVENTORY");
-            case ZIP -> List.of("EXTRACT", "INVENTORY");
-            case LOCAL -> List.of("FETCH", "INVENTORY");
+            case GITHUB -> List.of("FETCH", "EXTRACT", "INVENTORY", "PARSE", "RESOLVE");
+            case ZIP -> List.of("EXTRACT", "INVENTORY", "PARSE", "RESOLVE");
+            case LOCAL -> List.of("FETCH", "INVENTORY", "PARSE", "RESOLVE");
         };
     }
 

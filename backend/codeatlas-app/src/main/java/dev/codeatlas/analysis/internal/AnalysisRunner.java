@@ -7,6 +7,9 @@ import dev.codeatlas.engine.common.AnalysisCancelledException;
 import dev.codeatlas.engine.inventory.InventoryLimitExceededException;
 import dev.codeatlas.engine.inventory.InventoryScanner;
 import dev.codeatlas.engine.inventory.ProjectInventory;
+import dev.codeatlas.engine.java.JavaAnalyzer;
+import dev.codeatlas.engine.model.CodeGraph;
+import dev.codeatlas.analysis.api.CodeSummary;
 import dev.codeatlas.ingestion.api.GitHubRepositoryRef;
 import dev.codeatlas.ingestion.api.IngestionException;
 import dev.codeatlas.ingestion.api.IngestionService;
@@ -71,15 +74,22 @@ class AnalysisRunner {
             InventoryScanner scanner = new InventoryScanner(properties.inventoryConfig());
             ProjectInventory inventory = scanner.scan(source.root(), reporter, job.token());
             job.token().throwIfCancelled();
+
+            CodeGraph graph = new JavaAnalyzer(JavaAnalyzer.Config.defaults())
+                    .analyze(source.root(), inventory, reporter, job.token());
+            job.token().throwIfCancelled();
             timer.enter(null);
+            CodeSummary code = CodeSummaries.from(graph);
 
             InventorySummary summary = InventorySummaries.from(inventory, source, context.sourceType(),
                     properties.inventoryConfig().maxSourceFileBytes());
             AnalysisMetrics metrics = new AnalysisMetrics(timer.ms("FETCH"), timer.ms("EXTRACT"), timer.ms("INVENTORY"),
-                    TimeUnit.NANOSECONDS.toMillis(job.elapsedNanos()), source.archiveEntries(), source.extractedBytes());
-            store.complete(job.snapshotId(), job.jobId(), json.writeValueAsString(summary), json.writeValueAsString(metrics));
-            log.info("Analysis {} completed: {} files, {} modules", job.snapshotId(), summary.totals().files(),
-                    summary.modules().size());
+                    timer.ms("PARSE"), timer.ms("RESOLVE"), TimeUnit.NANOSECONDS.toMillis(job.elapsedNanos()),
+                    source.archiveEntries(), source.extractedBytes(), graph.nodes().size(), graph.edges().size());
+            store.complete(job.snapshotId(), job.jobId(), json.writeValueAsString(summary), json.writeValueAsString(code),
+                    json.writeValueAsString(metrics));
+            log.info("Analysis {} completed: {} files, {} nodes, {} edges, calls {}% classified", job.snapshotId(),
+                    summary.totals().files(), graph.nodes().size(), graph.edges().size(), code.calls().classifiedPercent());
         } catch (AnalysisCancelledException e) {
             endCancelled(job);
         } catch (java.io.IOException e) {
@@ -133,7 +143,7 @@ class AnalysisRunner {
         private Stage current;
         private long since;
 
-        enum Stage { FETCH, EXTRACT, INVENTORY }
+        enum Stage { FETCH, EXTRACT, INVENTORY, PARSE, RESOLVE }
 
         void enter(String stage) {
             long now = System.nanoTime();

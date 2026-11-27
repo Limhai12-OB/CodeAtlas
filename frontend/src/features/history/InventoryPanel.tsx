@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import type { InventorySummary, SnapshotDetail } from '@/api/analyses'
 import { formatBytes, formatCount, formatDuration } from '@/lib/format'
 import { cn } from '@/lib/utils'
+import { CodePanel } from './CodePanel'
 import { groupLanguages } from './runs'
 
 function Section({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) {
@@ -120,20 +121,29 @@ export function InventoryPanel({ detail }: { detail: SnapshotDetail }) {
   const summary = detail.summary
   if (!summary) return null
   const metrics = detail.metrics
+  const limitations = [...(detail.code?.limitations ?? []), ...summary.limitations]
   return (
     <div className="flex flex-col gap-7">
       <KeyFigures summary={summary} />
 
-      {summary.limitations.length > 0 && (
+      {limitations.length > 0 && (
         <div className="flex gap-2.5 rounded-lg border bg-muted/30 px-3 py-2.5 text-[13px]">
           <Info className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           <ul className="flex flex-col gap-1 text-muted-foreground">
-            {summary.limitations.map((l) => (
+            {limitations.map((l) => (
               <li key={l}>{l}</li>
             ))}
           </ul>
         </div>
       )}
+
+      {detail.code && (
+        <Section title="Code structure">
+          <CodePanel code={detail.code} />
+        </Section>
+      )}
+
+      <h3 className="-mb-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">Repository inventory</h3>
 
       <Section title="Languages" aside={`${formatCount(summary.totals.files)} files`}>
         <Languages languages={summary.languages} totalFiles={summary.totals.files} />
@@ -190,6 +200,8 @@ export function InventoryPanel({ detail }: { detail: SnapshotDetail }) {
                 ['Fetch', metrics.fetchMs],
                 ['Extract', metrics.extractMs],
                 ['Inventory', metrics.inventoryMs],
+                ['Parse', metrics.parseMs],
+                ['Resolve', metrics.resolveMs],
                 ['Total', metrics.totalMs],
               ] as const
             ).map(([label, ms]) => (

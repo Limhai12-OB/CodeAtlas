@@ -4,7 +4,7 @@
 
 CodeAtlas turns Java / Spring Boot repositories into interactive, evidence-backed architecture maps. Every relationship traces back to a line of source. Static analysis comes first, and AI is optional.
 
-> Status: **M2 — repository ingestion.** Import a repository from GitHub (public), a ZIP upload or an allow-listed server folder. CodeAtlas inventories its files, modules and source roots with live progress. Code parsing arrives in M3. See the [roadmap](docs/05-roadmap-and-risks.md).
+> Status: **M3 — Java analysis engine.** Import a repository from GitHub (public), a ZIP upload or an allow-listed server folder. CodeAtlas inventories it, parses the Java sources and resolves imports, inheritance, calls and type references with evidence and confidence levels (99.8% of call sites classified on spring-petclinic). Persisting and exploring the graph arrives in M4–M5. See the [roadmap](docs/05-roadmap-and-risks.md).
 
 ## Quick start (Docker)
 ```bash
@@ -27,6 +27,8 @@ Alternatively, `./mvnw -pl codeatlas-app -am spring-boot:test-run` starts the AP
 |---|---|
 | Backend tests (unit + integration) | `cd backend && ./mvnw verify` |
 | Real-GitHub acceptance test (network) | `cd backend && ./mvnw verify -Dcodeatlas.acceptance=true -Dit.test=PetclinicAcceptanceIT` |
+| Engine benchmark on any checkout | `cd backend && ./mvnw -pl codeatlas-analysis-engine test -Dtest=CorpusBenchmarkTest -Dcodeatlas.corpus=/path/to/repo` |
+| Regenerate engine golden files | `cd backend && ./mvnw -pl codeatlas-analysis-engine test -Dtest=GoldenGraphTest -Dgolden.update=true` (review the diff) |
 | Frontend checks | `cd frontend && npm run lint && npm run typecheck && npm test` |
 | Regenerate API types | `cd frontend && npm run gen:api` (after backend `verify`) |
 | API docs (dev) | http://localhost:8080/swagger-ui.html |

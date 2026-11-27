@@ -1,6 +1,6 @@
 # 02 — Java Analysis Engine & Graph Data Model
 
-> Status: **Proposed** (Phase 1)
+> Status: **Implemented through M3** (inventory, parse, declare, resolve); Spring detection (§4) and insights are M6/M7.
 
 ## 1. Contract
 
@@ -47,8 +47,14 @@ Each edge carries **evidence** and a **resolution** level, so the UI and the AI 
 |---|---|---|
 | `RESOLVED` | Symbol solver resolved the target to a declaration in this repo or the JDK | `orderService.place(cmd)` → `OrderService#place(PlaceOrderCmd)` |
 | `INFERRED` | Resolved by deterministic heuristic (explicit import, same package, unique simple name) without full type resolution | call on a field whose type is imported but whose generic bound is unknown |
-| `EXTERNAL` | Target is outside the repo (library). Collapsed to an `EXTERNAL` node per top-level package | `JpaRepository`, `RestTemplate` |
+| `EXTERNAL` | Target is outside the repo (library): one `EXTERNAL` node per library type. `java.*` targets are counted only, never edges (decision #28) | `JpaRepository`, `RestTemplate` |
 | `UNRESOLVED` | Not resolvable statically (reflection, lambdas into unknown APIs, missing sources) | stored as a diagnostic, **not** as an edge |
+
+**How calls are resolved (M3, decisions #26–27):**
+1. JavaSymbolSolver resolves the call exactly. It reads repository types from our already-parsed ASTs and JDK types by reflection → `RESOLVED` (overloads included).
+2. Otherwise the receiver type is inferred from declarations: locals, parameters, fields (incl. inherited), `this`/`super`, casts, `new`, the return type of a previously resolved call, static imports. The method is then matched by name and arity in the repository hierarchy → `INFERRED` (to the method, or to the type for overloads, record/Lombok accessors and library-inherited methods).
+3. Receiver is a library type → `EXTERNAL` edge. Receiver unknown but provably library (library call chain, untyped variable or library static wildcard, **and** no repository member with that name and arity) → counted external, no edge.
+4. Anything else → `UNRESOLVED_CALL` diagnostic.
 
 Known blind spots, reported in every snapshot's limitations section:
 - Calls through interfaces resolve to the interface method. Implementations are linked via `IMPLEMENTS`, and dispatch is not guessed.
@@ -83,7 +89,7 @@ Spring concepts (controller, service, …) are **roles on a type node**, not sep
 | Field | Notes |
 |---|---|
 | `id` | DB surrogate (bigint), snapshot-scoped |
-| `key` | **Stable, deterministic** identity across snapshots: `class:com.acme.order.OrderService`, `method:com.acme.order.OrderService#place(com.acme.order.PlaceOrderCmd)`, `endpoint:POST /api/orders`, `package:com.acme.order`, `module:order-service`. This makes future snapshot diffing and the "time machine" possible |
+| `key` | **Stable, deterministic** identity across snapshots (decision #25): `type:com.acme.order.OrderService`, `method:com.acme.order.OrderService#place(com.acme.order.PlaceOrderCmd)`, `ctor:…#<init>(…)`, `field:…#name`, `package:com.acme.order@order-service`, `module:order-service`, `external:org.slf4j.Logger`, later `endpoint:POST /api/orders`. This makes future snapshot diffing and the "time machine" possible |
 | `kind`, `name`, `fqn` | |
 | `parentId` | Containment: module ▸ package ▸ type ▸ member. Nested types sit under their outer type |
 | `role`, `layer` | Spring role and architectural layer (nullable) |

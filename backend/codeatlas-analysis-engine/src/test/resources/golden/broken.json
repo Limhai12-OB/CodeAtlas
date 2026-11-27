@@ -1,0 +1,95 @@
+{
+  "nodes" : [ {
+    "key" : "method:com.acme.Good#answer()",
+    "kind" : "METHOD",
+    "name" : "answer",
+    "qualifiedName" : "com.acme.Good#answer()",
+    "parentKey" : "type:com.acme.Good",
+    "filePath" : "src/main/java/com/acme/Good.java",
+    "range" : {
+      "startLine" : 5,
+      "startColumn" : 5,
+      "endLine" : 7,
+      "endColumn" : 5
+    },
+    "modifiers" : [ "public" ],
+    "annotations" : [ ],
+    "attributes" : {
+      "returnType" : "int",
+      "signature" : "answer(): int"
+    }
+  }, {
+    "key" : "module:.",
+    "kind" : "MODULE",
+    "name" : "broken",
+    "qualifiedName" : "broken",
+    "parentKey" : null,
+    "filePath" : null,
+    "range" : null,
+    "modifiers" : [ ],
+    "annotations" : [ ],
+    "attributes" : {
+      "buildSystem" : "NONE",
+      "path" : "",
+      "synthetic" : "true"
+    }
+  }, {
+    "key" : "package:com.acme@",
+    "kind" : "PACKAGE",
+    "name" : "com.acme",
+    "qualifiedName" : "com.acme",
+    "parentKey" : "module:.",
+    "filePath" : null,
+    "range" : null,
+    "modifiers" : [ ],
+    "annotations" : [ ],
+    "attributes" : { }
+  }, {
+    "key" : "type:com.acme.Good",
+    "kind" : "CLASS",
+    "name" : "Good",
+    "qualifiedName" : "com.acme.Good",
+    "parentKey" : "package:com.acme@",
+    "filePath" : "src/main/java/com/acme/Good.java",
+    "range" : {
+      "startLine" : 3,
+      "startColumn" : 1,
+      "endLine" : 8,
+      "endColumn" : 1
+    },
+    "modifiers" : [ "public" ],
+    "annotations" : [ ],
+    "attributes" : {
+      "test" : "false"
+    }
+  } ],
+  "edges" : [ ],
+  "diagnostics" : [ {
+    "category" : "PARSE_ERROR",
+    "filePath" : "src/main/java/com/acme/Broken.java",
+    "line" : 5,
+    "message" : "Parse error. Found \"{\", expected one of  \")\" \"@\" \"_\" \"abstract\" \"assert\" \"boolean\" \"byte\" \"char\" \"default\" \"double\" \"enum\" \"exports\" \"final\" \"float\" \"int\" \"long\" \"module\" \"native\" \"non-sealed\" \"open\" \"opens\" \"permits\" \"private\" \"protected\" \"provides\" \"public\" \"record\" \"requires\" \"sealed\" \"short\" ...",
+    "subject" : null
+  } ],
+  "diagnosticCounts" : {
+    "PARSE_ERROR" : 1
+  },
+  "calls" : {
+    "total" : 0,
+    "resolved" : 0,
+    "inferred" : 0,
+    "external" : 0,
+    "jdk" : 0,
+    "unresolved" : 0
+  },
+  "typeReferences" : {
+    "total" : 0,
+    "resolved" : 0,
+    "inferred" : 0,
+    "external" : 0,
+    "jdk" : 0,
+    "unresolved" : 0
+  },
+  "filesParsed" : 2,
+  "filesWithErrors" : 1
+}

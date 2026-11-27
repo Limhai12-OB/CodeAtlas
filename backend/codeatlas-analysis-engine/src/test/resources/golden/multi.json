@@ -1,0 +1,350 @@
+{
+  "nodes" : [ {
+    "key" : "field:com.acme.client.Client#greeter",
+    "kind" : "FIELD",
+    "name" : "greeter",
+    "qualifiedName" : "com.acme.client.Client.greeter",
+    "parentKey" : "type:com.acme.client.Client",
+    "filePath" : "client/src/main/java/com/acme/client/Client.java",
+    "range" : {
+      "startLine" : 7,
+      "startColumn" : 27,
+      "endLine" : 7,
+      "endColumn" : 57
+    },
+    "modifiers" : [ "final", "private" ],
+    "annotations" : [ ],
+    "attributes" : {
+      "fieldType" : "Greeter"
+    }
+  }, {
+    "key" : "method:com.acme.api.Greeter#greet(java.lang.String)",
+    "kind" : "METHOD",
+    "name" : "greet",
+    "qualifiedName" : "com.acme.api.Greeter#greet(String)",
+    "parentKey" : "type:com.acme.api.Greeter",
+    "filePath" : "api/src/main/java/com/acme/api/Greeter.java",
+    "range" : {
+      "startLine" : 5,
+      "startColumn" : 5,
+      "endLine" : 5,
+      "endColumn" : 30
+    },
+    "modifiers" : [ ],
+    "annotations" : [ ],
+    "attributes" : {
+      "returnType" : "String",
+      "signature" : "greet(String name): String"
+    }
+  }, {
+    "key" : "method:com.acme.api.Greeter.Default#greet(java.lang.String)",
+    "kind" : "METHOD",
+    "name" : "greet",
+    "qualifiedName" : "com.acme.api.Greeter.Default#greet(String)",
+    "parentKey" : "type:com.acme.api.Greeter.Default",
+    "filePath" : "api/src/main/java/com/acme/api/Greeter.java",
+    "range" : {
+      "startLine" : 8,
+      "startColumn" : 9,
+      "endLine" : 11,
+      "endColumn" : 9
+    },
+    "modifiers" : [ "public" ],
+    "annotations" : [ {
+      "name" : "Override",
+      "qualifiedName" : "java.lang.Override",
+      "attributes" : { }
+    } ],
+    "attributes" : {
+      "returnType" : "String",
+      "signature" : "greet(String name): String"
+    }
+  }, {
+    "key" : "method:com.acme.client.Client#run()",
+    "kind" : "METHOD",
+    "name" : "run",
+    "qualifiedName" : "com.acme.client.Client#run()",
+    "parentKey" : "type:com.acme.client.Client",
+    "filePath" : "client/src/main/java/com/acme/client/Client.java",
+    "range" : {
+      "startLine" : 9,
+      "startColumn" : 5,
+      "endLine" : 11,
+      "endColumn" : 5
+    },
+    "modifiers" : [ "public" ],
+    "annotations" : [ ],
+    "attributes" : {
+      "returnType" : "String",
+      "signature" : "run(): String"
+    }
+  }, {
+    "key" : "module:.",
+    "kind" : "MODULE",
+    "name" : "multi",
+    "qualifiedName" : "multi",
+    "parentKey" : null,
+    "filePath" : "pom.xml",
+    "range" : null,
+    "modifiers" : [ ],
+    "annotations" : [ ],
+    "attributes" : {
+      "buildSystem" : "MAVEN",
+      "path" : ""
+    }
+  }, {
+    "key" : "module:api",
+    "kind" : "MODULE",
+    "name" : "api",
+    "qualifiedName" : "api",
+    "parentKey" : "module:.",
+    "filePath" : "api/pom.xml",
+    "range" : null,
+    "modifiers" : [ ],
+    "annotations" : [ ],
+    "attributes" : {
+      "buildSystem" : "MAVEN",
+      "path" : "api"
+    }
+  }, {
+    "key" : "module:client",
+    "kind" : "MODULE",
+    "name" : "client",
+    "qualifiedName" : "client",
+    "parentKey" : "module:.",
+    "filePath" : "client/pom.xml",
+    "range" : null,
+    "modifiers" : [ ],
+    "annotations" : [ ],
+    "attributes" : {
+      "buildSystem" : "MAVEN",
+      "path" : "client"
+    }
+  }, {
+    "key" : "package:com.acme.api@api",
+    "kind" : "PACKAGE",
+    "name" : "com.acme.api",
+    "qualifiedName" : "com.acme.api",
+    "parentKey" : "module:api",
+    "filePath" : null,
+    "range" : null,
+    "modifiers" : [ ],
+    "annotations" : [ ],
+    "attributes" : { }
+  }, {
+    "key" : "package:com.acme.client@client",
+    "kind" : "PACKAGE",
+    "name" : "com.acme.client",
+    "qualifiedName" : "com.acme.client",
+    "parentKey" : "module:client",
+    "filePath" : null,
+    "range" : null,
+    "modifiers" : [ ],
+    "annotations" : [ ],
+    "attributes" : { }
+  }, {
+    "key" : "package:com.acme.common@api",
+    "kind" : "PACKAGE",
+    "name" : "com.acme.common",
+    "qualifiedName" : "com.acme.common",
+    "parentKey" : "module:api",
+    "filePath" : null,
+    "range" : null,
+    "modifiers" : [ ],
+    "annotations" : [ ],
+    "attributes" : { }
+  }, {
+    "key" : "package:com.acme.common@client",
+    "kind" : "PACKAGE",
+    "name" : "com.acme.common",
+    "qualifiedName" : "com.acme.common",
+    "parentKey" : "module:client",
+    "filePath" : null,
+    "range" : null,
+    "modifiers" : [ ],
+    "annotations" : [ ],
+    "attributes" : { }
+  }, {
+    "key" : "type:com.acme.api.Greeter",
+    "kind" : "INTERFACE",
+    "name" : "Greeter",
+    "qualifiedName" : "com.acme.api.Greeter",
+    "parentKey" : "package:com.acme.api@api",
+    "filePath" : "api/src/main/java/com/acme/api/Greeter.java",
+    "range" : {
+      "startLine" : 3,
+      "startColumn" : 1,
+      "endLine" : 13,
+      "endColumn" : 1
+    },
+    "modifiers" : [ "public" ],
+    "annotations" : [ ],
+    "attributes" : {
+      "test" : "false"
+    }
+  }, {
+    "key" : "type:com.acme.api.Greeter.Default",
+    "kind" : "CLASS",
+    "name" : "Default",
+    "qualifiedName" : "com.acme.api.Greeter.Default",
+    "parentKey" : "type:com.acme.api.Greeter",
+    "filePath" : "api/src/main/java/com/acme/api/Greeter.java",
+    "range" : {
+      "startLine" : 7,
+      "startColumn" : 5,
+      "endLine" : 12,
+      "endColumn" : 5
+    },
+    "modifiers" : [ ],
+    "annotations" : [ ],
+    "attributes" : {
+      "nested" : "true",
+      "test" : "false"
+    }
+  }, {
+    "key" : "type:com.acme.client.Client",
+    "kind" : "CLASS",
+    "name" : "Client",
+    "qualifiedName" : "com.acme.client.Client",
+    "parentKey" : "package:com.acme.client@client",
+    "filePath" : "client/src/main/java/com/acme/client/Client.java",
+    "range" : {
+      "startLine" : 5,
+      "startColumn" : 1,
+      "endLine" : 12,
+      "endColumn" : 1
+    },
+    "modifiers" : [ "public" ],
+    "annotations" : [ ],
+    "attributes" : {
+      "test" : "false"
+    }
+  }, {
+    "key" : "type:com.acme.common.Util",
+    "kind" : "CLASS",
+    "name" : "Util",
+    "qualifiedName" : "com.acme.common.Util",
+    "parentKey" : "package:com.acme.common@api",
+    "filePath" : "api/src/main/java/com/acme/common/Util.java",
+    "range" : {
+      "startLine" : 3,
+      "startColumn" : 1,
+      "endLine" : 4,
+      "endColumn" : 1
+    },
+    "modifiers" : [ "public" ],
+    "annotations" : [ ],
+    "attributes" : {
+      "test" : "false"
+    }
+  }, {
+    "key" : "type:com.acme.common.Util@client:client/src/main/java/com/acme/common/Util.java",
+    "kind" : "CLASS",
+    "name" : "Util",
+    "qualifiedName" : "com.acme.common.Util",
+    "parentKey" : "package:com.acme.common@client",
+    "filePath" : "client/src/main/java/com/acme/common/Util.java",
+    "range" : {
+      "startLine" : 3,
+      "startColumn" : 1,
+      "endLine" : 4,
+      "endColumn" : 1
+    },
+    "modifiers" : [ "public" ],
+    "annotations" : [ ],
+    "attributes" : {
+      "test" : "false"
+    }
+  } ],
+  "edges" : [ {
+    "sourceKey" : "field:com.acme.client.Client#greeter",
+    "targetKey" : "type:com.acme.api.Greeter.Default",
+    "kind" : "CALLS",
+    "resolution" : "RESOLVED",
+    "occurrences" : 1,
+    "evidence" : [ {
+      "filePath" : "client/src/main/java/com/acme/client/Client.java",
+      "line" : 7,
+      "origin" : "object-creation"
+    } ],
+    "attributes" : {
+      "methods" : "<init>"
+    }
+  }, {
+    "sourceKey" : "field:com.acme.client.Client#greeter",
+    "targetKey" : "type:com.acme.api.Greeter",
+    "kind" : "REFERENCES",
+    "resolution" : "RESOLVED",
+    "occurrences" : 1,
+    "evidence" : [ {
+      "filePath" : "client/src/main/java/com/acme/client/Client.java",
+      "line" : 7,
+      "origin" : "field-type"
+    } ],
+    "attributes" : { }
+  }, {
+    "sourceKey" : "method:com.acme.client.Client#run()",
+    "targetKey" : "method:com.acme.api.Greeter#greet(java.lang.String)",
+    "kind" : "CALLS",
+    "resolution" : "RESOLVED",
+    "occurrences" : 1,
+    "evidence" : [ {
+      "filePath" : "client/src/main/java/com/acme/client/Client.java",
+      "line" : 10,
+      "origin" : "method-call"
+    } ],
+    "attributes" : { }
+  }, {
+    "sourceKey" : "type:com.acme.api.Greeter.Default",
+    "targetKey" : "type:com.acme.api.Greeter",
+    "kind" : "IMPLEMENTS",
+    "resolution" : "RESOLVED",
+    "occurrences" : 1,
+    "evidence" : [ {
+      "filePath" : "api/src/main/java/com/acme/api/Greeter.java",
+      "line" : 7,
+      "origin" : "implements"
+    } ],
+    "attributes" : { }
+  }, {
+    "sourceKey" : "type:com.acme.client.Client",
+    "targetKey" : "type:com.acme.api.Greeter",
+    "kind" : "IMPORTS",
+    "resolution" : "RESOLVED",
+    "occurrences" : 1,
+    "evidence" : [ {
+      "filePath" : "client/src/main/java/com/acme/client/Client.java",
+      "line" : 3,
+      "origin" : "import"
+    } ],
+    "attributes" : { }
+  } ],
+  "diagnostics" : [ {
+    "category" : "DUPLICATE_TYPE",
+    "filePath" : "client/src/main/java/com/acme/common/Util.java",
+    "line" : 3,
+    "message" : "Type com.acme.common.Util is also declared in api/src/main/java/com/acme/common/Util.java",
+    "subject" : "com.acme.common.Util"
+  } ],
+  "diagnosticCounts" : {
+    "DUPLICATE_TYPE" : 1
+  },
+  "calls" : {
+    "total" : 2,
+    "resolved" : 2,
+    "inferred" : 0,
+    "external" : 0,
+    "jdk" : 0,
+    "unresolved" : 0
+  },
+  "typeReferences" : {
+    "total" : 7,
+    "resolved" : 2,
+    "inferred" : 0,
+    "external" : 0,
+    "jdk" : 5,
+    "unresolved" : 0
+  },
+  "filesParsed" : 4,
+  "filesWithErrors" : 0
+}

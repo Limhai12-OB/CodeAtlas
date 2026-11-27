@@ -59,7 +59,7 @@ class AnalysisFlowIT {
 
             assertThat(detail.at("/snapshot/status").asString()).isEqualTo("COMPLETED");
             assertThat(detail.at("/snapshot/sourceLabel").asString()).isEqualTo("shop.zip");
-            assertThat(names(detail.at("/snapshot/stages"))).containsExactly("EXTRACT", "INVENTORY");
+            assertThat(names(detail.at("/snapshot/stages"))).containsExactly("EXTRACT", "INVENTORY", "PARSE", "RESOLVE");
             JsonNode summary = detail.get("summary");
             assertThat(summary.get("buildSystem").asString()).isEqualTo("MAVEN");
             assertThat(summary.at("/totals/javaSourceFiles").asLong()).isEqualTo(3);
@@ -67,9 +67,17 @@ class AnalysisFlowIT {
             assertThat(names(summary.get("modules"), "name")).containsExactly("shop", "billing", "orders");
             assertThat(names(summary.get("sourceRoots"), "path"))
                     .containsExactly("billing/src/main/java", "orders/src/main/java", "orders/src/test/java");
-            assertThat(names(summary.get("stagesCompleted"))).containsExactly("INVENTORY");
-            assertThat(summary.get("limitations").toString()).contains("not been parsed yet");
+            assertThat(names(summary.get("stagesCompleted"))).containsExactly("INVENTORY", "PARSE", "RESOLVE");
             assertThat(detail.at("/metrics/archiveEntries").asLong()).isPositive();
+
+            JsonNode code = detail.get("code");
+            assertThat(code.get("filesParsed").asInt()).isEqualTo(4);
+            assertThat(code.at("/calls/resolved").asLong()).as("new OrderService() + service.place()").isEqualTo(2);
+            assertThat(code.at("/calls/unresolved").asLong()).isZero();
+            assertThat(code.at("/calls/classifiedPercent").asDouble()).isEqualTo(100.0);
+            assertThat(names(code.get("nodes"), "kind")).contains("MODULE", "PACKAGE", "CLASS", "METHOD", "FIELD");
+            assertThat(code.get("hotspots").get(0).get("name").asString()).isEqualTo("OrderService");
+            assertThat(detail.at("/metrics/graphEdges").asLong()).isPositive();
 
             JsonNode project = alice.get("/api/v1/projects/" + projectId).json();
             assertThat(project.get("sourceType").asString()).isEqualTo("ZIP");
@@ -107,6 +115,7 @@ class AnalysisFlowIT {
             assertThat(detail.at("/snapshot/errorMessage").asString())
                     .isEqualTo("Archive rejected: entry '../evil.txt' escapes the extraction directory");
             assertThat(detail.get("summary").isNull()).isTrue();
+            assertThat(detail.get("code").isNull()).isTrue();
             assertThat(TestcontainersConfiguration.storageRoot().resolve("evil.txt")).doesNotExist();
         }
 
@@ -136,7 +145,7 @@ class AnalysisFlowIT {
             assertThat(detail.at("/snapshot/status").asString()).isEqualTo("COMPLETED");
             assertThat(detail.at("/snapshot/commitSha").asString()).isEqualTo(sha);
             assertThat(detail.at("/snapshot/ref").asString()).isEqualTo("main");
-            assertThat(names(detail.at("/snapshot/stages"))).containsExactly("FETCH", "EXTRACT", "INVENTORY");
+            assertThat(names(detail.at("/snapshot/stages"))).containsExactly("FETCH", "EXTRACT", "INVENTORY", "PARSE", "RESOLVE");
             assertThat(detail.at("/summary/totals/javaSourceFiles").asLong()).isEqualTo(3);
             assertThat(alice.get("/api/v1/projects/" + projectId).json().get("repositoryUrl").asString())
                     .isEqualTo("https://github.com/" + lastRepo);
@@ -381,8 +390,25 @@ class AnalysisFlowIT {
         files.put("pom.xml", "<project><artifactId>shop</artifactId><modules><module>orders</module>"
                 + "<module>billing</module></modules></project>");
         files.put("orders/pom.xml", "<project><artifactId>orders</artifactId></project>");
-        files.put("orders/src/main/java/com/acme/orders/OrderController.java", "class OrderController {}");
-        files.put("orders/src/main/java/com/acme/orders/OrderService.java", "class OrderService {}");
+        files.put("orders/src/main/java/com/acme/orders/OrderController.java", """
+                package com.acme.orders;
+
+                class OrderController {
+                    private final OrderService service = new OrderService();
+
+                    void place() {
+                        service.place("sku-1");
+                    }
+                }
+                """);
+        files.put("orders/src/main/java/com/acme/orders/OrderService.java", """
+                package com.acme.orders;
+
+                class OrderService {
+                    void place(String sku) {
+                    }
+                }
+                """);
         files.put("orders/src/test/java/com/acme/orders/OrderServiceTest.java", "class OrderServiceTest {}");
         files.put("orders/src/main/resources/application.yml", "server.port: 8080");
         files.put("billing/pom.xml", "<project><artifactId>billing</artifactId></project>");

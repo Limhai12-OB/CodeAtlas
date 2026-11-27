@@ -1,13 +1,14 @@
 package dev.codeatlas.analysis.internal;
 
 import dev.codeatlas.analysis.api.Progress;
+import dev.codeatlas.engine.common.AnalysisListener;
 import dev.codeatlas.ingestion.api.IngestionService;
 
 /**
  * Bridges engine/ingestion progress callbacks to the job row. Writes are throttled (stage changes are
  * always written immediately) so a fast file walk doesn't hammer the database.
  */
-final class ProgressReporter implements IngestionService.Listener {
+final class ProgressReporter implements IngestionService.Listener, AnalysisListener {
 
     private static final long MIN_INTERVAL_NANOS = 400_000_000L;
 

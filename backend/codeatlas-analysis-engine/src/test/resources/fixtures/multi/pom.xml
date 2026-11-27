@@ -1,0 +1,1 @@
+<project><artifactId>multi</artifactId><modules><module>api</module><module>client</module></modules></project>

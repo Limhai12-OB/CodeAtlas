@@ -781,6 +781,14 @@
             "type" : "integer",
             "format" : "int64"
           },
+          "parseMs" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "resolveMs" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
           "totalMs" : {
             "type" : "integer",
             "format" : "int64"
@@ -792,9 +800,123 @@
           "extractedBytes" : {
             "type" : "integer",
             "format" : "int64"
+          },
+          "graphNodes" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "graphEdges" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         },
-        "required" : [ "archiveEntries", "extractMs", "extractedBytes", "fetchMs", "inventoryMs", "totalMs" ]
+        "required" : [ "archiveEntries", "extractMs", "extractedBytes", "fetchMs", "graphEdges", "graphNodes", "inventoryMs", "parseMs", "resolveMs", "totalMs" ]
+      },
+      "CodeSummary" : {
+        "type" : "object",
+        "properties" : {
+          "filesParsed" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "filesWithErrors" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "nodes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/KindCount"
+            }
+          },
+          "edges" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/EdgeKindCount"
+            }
+          },
+          "calls" : {
+            "$ref" : "#/components/schemas/ResolutionCounts"
+          },
+          "typeReferences" : {
+            "$ref" : "#/components/schemas/ResolutionCounts"
+          },
+          "diagnostics" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/KindCount"
+            }
+          },
+          "topUnresolved" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SubjectCount"
+            }
+          },
+          "diagnosticSample" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DiagnosticSample"
+            }
+          },
+          "hotspots" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TypeHotspot"
+            }
+          },
+          "limitations" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "calls", "diagnosticSample", "diagnostics", "edges", "filesParsed", "filesWithErrors", "hotspots", "limitations", "nodes", "topUnresolved", "typeReferences" ]
+      },
+      "DiagnosticSample" : {
+        "type" : "object",
+        "properties" : {
+          "category" : {
+            "type" : "string"
+          },
+          "filePath" : {
+            "type" : "string"
+          },
+          "line" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "message" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "category", "filePath", "line", "message" ]
+      },
+      "EdgeKindCount" : {
+        "type" : "object",
+        "properties" : {
+          "kind" : {
+            "type" : "string"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "resolved" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "inferred" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "external" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "external", "inferred", "kind", "resolved", "total" ]
       },
       "Excluded" : {
         "type" : "object",
@@ -860,6 +982,19 @@
         },
         "required" : [ "buildSystem", "excluded", "languages", "limitations", "modules", "skipped", "sourceRoots", "stagesCompleted", "totals" ]
       },
+      "KindCount" : {
+        "type" : "object",
+        "properties" : {
+          "kind" : {
+            "type" : "string"
+          },
+          "count" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "count", "kind" ]
+      },
       "LanguageCount" : {
         "type" : "object",
         "properties" : {
@@ -917,6 +1052,40 @@
         },
         "required" : [ "count", "reason" ]
       },
+      "ResolutionCounts" : {
+        "type" : "object",
+        "properties" : {
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "resolved" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "inferred" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "external" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "jdk" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "unresolved" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "classifiedPercent" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        },
+        "required" : [ "classifiedPercent", "external", "inferred", "jdk", "resolved", "total", "unresolved" ]
+      },
       "Skipped" : {
         "type" : "object",
         "properties" : {
@@ -968,6 +1137,13 @@
               "type" : "null"
             } ]
           },
+          "code" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/CodeSummary"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "metrics" : {
             "oneOf" : [ {
               "$ref" : "#/components/schemas/AnalysisMetrics"
@@ -976,7 +1152,7 @@
             } ]
           }
         },
-        "required" : [ "metrics", "snapshot", "summary" ]
+        "required" : [ "code", "metrics", "snapshot", "summary" ]
       },
       "SourceRoot" : {
         "type" : "object",
@@ -995,6 +1171,22 @@
           }
         },
         "required" : [ "language", "modulePath", "path", "test" ]
+      },
+      "SubjectCount" : {
+        "type" : "object",
+        "properties" : {
+          "category" : {
+            "type" : "string"
+          },
+          "subject" : {
+            "type" : "string"
+          },
+          "count" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "category", "count", "subject" ]
       },
       "Totals" : {
         "type" : "object",
@@ -1025,6 +1217,32 @@
           }
         },
         "required" : [ "bytes", "files", "javaSourceFiles", "javaTestFiles", "sourceFiles", "testFiles" ]
+      },
+      "TypeHotspot" : {
+        "type" : "object",
+        "properties" : {
+          "key" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "qualifiedName" : {
+            "type" : "string"
+          },
+          "kind" : {
+            "type" : "string"
+          },
+          "fanIn" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "fanOut" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "fanIn", "fanOut", "key", "kind", "name", "qualifiedName" ]
       },
       "Capabilities" : {
         "type" : "object",

@@ -48,5 +48,13 @@ class PetclinicAcceptanceIT {
         assertThat(summary.at("/skipped/count").asLong()).isZero();
         assertThat(summary.at("/excluded/count").asLong()).isZero();
         assertThat(AnalysisFlowIT.names(summary.get("sourceRoots"), "path")).containsExactly("src/main/java", "src/test/java");
+
+        // M3 exit criterion: at most 10% of all call sites unresolved (every unresolved call counts against us).
+        JsonNode code = detail.get("code");
+        assertThat(code.get("filesParsed").asInt()).isEqualTo(50);
+        assertThat(code.get("filesWithErrors").asInt()).isZero();
+        assertThat(code.at("/calls/classifiedPercent").asDouble()).as(code.get("calls").toString()).isGreaterThanOrEqualTo(90.0);
+        assertThat(code.at("/typeReferences/classifiedPercent").asDouble()).isGreaterThanOrEqualTo(95.0);
+        System.out.println("petclinic calls: " + code.get("calls") + " types: " + code.get("typeReferences"));
     }
 }

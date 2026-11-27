@@ -58,6 +58,7 @@ M9 runs after M8 but security tests are written continuously from M2.
 | 2026-11-27 | M0 | Architecture docs drafted and approved |
 | 2026-11-27 | M1 | Foundation built (see M1 report below) |
 | 2026-11-27 | M2 | Ingestion, job queue, progress, history UI (see M2 report below) |
+| 2026-11-27 | M3 | Java engine core (see M3 report below) |
 
 ## 6. M1 report (2026-11-27)
 
@@ -102,3 +103,21 @@ M9 runs after M8 but security tests are written continuously from M2.
 - ~~`docker compose up --build` smoke test~~ ✅ Done 2026-11-27: full stack in Docker, end to end through nginx (register → login → real GitHub petclinic import → live SSE → results), checked in Chrome. It found and fixed two issues: nginx security headers were dropped on locations with their own `add_header` (CSP was missing on all app pages), and the language legend showed "Other" twice.
 - Queued jobs are not retried after a crash; stale RUNNING jobs are failed with a clear message.
 - Overview, Explorer, Dependencies, API, Assistant and Issues remain labelled placeholders (M5–M8).
+
+## 8. M3 report (2026-11-27)
+
+**Exit criteria**
+- ✅ Fixture golden tests: three hand-written fixture repositories (`shop`: Spring-style layered app; `multi`: multi-module with split packages and duplicate types; `broken`: syntax error). Their full graphs are reviewed JSON snapshots, and 26 behavioural tests pin each resolution rule (overloads, static imports, inherited methods, library-inherited methods, Lombok and record accessors, method references on variables, anonymous classes, static access, wildcard imports, parse-error recovery, determinism, cancellation).
+- ✅ spring-petclinic @ `3aae6cc` through the real app pipeline: **99.8% of 1,714 call sites classified** (316 resolved, 68 inferred, 1,081 library, 245 JDK, 4 unresolved) and **100% of 625 type references**. The threshold was ≥ 90%, counting every unresolved call against us (decision #30). The 4 unresolved are genuinely ambiguous (Mockito `verify(mock).m()` where `m` is a repository method, an untyped variable, a builder chain ending in `toString()`).
+
+**Delivered**
+- Engine: `JavaAnalyzer` (parallel parsing with JavaParser at language level 25, two-pass declare/resolve), stable keys, `TypeNameResolver` (Java scoping rules), symbol solver backed by our ASTs, deterministic inference fallback, evidence (file, line, origin) on every edge, capped diagnostics, resolution statistics. A corpus benchmark test can be run on any checkout (`-Dcodeatlas.corpus=`).
+- App: PARSE and RESOLVE stages in the pipeline, `code_summary` per snapshot (V3), metrics with parse/resolve timings and graph size.
+- UI: "Code structure" in the analysis detail: key figures, resolution bars for calls and type references, relationships table, most-referenced types, unresolved subjects with locations.
+- Performance (petclinic, 50 files): parse 134 ms, resolve 337 ms, about 140 MB heap.
+
+**Not done / known gaps**
+- The graph is not persisted yet (M4) and not browsable yet (M5).
+- Not modelled: endpoints and Spring roles (M6), dynamic dispatch, reflection, generated code beyond Lombok accessors.
+- Performance on large repositories (10k+ files) is unmeasured: risk R2 stays open. The benchmark test exists to measure it.
+- The whole parsed project is held in memory during RESOLVE.

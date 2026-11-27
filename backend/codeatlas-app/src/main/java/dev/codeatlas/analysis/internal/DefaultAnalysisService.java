@@ -2,6 +2,7 @@ package dev.codeatlas.analysis.internal;
 
 import dev.codeatlas.analysis.api.AnalysisMetrics;
 import dev.codeatlas.analysis.api.AnalysisService;
+import dev.codeatlas.analysis.api.CodeSummary;
 import dev.codeatlas.analysis.api.InventorySummary;
 import dev.codeatlas.analysis.api.SnapshotDetail;
 import dev.codeatlas.analysis.api.SnapshotView;
@@ -134,8 +135,9 @@ class DefaultAnalysisService implements AnalysisService, ProjectStatusProvider {
         SnapshotView view = requireOwned(ownerId, snapshotId);
         String[] results = store.results(snapshotId);
         InventorySummary summary = results[0] == null ? null : json.readValue(results[0], InventorySummary.class);
-        AnalysisMetrics metrics = results[1] == null ? null : json.readValue(results[1], AnalysisMetrics.class);
-        return new SnapshotDetail(view, summary, metrics);
+        CodeSummary code = results[1] == null ? null : json.readValue(results[1], CodeSummary.class);
+        AnalysisMetrics metrics = results[2] == null ? null : readMetrics(results[2]);
+        return new SnapshotDetail(view, summary, code, metrics);
     }
 
     @Override
@@ -183,6 +185,15 @@ class DefaultAnalysisService implements AnalysisService, ProjectStatusProvider {
     }
 
     // ------------------------------------------------------------------ helpers
+
+    /** Snapshots completed before M3 stored fewer metric fields; missing numbers read as 0. */
+    private AnalysisMetrics readMetrics(String text) {
+        var node = json.readTree(text);
+        return new AnalysisMetrics(node.path("fetchMs").asLong(0), node.path("extractMs").asLong(0),
+                node.path("inventoryMs").asLong(0), node.path("parseMs").asLong(0), node.path("resolveMs").asLong(0),
+                node.path("totalMs").asLong(0), node.path("archiveEntries").asLong(0), node.path("extractedBytes").asLong(0),
+                node.path("graphNodes").asLong(0), node.path("graphEdges").asLong(0));
+    }
 
     private void insert(Runnable work) {
         try {

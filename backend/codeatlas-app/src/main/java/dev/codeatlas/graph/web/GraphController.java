@@ -4,6 +4,11 @@ import dev.codeatlas.graph.api.GraphQueryService;
 import dev.codeatlas.graph.api.GraphQueryService.Direction;
 import dev.codeatlas.graph.api.GraphViews.FileContent;
 import dev.codeatlas.graph.api.GraphViews.FileEntry;
+import dev.codeatlas.graph.api.GraphViews.GraphView;
+import dev.codeatlas.graph.api.GraphViews.ViewRequest;
+import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import dev.codeatlas.graph.api.GraphViews.NodeDetail;
 import dev.codeatlas.graph.api.GraphViews.NodeSummary;
 import dev.codeatlas.graph.api.GraphViews.RelationPage;
@@ -38,6 +43,17 @@ class GraphController {
     GraphController(SnapshotAccess access, GraphQueryService graph) {
         this.access = access;
         this.graph = graph;
+    }
+
+    /**
+     * Explorer projection: visible nodes for the given expanded set and filters, with relationships
+     * merged onto the nearest visible node. POST because the expanded set can be large.
+     */
+    @PostMapping("/graph/view")
+    GraphView view(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable UUID snapshotId,
+            @Valid @RequestBody ViewRequest request) {
+        access.requireReadable(user.id(), snapshotId);
+        return graph.view(snapshotId, request);
     }
 
     /** Containment tree: root modules, or the children of {@code parentId}. */

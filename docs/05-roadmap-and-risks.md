@@ -60,6 +60,7 @@ M9 runs after M8 but security tests are written continuously from M2.
 | 2026-11-27 | M2 | Ingestion, job queue, progress, history UI (see M2 report below) |
 | 2026-11-27 | M3 | Java engine core (see M3 report below) |
 | 2026-11-28 | M4 | Graph persistence and read API (see M4 report below) |
+| 2026-11-28 | M5 | Architecture Explorer (see M5 report below) |
 
 ## 6. M1 report (2026-11-27)
 
@@ -140,3 +141,27 @@ M9 runs after M8 but security tests are written continuously from M2.
 - No UI on top of the graph yet; the Architecture Explorer is M5.
 - Graph projection / aggregation (`graph/view`) and the in-memory snapshot cache arrive with the explorer (M5).
 - Snapshot deletion cascades row by row. That's acceptable at this size; partitioning is deferred until measured.
+
+## 10. M5 report (2026-11-28)
+
+**Exit criteria** (measured in Chrome on the Docker stack)
+- ✅ Projection < 150 ms: **1.6–3 ms** server time on mybatis-3 (14,210 nodes / 32,166 edges); a cold cache load is 56 ms. Unit test: 27k nodes / 100k edges in 12–19 ms.
+- ✅ 60 fps pan/zoom at ≤ 300 visible nodes: **120 fps** (display refresh rate; p95 frame 9 ms) on a 395-node / 1,405-link view of mybatis-3. Before the arrowhead fix (decision #38) the same view ran at 21–24 fps; the cause was isolated with CSS bisection (hide edges → 120 fps, hide markers only → 120 fps).
+- ✅ Explore petclinic and a ~2k-class repository: petclinic (50 files), and mybatis-3 (1,407 Java files, 1,600 types). mybatis-3 was analysed end to end from GitHub in 10 s (99.1% of 34,873 call sites classified) and explored in the browser (package level, five packages open, everything open; search/reveal, inspector, source).
+
+**Delivered**
+- `POST /graph/view` projection: visible set, edges rolled up to the nearest visible node, test-only containers hidden, libraries grouped, node and edge caps.
+- Node relationships and counts now include contained members, with `via`.
+- Explorer UI (lazy route):
+  - Canvas: XYFlow canvas, compound nodes (module ▸ package ▸ type ▸ member), ELK hybrid layout in a Web Worker with orthogonal routes, relative package labels, selection neighbourhood highlighting, expand/collapse (chevron, double-click, inspector), minimap, fit, layout direction.
+  - Navigation: ⌘K symbol search with reveal (expands ancestors, selects, centres).
+  - Inspector: overview, rolled-up relationships with evidence, CodeMirror source with the evidence line highlighted, "connections in this view".
+  - Filters (relationship kinds, tests, libraries).
+  - State: URL state plus per-snapshot expansion memory.
+- Tests: 9 projector unit tests, a projection integration test, 5 layout tests (real ELK), 7 explorer UI tests.
+
+**Not done / known gaps**
+- Dense views (hundreds of cross-package edges) are still a hairball when zoomed out. Selection dimming and filters help; focus mode (n-hop neighbourhood) and edge bundling are not built (R4 stays open).
+- Detail counts include test code even when tests are hidden on the canvas.
+- No keyboard navigation between canvas nodes yet (search, tabs and buttons are keyboard accessible).
+- Layout of 200–400 node views takes about 250 ms in the worker; there is no incremental layout (every expand re-lays out the view).

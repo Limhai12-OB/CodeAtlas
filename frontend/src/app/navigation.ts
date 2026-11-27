@@ -35,6 +35,7 @@ export const projectSections: ProjectSection[] = [
     icon: Network,
     milestone: 'M5',
     summary: 'Interactive, hierarchical graph of modules, packages and types with evidence-backed relationships.',
+    built: true,
   },
   {
     path: 'dependencies',

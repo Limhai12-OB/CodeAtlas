@@ -4,7 +4,7 @@
 
 CodeAtlas turns Java / Spring Boot repositories into interactive, evidence-backed architecture maps. Every relationship traces back to a line of source. Static analysis comes first, and AI is optional.
 
-> Status: **M4 — stored code graph.** Import a repository from GitHub (public), a ZIP upload or an allow-listed server folder. CodeAtlas inventories it, parses the Java sources and resolves imports, inheritance, calls and type references with evidence and confidence levels (99.8% of call sites classified on spring-petclinic). The graph and sources are stored per snapshot and queryable through the API (tree, relationships with evidence, search, source preview); the visual Architecture Explorer arrives in M5. See the [roadmap](docs/05-roadmap-and-risks.md).
+> Status: **M5 — Architecture Explorer.** Import a repository from GitHub (public), a ZIP upload or an allow-listed server folder. CodeAtlas inventories it, parses the Java sources and resolves imports, inheritance, calls and type references with evidence and confidence levels (99.8% of call sites classified on spring-petclinic). Explore the result in an interactive, hierarchical graph (module ▸ package ▸ type ▸ member) with ⌘K search, an inspector showing every relationship's evidence, and the source at the exact line. See the [roadmap](docs/05-roadmap-and-risks.md).
 
 ## Quick start (Docker)
 ```bash

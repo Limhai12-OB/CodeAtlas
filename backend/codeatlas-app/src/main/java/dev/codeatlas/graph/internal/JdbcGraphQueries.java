@@ -5,6 +5,8 @@ import dev.codeatlas.graph.api.GraphViews.AnnotationView;
 import dev.codeatlas.graph.api.GraphViews.EvidenceView;
 import dev.codeatlas.graph.api.GraphViews.FileContent;
 import dev.codeatlas.graph.api.GraphViews.FileEntry;
+import dev.codeatlas.graph.api.GraphViews.GraphView;
+import dev.codeatlas.graph.api.GraphViews.ViewRequest;
 import dev.codeatlas.graph.api.GraphViews.NodeDetail;
 import dev.codeatlas.graph.api.GraphViews.NodeRef;
 import dev.codeatlas.graph.api.GraphViews.NodeSummary;
@@ -56,14 +58,31 @@ class JdbcGraphQueries implements GraphQueryService {
 
     private static final String FROM_NODES = " FROM code_nodes n LEFT JOIN source_files f ON f.id = n.file_id ";
 
+    /** A node and everything it contains (members of a type, types of a package, ...). */
+    private static final String SUBTREE = """
+            WITH RECURSIVE sub AS (
+                SELECT id, 0 AS level FROM code_nodes WHERE snapshot_id = :s AND id = :id
+                UNION ALL
+                SELECT c.id, sub.level + 1 FROM code_nodes c JOIN sub ON c.parent_id = sub.id
+                 WHERE c.snapshot_id = :s AND sub.level < 64)
+            """;
+
     private final JdbcClient jdbc;
     private final JsonMapper json;
     private final GraphProperties properties;
+    private final SnapshotGraphCache cache;
 
-    JdbcGraphQueries(JdbcClient jdbc, JsonMapper json, GraphProperties properties) {
+    JdbcGraphQueries(JdbcClient jdbc, JsonMapper json, GraphProperties properties, SnapshotGraphCache cache) {
         this.jdbc = jdbc;
         this.json = json;
         this.properties = properties;
+        this.cache = cache;
+    }
+
+    @Override
+    public GraphView view(UUID snapshotId, ViewRequest request) {
+        validate(request.edgeKinds(), EDGE_KINDS, "relationship kind");
+        return GraphProjector.project(cache.get(snapshotId), request, properties.maxViewNodes(), properties.maxViewEdges());
     }
 
     @Override
@@ -96,8 +115,8 @@ class JdbcGraphQueries implements GraphQueryService {
                 a.path("qualifiedName").asString(), stringMap(a.path("attributes")))));
 
         return new NodeDetail(node, ancestors(snapshotId, node.parentId()), modifiers, annotations,
-                stringMap(metadata.path("attributes")), relationCounts(snapshotId, nodeId, "source_id"),
-                relationCounts(snapshotId, nodeId, "target_id"));
+                stringMap(metadata.path("attributes")), relationCounts(snapshotId, nodeId, "source_id", "target_id"),
+                relationCounts(snapshotId, nodeId, "target_id", "source_id"));
     }
 
     @Override
@@ -114,20 +133,25 @@ class JdbcGraphQueries implements GraphQueryService {
         String self = direction == Direction.OUT ? "source_id" : "target_id";
         String other = direction == Direction.OUT ? "target_id" : "source_id";
         String kindFilter = kinds.isEmpty() ? "" : " AND e.kind IN (:kinds)";
+        // Relationships of the node and of everything it contains, excluding those internal to it.
+        String crossing = " WHERE e.snapshot_id = :s AND e." + self + " IN (SELECT id FROM sub) AND e." + other
+                + " NOT IN (SELECT id FROM sub)" + kindFilter;
 
-        var count = jdbc.sql("SELECT count(*) FROM code_edges e WHERE e.snapshot_id = :s AND e." + self + " = :id" + kindFilter)
+        var count = jdbc.sql(SUBTREE + "SELECT count(*) FROM code_edges e" + crossing)
                 .param("s", snapshotId).param("id", nodeId);
         if (!kinds.isEmpty()) {
             count = count.param("kinds", kinds);
         }
         long total = count.query(Long.class).single();
 
-        var query = jdbc.sql("SELECT " + SUMMARY_COLUMNS
+        var query = jdbc.sql(SUBTREE + "SELECT " + SUMMARY_COLUMNS
                         + ", e.kind AS edge_kind, e.resolution, e.occurrences, e.evidence::text AS evidence, e.metadata::text AS edge_meta"
+                        + ", v.id AS via_id, v.node_key AS via_key, v.kind AS via_kind, v.name AS via_name"
                         + " FROM code_edges e JOIN code_nodes n ON n.id = e." + other + " AND n.snapshot_id = e.snapshot_id"
+                        + " JOIN code_nodes v ON v.id = e." + self + " AND v.snapshot_id = e.snapshot_id"
                         + " LEFT JOIN source_files f ON f.id = n.file_id"
-                        + " WHERE e.snapshot_id = :s AND e." + self + " = :id" + kindFilter
-                        + " ORDER BY e.kind, (n.kind = 'EXTERNAL'), n.qualified_name, n.id LIMIT :limit OFFSET :offset")
+                        + crossing
+                        + " ORDER BY e.kind, (n.kind = 'EXTERNAL'), n.qualified_name, v.name, n.id LIMIT :limit OFFSET :offset")
                 .param("s", snapshotId).param("id", nodeId).param("limit", size).param("offset", (long) page * size);
         if (!kinds.isEmpty()) {
             query = query.param("kinds", kinds);
@@ -136,8 +160,11 @@ class JdbcGraphQueries implements GraphQueryService {
             List<EvidenceView> evidence = new ArrayList<>();
             json.readTree(rs.getString("evidence")).forEach(ev -> evidence.add(
                     new EvidenceView(ev.path("file").asString(), ev.path("line").asInt(), ev.path("origin").asString())));
+            long via = rs.getLong("via_id");
             return new Relation(summary(rs, i), rs.getString("edge_kind"), rs.getString("resolution"),
-                    rs.getInt("occurrences"), evidence, stringMap(json.readTree(rs.getString("edge_meta"))));
+                    rs.getInt("occurrences"), evidence, stringMap(json.readTree(rs.getString("edge_meta"))),
+                    via == nodeId ? null
+                            : new NodeRef(via, rs.getString("via_key"), rs.getString("via_kind"), rs.getString("via_name")));
         }).list();
         return new RelationPage(items, total, page, size);
     }
@@ -242,9 +269,11 @@ class JdbcGraphQueries implements GraphQueryService {
         return Collections.unmodifiableList(chain);
     }
 
-    private List<RelationCount> relationCounts(UUID snapshotId, long nodeId, String column) {
-        return jdbc.sql("SELECT kind, count(*) AS c FROM code_edges WHERE snapshot_id = :s AND " + column
-                        + " = :id GROUP BY kind ORDER BY kind")
+    /** Counts per kind for the node and its contents, excluding relationships internal to it. */
+    private List<RelationCount> relationCounts(UUID snapshotId, long nodeId, String column, String otherColumn) {
+        return jdbc.sql(SUBTREE + "SELECT e.kind, count(*) AS c FROM code_edges e WHERE e.snapshot_id = :s AND e." + column
+                        + " IN (SELECT id FROM sub) AND e." + otherColumn + " NOT IN (SELECT id FROM sub)"
+                        + " GROUP BY e.kind ORDER BY e.kind")
                 .param("s", snapshotId).param("id", nodeId)
                 .query((rs, i) -> new RelationCount(rs.getString("kind"), rs.getLong("c"))).list();
     }

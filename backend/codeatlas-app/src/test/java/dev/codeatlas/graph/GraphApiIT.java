@@ -88,6 +88,26 @@ class GraphApiIT {
         assertThat(detail.get("modifiers").toString()).contains("public");
         assertThat(detail.at("/attributes/test").asString()).isEqualTo("false");
         assertThat(detail.get("outgoing").toString()).contains("IMPORTS");
+        // Counts roll up the class's members: the call made by total(long) belongs to the controller too.
+        assertThat(detail.get("outgoing").toString()).contains("CALLS");
+    }
+
+    @Test
+    void typeRelationsIncludeTheirMembersWithVia() {
+        long controller = byKey("type:" + PKG + ".InvoiceController").get("id").asLong();
+        JsonNode calls = alice.get(base + "/nodes/" + controller + "/relations?kinds=CALLS").json();
+        assertThat(calls.get("total").asLong()).isEqualTo(1);
+        assertThat(calls.at("/items/0/node/key").asString()).isEqualTo("method:" + PKG + ".InvoiceService#total(long)");
+        assertThat(calls.at("/items/0/via/name").asString()).isEqualTo("total");
+
+        // Relationships internal to the node (constructor -> own field type etc.) are excluded; own ones have no via.
+        JsonNode imports = alice.get(base + "/nodes/" + controller + "/relations?kinds=IMPORTS").json();
+        assertThat(imports.at("/items/0/via").isNull()).isTrue();
+
+        long pkg = byKey("type:" + PKG + ".InvoiceController").get("parentId").asLong();
+        JsonNode packageOut = alice.get(base + "/nodes/" + pkg + "/relations?direction=out").json();
+        assertThat(packageOut.get("items").toString()).as("only edges leaving the package")
+                .doesNotContain("\"key\":\"type:" + PKG + ".InvoiceService\"");
     }
 
     @Test
@@ -95,6 +115,38 @@ class GraphApiIT {
         JsonNode node = byKey("method:" + PKG + ".InvoiceServiceImpl#total(long)");
         assertThat(node.get("kind").asString()).isEqualTo("METHOD");
         assertThat(alice.get(base + "/nodes/by-key?key=" + enc("type:does.not.Exist")).status()).isEqualTo(404);
+    }
+
+    // ------------------------------------------------------------------ explorer projection
+
+    @Test
+    void projectionExpandsLevelByLevel() {
+        JsonNode module = alice.get(base + "/tree").json().get(0);
+        JsonNode collapsed = alice.post(base + "/graph/view", "{\"expanded\":[]}").json();
+        assertThat(names(collapsed.get("nodes"))).containsExactly("billing");
+
+        long moduleId = module.get("id").asLong();
+        long pkgId = children(module).get(0).get("id").asLong();
+        JsonNode types = alice.post(base + "/graph/view", "{\"expanded\":[" + moduleId + "," + pkgId + "]}").json();
+        assertThat(names(types.get("nodes"))).containsExactly("billing", PKG, "Invoice", "InvoiceController",
+                "InvoiceRepository", "InvoiceService", "InvoiceServiceImpl");
+        long controller = find(types.get("nodes"), "InvoiceController").get("id").asLong();
+        long service = find(types.get("nodes"), "InvoiceService").get("id").asLong();
+        JsonNode edge = types.get("edges").valueStream()
+                .filter(e -> e.get("source").asLong() == controller && e.get("target").asLong() == service)
+                .findFirst().orElseThrow();
+        assertThat(edge.at("/kinds/CALLS").asInt()).isEqualTo(1);
+        assertThat(edge.get("resolved").asInt()).isPositive();
+        assertThat(types.get("truncated").asBoolean()).isFalse();
+
+        JsonNode withLibraries = alice.post(base + "/graph/view",
+                "{\"expanded\":[" + moduleId + "," + pkgId + "],\"includeExternal\":true}").json();
+        assertThat(withLibraries.get("nodes").toString()).contains("\"kind\":\"LIBRARY\"", "org.springframework");
+
+        assertThat(alice.post(base + "/graph/view", "{\"expanded\":[],\"edgeKinds\":[\"TELEPORTS\"]}").status())
+                .isEqualTo(400);
+        assertThat(alice.post(base + "/graph/view", "{\"expanded\":[]}", false).status()).as("CSRF required").isEqualTo(403);
+        assertThat(ApiClient.loggedIn(port, "eve").post(base + "/graph/view", "{\"expanded\":[]}").status()).isEqualTo(404);
     }
 
     // ------------------------------------------------------------------ relations

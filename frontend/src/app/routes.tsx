@@ -28,6 +28,11 @@ export const routes: RouteObject[] = [
             element: <ProjectLayout />,
             children: [
               { index: true, element: <Navigate to="overview" replace /> },
+              {
+                // The explorer pulls in XYFlow, ELK and CodeMirror: load it only when it is opened.
+                path: 'explorer',
+                lazy: async () => ({ Component: (await import('@/features/explorer/ExplorerPage')).ExplorerPage }),
+              },
               { path: 'history', element: <HistoryPage /> },
               { path: 'settings', element: <ProjectSettingsPage /> },
               ...projectSections

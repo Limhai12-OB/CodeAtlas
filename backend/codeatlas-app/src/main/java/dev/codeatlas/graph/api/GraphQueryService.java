@@ -2,6 +2,8 @@ package dev.codeatlas.graph.api;
 
 import dev.codeatlas.graph.api.GraphViews.FileContent;
 import dev.codeatlas.graph.api.GraphViews.FileEntry;
+import dev.codeatlas.graph.api.GraphViews.GraphView;
+import dev.codeatlas.graph.api.GraphViews.ViewRequest;
 import dev.codeatlas.graph.api.GraphViews.NodeDetail;
 import dev.codeatlas.graph.api.GraphViews.NodeSummary;
 import dev.codeatlas.graph.api.GraphViews.RelationPage;
@@ -16,6 +18,9 @@ import java.util.UUID;
 public interface GraphQueryService {
 
     enum Direction { OUT, IN }
+
+    /** Hierarchical projection for the explorer canvas. */
+    GraphView view(UUID snapshotId, ViewRequest request);
 
     /** Children of {@code parentId}, or the root modules when null. */
     List<NodeSummary> children(UUID snapshotId, Long parentId);

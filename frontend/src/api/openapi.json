@@ -9,6 +9,43 @@
     "url" : "/"
   } ],
   "paths" : {
+    "/api/v1/snapshots/{snapshotId}/graph/view" : {
+      "post" : {
+        "tags" : [ "graph-controller" ],
+        "operationId" : "view",
+        "parameters" : [ {
+          "name" : "snapshotId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ViewRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GraphView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/snapshots/{snapshotId}/cancel" : {
       "post" : {
         "tags" : [ "analysis-controller" ],
@@ -809,6 +846,146 @@
   },
   "components" : {
     "schemas" : {
+      "ViewRequest" : {
+        "type" : "object",
+        "properties" : {
+          "expanded" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            },
+            "maxItems" : 5000,
+            "minItems" : 0
+          },
+          "edgeKinds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            },
+            "uniqueItems" : true
+          },
+          "includeTests" : {
+            "type" : "boolean"
+          },
+          "includeExternal" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "GraphView" : {
+        "type" : "object",
+        "properties" : {
+          "nodes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ViewNode"
+            }
+          },
+          "edges" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ViewEdge"
+            }
+          },
+          "truncated" : {
+            "type" : "boolean"
+          },
+          "candidates" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "edgesTruncated" : {
+            "type" : "boolean"
+          },
+          "edgeCandidates" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "elapsedMicros" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "candidates", "edgeCandidates", "edges", "edgesTruncated", "elapsedMicros", "nodes", "truncated" ]
+      },
+      "ViewEdge" : {
+        "type" : "object",
+        "properties" : {
+          "source" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "target" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "relationships" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "occurrences" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "kinds" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          },
+          "resolved" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "inferred" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "external" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "external", "inferred", "kinds", "occurrences", "relationships", "resolved", "source", "target" ]
+      },
+      "ViewNode" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "key" : {
+            "type" : "string"
+          },
+          "kind" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "qualifiedName" : {
+            "type" : [ "string", "null" ]
+          },
+          "parentId" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int64"
+          },
+          "expanded" : {
+            "type" : "boolean"
+          },
+          "childCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "test" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "childCount", "expanded", "id", "key", "kind", "name", "parentId", "qualifiedName", "test" ]
+      },
       "Progress" : {
         "type" : "object",
         "properties" : {
@@ -1774,9 +1951,16 @@
             "additionalProperties" : {
               "type" : "string"
             }
+          },
+          "via" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/NodeRef"
+            }, {
+              "type" : "null"
+            } ]
           }
         },
-        "required" : [ "attributes", "evidence", "kind", "node", "occurrences", "resolution" ]
+        "required" : [ "attributes", "evidence", "kind", "node", "occurrences", "resolution", "via" ]
       },
       "RelationPage" : {
         "type" : "object",

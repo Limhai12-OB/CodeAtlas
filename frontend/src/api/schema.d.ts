@@ -4,6 +4,22 @@
  */
 
 export interface paths {
+    "/api/v1/snapshots/{snapshotId}/graph/view": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["view"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/snapshots/{snapshotId}/cancel": {
         parameters: {
             query?: never;
@@ -328,6 +344,57 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        ViewRequest: {
+            expanded?: number[];
+            edgeKinds?: string[];
+            includeTests?: boolean;
+            includeExternal?: boolean;
+        };
+        GraphView: {
+            nodes: components["schemas"]["ViewNode"][];
+            edges: components["schemas"]["ViewEdge"][];
+            truncated: boolean;
+            /** Format: int32 */
+            candidates: number;
+            edgesTruncated: boolean;
+            /** Format: int32 */
+            edgeCandidates: number;
+            /** Format: int64 */
+            elapsedMicros: number;
+        };
+        ViewEdge: {
+            /** Format: int64 */
+            source: number;
+            /** Format: int64 */
+            target: number;
+            /** Format: int32 */
+            relationships: number;
+            /** Format: int32 */
+            occurrences: number;
+            kinds: {
+                [key: string]: number;
+            };
+            /** Format: int32 */
+            resolved: number;
+            /** Format: int32 */
+            inferred: number;
+            /** Format: int32 */
+            external: number;
+        };
+        ViewNode: {
+            /** Format: int64 */
+            id: number;
+            key: string;
+            kind: string;
+            name: string;
+            qualifiedName: string | null;
+            /** Format: int64 */
+            parentId: number | null;
+            expanded: boolean;
+            /** Format: int32 */
+            childCount: number;
+            test: boolean;
+        };
         Progress: {
             stage: string | null;
             /** Format: int64 */
@@ -664,6 +731,7 @@ export interface components {
             attributes: {
                 [key: string]: string;
             };
+            via: components["schemas"]["NodeRef"] | null;
         };
         RelationPage: {
             items: components["schemas"]["Relation"][];
@@ -715,6 +783,32 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    view: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                snapshotId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ViewRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GraphView"];
+                };
+            };
+        };
+    };
     cancel: {
         parameters: {
             query?: never;

@@ -82,6 +82,9 @@ codeatlas:
   graph:
     max-stored-source-bytes: 200MB   # per snapshot, uncompressed; Java files first
     max-content-lines: 2000          # per file-content request
+    cache-snapshots: 8               # in-memory explorer graphs (LRU)
+    max-view-nodes: 400              # projection cap; larger views are truncated
+    max-view-edges: 1500             # strongest edges kept beyond this (rendering budget)
   inventory:
     max-files: 100000
     max-source-file-bytes: 2MB

@@ -31,6 +31,13 @@
   --border: oklch(0.9 0.004 270);
   --input: oklch(0.88 0.004 270);
   --ring: oklch(0.55 0.13 235 / 55%);
+
+  --code-keyword: oklch(0.5 0.15 300);
+  --code-string: oklch(0.52 0.12 150);
+  --code-number: oklch(0.55 0.13 50);
+  --code-type: oklch(0.5 0.12 235);
+  --code-annotation: oklch(0.55 0.1 80);
+  --code-function: oklch(0.45 0.08 260);
 }
 
 .dark {
@@ -52,6 +59,13 @@
   --border: oklch(1 0 0 / 8%);
   --input: oklch(1 0 0 / 11%);
   --ring: oklch(0.76 0.12 228 / 50%);
+
+  --code-keyword: oklch(0.75 0.12 300);
+  --code-string: oklch(0.78 0.11 150);
+  --code-number: oklch(0.8 0.11 60);
+  --code-type: oklch(0.8 0.1 228);
+  --code-annotation: oklch(0.82 0.1 90);
+  --code-function: oklch(0.86 0.04 260);
 }
 
 @theme inline {
@@ -81,6 +95,23 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+}
+
+/* Follow the app theme (not the OS preference) for colour-scheme-aware widgets such as XYFlow. */
+:root {
+  color-scheme: light;
+}
+.dark {
+  color-scheme: dark;
+}
+:root .react-flow {
+  color-scheme: inherit;
+  --xy-background-color: transparent;
+  --xy-controls-button-background-color: var(--card);
+  --xy-controls-button-background-color-hover: var(--accent);
+  --xy-controls-button-color: var(--foreground);
+  --xy-controls-button-border-color: var(--border);
+  --xy-attribution-background-color: transparent;
 }
 
 @layer base {

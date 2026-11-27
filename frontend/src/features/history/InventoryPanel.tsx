@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import type { InventorySummary, SnapshotDetail } from '@/api/analyses'
 import { formatBytes, formatCount, formatDuration } from '@/lib/format'
 import { cn } from '@/lib/utils'
+import { groupLanguages } from './runs'
 
 function Section({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) {
   return (
@@ -38,9 +39,7 @@ function KeyFigures({ summary }: { summary: InventorySummary }) {
 }
 
 function Languages({ languages, totalFiles }: { languages: InventorySummary['languages']; totalFiles: number }) {
-  const top = languages.slice(0, 8)
-  const rest = languages.slice(8).reduce((n, l) => n + l.files, 0)
-  const rows = rest > 0 ? [...top, { language: 'Other', files: rest, bytes: 0 }] : top
+  const rows = groupLanguages(languages, 8)
   return (
     <div className="flex flex-col gap-2.5">
       <div className="flex h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true">

@@ -63,7 +63,7 @@ function GitHubForm({ onDone }: { onDone: (projectId: string) => void }) {
         <Input
           id="gh-url"
           required
-          placeholder="https://github.com/spring-projects/spring-petclinic"
+          placeholder="https://github.com/owner/repository"
           value={url}
           onChange={(e) => {
             setUrl(e.target.value)

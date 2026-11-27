@@ -73,8 +73,8 @@ M9 runs after M8 but security tests are written continuously from M2.
 - `compose.yaml`, Dockerfiles (non-root runtime), nginx with CSP and security headers, GitHub Actions CI.
 
 **Not yet verified / incomplete**
-- `docker compose up --build` end-to-end smoke test has **not been run yet**, so the Dockerfiles and nginx config are unverified.
-- CI workflow is written but has not run (no remote yet).
+- ~~`docker compose up --build` smoke test~~ ✅ Run during M2 (see the M2 report).
+- ~~CI workflow has not run~~ ✅ GitHub Actions green on `1a8c6f6` (M1) and `12550ff` (M2).
 - GitHub OAuth (sign-in and private repos) is deferred to M2, where it is first needed.
 - No login rate limiting yet (planned for the M9 security review).
 - Registration returns 409 for an existing email, which reveals that the account exists. Accepted for the MVP and to be revisited in M9.
@@ -99,6 +99,6 @@ M9 runs after M8 but security tests are written continuously from M2.
 **Not done / known gaps**
 - GitHub OAuth (private repositories) is deferred: it needs an OAuth app registration, and private repositories are refused for now.
 - `.gitignore` is not applied (decision #19).
-- `docker compose up --build` smoke test still not run; CI has not run on GitHub yet.
+- ~~`docker compose up --build` smoke test~~ ✅ Done 2026-11-27: full stack in Docker, end to end through nginx (register → login → real GitHub petclinic import → live SSE → results), checked in Chrome. It found and fixed two issues: nginx security headers were dropped on locations with their own `add_header` (CSP was missing on all app pages), and the language legend showed "Other" twice.
 - Queued jobs are not retried after a crash; stale RUNNING jobs are failed with a clear message.
 - Overview, Explorer, Dependencies, API, Assistant and Issues remain labelled placeholders (M5–M8).

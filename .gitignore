@@ -1,0 +1,20 @@
+# OS / IDE
+.DS_Store
+.idea/
+*.iml
+.vscode/
+# Java
+target/
+*.class
+hs_err_pid*
+# Node
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+# Env / secrets
+.env
+.env.*
+!.env.example
+# Local runtime data
+/data/

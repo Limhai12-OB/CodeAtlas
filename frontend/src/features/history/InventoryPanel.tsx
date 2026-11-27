@@ -202,6 +202,7 @@ export function InventoryPanel({ detail }: { detail: SnapshotDetail }) {
                 ['Inventory', metrics.inventoryMs],
                 ['Parse', metrics.parseMs],
                 ['Resolve', metrics.resolveMs],
+                ['Store', metrics.persistMs],
                 ['Total', metrics.totalMs],
               ] as const
             ).map(([label, ms]) => (

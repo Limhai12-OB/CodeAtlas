@@ -28,7 +28,7 @@ export function snapshot(overrides: Partial<SnapshotView> = {}): SnapshotView {
     id: SNAPSHOT_ID,
     projectId: PROJECT_ID,
     status: 'COMPLETED',
-    stages: ['FETCH', 'EXTRACT', 'INVENTORY', 'PARSE', 'RESOLVE'],
+    stages: ['FETCH', 'EXTRACT', 'INVENTORY', 'PARSE', 'RESOLVE', 'PERSIST'],
     progress: { stage: null, done: 0, total: -1, message: null },
     cancelRequested: false,
     ref: 'main',
@@ -105,11 +105,14 @@ export function detail(view: SnapshotView = snapshot()): SnapshotDetail {
             inventoryMs: 120,
             parseMs: 240,
             resolveMs: 210,
+            persistMs: 81,
             totalMs: 5100,
             archiveEntries: 180,
             extractedBytes: 1_300_000,
             graphNodes: 467,
             graphEdges: 1222,
+            storedFiles: 121,
+            storedSourceBytes: 1_065_741,
           }
         : null,
   }

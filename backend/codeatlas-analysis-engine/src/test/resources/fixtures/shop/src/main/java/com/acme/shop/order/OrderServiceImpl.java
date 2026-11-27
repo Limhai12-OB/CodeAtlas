@@ -42,4 +42,8 @@ public class OrderServiceImpl implements OrderService {
     public Optional<Order> find(long id) {
         return repository.findById(id);
     }
+
+    public boolean isPaid(long id) {
+        return repository.findById(id).map(Order::getStatus).filter(s -> s == OrderStatus.PAID).isPresent();
+    }
 }

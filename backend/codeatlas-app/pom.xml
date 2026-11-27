@@ -57,9 +57,9 @@
             <artifactId>commons-compress</artifactId>
         </dependency>
         <dependency>
+            <!-- compile scope: COPY bulk loading uses the driver's CopyManager API (graph persistence) -->
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
-            <scope>runtime</scope>
         </dependency>
 
         <!-- test -->

@@ -148,6 +148,118 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/snapshots/{snapshotId}/tree": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["tree"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/snapshots/{snapshotId}/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/snapshots/{snapshotId}/nodes/{nodeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["node"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/snapshots/{snapshotId}/nodes/{nodeId}/relations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["relations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/snapshots/{snapshotId}/nodes/by-key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["nodeByKey"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/snapshots/{snapshotId}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["files"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/snapshots/{snapshotId}/files/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["content"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/snapshots/{snapshotId}/events": {
         parameters: {
             query?: never;
@@ -325,6 +437,8 @@ export interface components {
             /** Format: int64 */
             resolveMs: number;
             /** Format: int64 */
+            persistMs: number;
+            /** Format: int64 */
             totalMs: number;
             /** Format: int64 */
             archiveEntries: number;
@@ -334,6 +448,10 @@ export interface components {
             graphNodes: number;
             /** Format: int64 */
             graphEdges: number;
+            /** Format: int64 */
+            storedFiles: number;
+            /** Format: int64 */
+            storedSourceBytes: number;
         };
         CodeSummary: {
             /** Format: int32 */
@@ -478,6 +596,105 @@ export interface components {
             fanIn: number;
             /** Format: int64 */
             fanOut: number;
+        };
+        NodeSummary: {
+            /** Format: int64 */
+            id: number;
+            key: string;
+            kind: string;
+            name: string;
+            qualifiedName: string | null;
+            /** Format: int64 */
+            parentId: number | null;
+            /** Format: int32 */
+            childCount: number;
+            test: boolean;
+            location: components["schemas"]["SourceLocation"] | null;
+        };
+        SourceLocation: {
+            path: string;
+            /** Format: int32 */
+            startLine: number | null;
+            /** Format: int32 */
+            endLine: number | null;
+        };
+        AnnotationView: {
+            name: string;
+            qualifiedName: string;
+            attributes: {
+                [key: string]: string;
+            };
+        };
+        NodeDetail: {
+            node: components["schemas"]["NodeSummary"];
+            ancestors: components["schemas"]["NodeRef"][];
+            modifiers: string[];
+            annotations: components["schemas"]["AnnotationView"][];
+            attributes: {
+                [key: string]: string;
+            };
+            outgoing: components["schemas"]["RelationCount"][];
+            incoming: components["schemas"]["RelationCount"][];
+        };
+        NodeRef: {
+            /** Format: int64 */
+            id: number;
+            key: string;
+            kind: string;
+            name: string;
+        };
+        RelationCount: {
+            kind: string;
+            /** Format: int64 */
+            count: number;
+        };
+        EvidenceView: {
+            path: string;
+            /** Format: int32 */
+            line: number;
+            origin: string;
+        };
+        Relation: {
+            node: components["schemas"]["NodeSummary"];
+            kind: string;
+            resolution: string;
+            /** Format: int32 */
+            occurrences: number;
+            evidence: components["schemas"]["EvidenceView"][];
+            attributes: {
+                [key: string]: string;
+            };
+        };
+        RelationPage: {
+            items: components["schemas"]["Relation"][];
+            /** Format: int64 */
+            total: number;
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+        };
+        FileEntry: {
+            name: string;
+            path: string;
+            directory: boolean;
+            language: string | null;
+            /** Format: int64 */
+            sizeBytes: number | null;
+            /** Format: int32 */
+            lineCount: number | null;
+        };
+        FileContent: {
+            path: string;
+            language: string;
+            /** Format: int32 */
+            totalLines: number;
+            /** Format: int32 */
+            startLine: number;
+            /** Format: int32 */
+            endLine: number;
+            text: string;
+            truncated: boolean;
         };
         Capabilities: {
             localImportEnabled: boolean;
@@ -805,6 +1022,182 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SnapshotDetail"];
+                };
+            };
+        };
+    };
+    tree: {
+        parameters: {
+            query?: {
+                parentId?: number;
+            };
+            header?: never;
+            path: {
+                snapshotId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeSummary"][];
+                };
+            };
+        };
+    };
+    search: {
+        parameters: {
+            query: {
+                q: string;
+                kinds?: string;
+                includeExternal?: boolean;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                snapshotId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeSummary"][];
+                };
+            };
+        };
+    };
+    node: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                snapshotId: string;
+                nodeId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeDetail"];
+                };
+            };
+        };
+    };
+    relations: {
+        parameters: {
+            query?: {
+                direction?: string;
+                kinds?: string;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                snapshotId: string;
+                nodeId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RelationPage"];
+                };
+            };
+        };
+    };
+    nodeByKey: {
+        parameters: {
+            query: {
+                key: string;
+            };
+            header?: never;
+            path: {
+                snapshotId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeSummary"];
+                };
+            };
+        };
+    };
+    files: {
+        parameters: {
+            query?: {
+                dir?: string;
+            };
+            header?: never;
+            path: {
+                snapshotId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileEntry"][];
+                };
+            };
+        };
+    };
+    content: {
+        parameters: {
+            query: {
+                path: string;
+                from?: number;
+                to?: number;
+            };
+            header?: never;
+            path: {
+                snapshotId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileContent"];
                 };
             };
         };

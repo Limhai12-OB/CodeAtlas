@@ -8,6 +8,7 @@ import dev.codeatlas.analysis.api.SnapshotDetail;
 import dev.codeatlas.analysis.api.SnapshotView;
 import dev.codeatlas.analysis.api.StartedAnalysis;
 import dev.codeatlas.engine.EngineInfo;
+import dev.codeatlas.graph.api.SnapshotAccess;
 import dev.codeatlas.ingestion.api.GitHubRepositoryRef;
 import dev.codeatlas.ingestion.api.UploadStore;
 import dev.codeatlas.projects.api.LatestAnalysis;
@@ -33,7 +34,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.json.JsonMapper;
 
 @Service
-class DefaultAnalysisService implements AnalysisService, ProjectStatusProvider {
+class DefaultAnalysisService implements AnalysisService, ProjectStatusProvider, SnapshotAccess {
 
     private static final int HISTORY_LIMIT = 100;
 
@@ -149,6 +150,11 @@ class DefaultAnalysisService implements AnalysisService, ProjectStatusProvider {
     }
 
     @Override
+    public void requireReadable(UUID ownerId, UUID snapshotId) {
+        requireOwned(ownerId, snapshotId);
+    }
+
+    @Override
     public List<SnapshotView> views(Collection<UUID> snapshotIds) {
         return store.findByIds(snapshotIds).stream().map(SnapshotStore.Row::view).toList();
     }
@@ -191,8 +197,9 @@ class DefaultAnalysisService implements AnalysisService, ProjectStatusProvider {
         var node = json.readTree(text);
         return new AnalysisMetrics(node.path("fetchMs").asLong(0), node.path("extractMs").asLong(0),
                 node.path("inventoryMs").asLong(0), node.path("parseMs").asLong(0), node.path("resolveMs").asLong(0),
-                node.path("totalMs").asLong(0), node.path("archiveEntries").asLong(0), node.path("extractedBytes").asLong(0),
-                node.path("graphNodes").asLong(0), node.path("graphEdges").asLong(0));
+                node.path("persistMs").asLong(0), node.path("totalMs").asLong(0), node.path("archiveEntries").asLong(0),
+                node.path("extractedBytes").asLong(0), node.path("graphNodes").asLong(0), node.path("graphEdges").asLong(0),
+                node.path("storedFiles").asLong(0), node.path("storedSourceBytes").asLong(0));
     }
 
     private void insert(Runnable work) {

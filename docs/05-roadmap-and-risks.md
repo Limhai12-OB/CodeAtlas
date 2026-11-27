@@ -59,6 +59,7 @@ M9 runs after M8 but security tests are written continuously from M2.
 | 2026-11-27 | M1 | Foundation built (see M1 report below) |
 | 2026-11-27 | M2 | Ingestion, job queue, progress, history UI (see M2 report below) |
 | 2026-11-27 | M3 | Java engine core (see M3 report below) |
+| 2026-11-28 | M4 | Graph persistence and read API (see M4 report below) |
 
 ## 6. M1 report (2026-11-27)
 
@@ -121,3 +122,21 @@ M9 runs after M8 but security tests are written continuously from M2.
 - Not modelled: endpoints and Spring roles (M6), dynamic dispatch, reflection, generated code beyond Lombok accessors.
 - Performance on large repositories (10k+ files) is unmeasured: risk R2 stays open. The benchmark test exists to measure it.
 - The whole parsed project is held in memory during RESOLVE.
+
+## 9. M4 report (2026-11-28)
+
+**Exit criteria**
+- ✅ 50,000 edges + 20,002 nodes + 2,000 source files persisted in **0.58–0.75 s** (budget 10 s) on Testcontainers Postgres (`GraphPersistencePerformanceIT`). spring-petclinic persists in 81 ms.
+- ✅ Tenant isolation: every graph endpoint returns 404 to another user. A node id from another snapshot is invisible even through the requester's own snapshot. Deleting a project removes all graph rows (`GraphApiIT`).
+
+**Delivered**
+- V4: `source_files` (gzip + sha256 + line count), `code_nodes` (trigram indexes on name / qualified name), `code_edges` (evidence jsonb), `analysis_diagnostics`.
+- `PgGraphStore`: `COPY` bulk loading with up-front id reservation, inside the snapshot-completing transaction (new PERSIST stage). Sources are stored within a 200 MB per-snapshot budget, Java first.
+- `graph` module read API: containment tree, node detail with breadcrumbs, lookup by stable key, paged relationships with evidence, ranked symbol search, directory listing, line-range file content.
+- Engine: results of library-inherited methods (`findById(…).map(…)`) continue as library chains, with a new fixture case and test.
+- Verified end to end in Docker: search, "who uses OwnerRepository" (27 relationships with file:line), source preview.
+
+**Not done / known gaps**
+- No UI on top of the graph yet; the Architecture Explorer is M5.
+- Graph projection / aggregation (`graph/view`) and the in-memory snapshot cache arrive with the explorer (M5).
+- Snapshot deletion cascades row by row. That's acceptable at this size; partitioning is deferred until measured.

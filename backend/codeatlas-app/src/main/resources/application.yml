@@ -79,6 +79,9 @@ codeatlas:
       token: ${CODEATLAS_GITHUB_TOKEN:}        # optional, server-side only: raises API rate limits
       connect-timeout: 10s
       download-timeout: 10m
+  graph:
+    max-stored-source-bytes: 200MB   # per snapshot, uncompressed; Java files first
+    max-content-lines: 2000          # per file-content request
   inventory:
     max-files: 100000
     max-source-file-bytes: 2MB

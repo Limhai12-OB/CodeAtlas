@@ -233,6 +233,16 @@ class JavaAnalyzerTest {
         }
 
         @Test
+        void resultsOfLibraryInheritedMethodsContinueAsLibraryChains() {
+            // repository.findById(id).map(...).filter(...).isPresent(): findById comes from Spring Data,
+            // so map/filter/isPresent are provably library calls, not unresolved ones.
+            String isPaid = "method:" + P + "order.OrderServiceImpl#isPaid(long)";
+            assertThat(shop.diagnostics()).noneMatch(d -> d.subject() != null && d.subject().contains("findById"));
+            assertThat(calls(isPaid, type("order.OrderRepository")).attributes()).containsEntry("methods", "findById");
+            assertThat(edge(shop, isPaid, type("order.OrderStatus"), EdgeKind.REFERENCES)).isPresent();
+        }
+
+        @Test
         void callsOnLibraryResultsAreClassifiedOnlyWhenNoRepositoryMemberMatches() {
             // ResponseEntity.badRequest().build(): no repository method named build(), so provably library.
             assertThat(shop.diagnostics()).noneMatch(d -> d.subject() != null && d.subject().contains("build"));

@@ -852,6 +852,25 @@
       "signature" : "find(long id): Optional<Order>"
     }
   }, {
+    "key" : "method:com.acme.shop.order.OrderServiceImpl#isPaid(long)",
+    "kind" : "METHOD",
+    "name" : "isPaid",
+    "qualifiedName" : "com.acme.shop.order.OrderServiceImpl#isPaid(long)",
+    "parentKey" : "type:com.acme.shop.order.OrderServiceImpl",
+    "filePath" : "src/main/java/com/acme/shop/order/OrderServiceImpl.java",
+    "range" : {
+      "startLine" : 46,
+      "startColumn" : 5,
+      "endLine" : 48,
+      "endColumn" : 5
+    },
+    "modifiers" : [ "public" ],
+    "annotations" : [ ],
+    "attributes" : {
+      "returnType" : "boolean",
+      "signature" : "isPaid(long id): boolean"
+    }
+  }, {
     "key" : "method:com.acme.shop.order.OrderServiceImpl#place(com.acme.shop.order.PlaceOrderCommand)",
     "kind" : "METHOD",
     "name" : "place",
@@ -1307,7 +1326,7 @@
     "range" : {
       "startLine" : 11,
       "startColumn" : 1,
-      "endLine" : 45,
+      "endLine" : 49,
       "endColumn" : 1
     },
     "modifiers" : [ "public" ],
@@ -1880,6 +1899,56 @@
       "filePath" : "src/main/java/com/acme/shop/order/OrderServiceImpl.java",
       "line" : 42,
       "origin" : "generic-arg"
+    } ],
+    "attributes" : { }
+  }, {
+    "sourceKey" : "method:com.acme.shop.order.OrderServiceImpl#isPaid(long)",
+    "targetKey" : "method:com.acme.shop.order.Order#getStatus()",
+    "kind" : "CALLS",
+    "resolution" : "INFERRED",
+    "occurrences" : 1,
+    "evidence" : [ {
+      "filePath" : "src/main/java/com/acme/shop/order/OrderServiceImpl.java",
+      "line" : 47,
+      "origin" : "method-reference"
+    } ],
+    "attributes" : { }
+  }, {
+    "sourceKey" : "method:com.acme.shop.order.OrderServiceImpl#isPaid(long)",
+    "targetKey" : "type:com.acme.shop.order.OrderRepository",
+    "kind" : "CALLS",
+    "resolution" : "INFERRED",
+    "occurrences" : 1,
+    "evidence" : [ {
+      "filePath" : "src/main/java/com/acme/shop/order/OrderServiceImpl.java",
+      "line" : 47,
+      "origin" : "method-call"
+    } ],
+    "attributes" : {
+      "methods" : "findById"
+    }
+  }, {
+    "sourceKey" : "method:com.acme.shop.order.OrderServiceImpl#isPaid(long)",
+    "targetKey" : "type:com.acme.shop.order.Order",
+    "kind" : "REFERENCES",
+    "resolution" : "RESOLVED",
+    "occurrences" : 1,
+    "evidence" : [ {
+      "filePath" : "src/main/java/com/acme/shop/order/OrderServiceImpl.java",
+      "line" : 47,
+      "origin" : "method-reference"
+    } ],
+    "attributes" : { }
+  }, {
+    "sourceKey" : "method:com.acme.shop.order.OrderServiceImpl#isPaid(long)",
+    "targetKey" : "type:com.acme.shop.order.OrderStatus",
+    "kind" : "REFERENCES",
+    "resolution" : "RESOLVED",
+    "occurrences" : 1,
+    "evidence" : [ {
+      "filePath" : "src/main/java/com/acme/shop/order/OrderServiceImpl.java",
+      "line" : 47,
+      "origin" : "static-access"
     } ],
     "attributes" : { }
   }, {
@@ -2706,16 +2775,16 @@
     "UNRESOLVED_CALL" : 1
   },
   "calls" : {
-    "total" : 51,
+    "total" : 56,
     "resolved" : 26,
-    "inferred" : 4,
-    "external" : 9,
+    "inferred" : 6,
+    "external" : 12,
     "jdk" : 11,
     "unresolved" : 1
   },
   "typeReferences" : {
-    "total" : 71,
-    "resolved" : 49,
+    "total" : 73,
+    "resolved" : 51,
     "inferred" : 1,
     "external" : 3,
     "jdk" : 18,

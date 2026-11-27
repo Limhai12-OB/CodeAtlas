@@ -9,6 +9,10 @@ import dev.codeatlas.engine.inventory.InventoryScanner;
 import dev.codeatlas.engine.inventory.ProjectInventory;
 import dev.codeatlas.engine.java.JavaAnalyzer;
 import dev.codeatlas.engine.model.CodeGraph;
+import dev.codeatlas.graph.api.GraphStore;
+import java.util.Comparator;
+import java.util.List;
+import org.springframework.transaction.support.TransactionTemplate;
 import dev.codeatlas.analysis.api.CodeSummary;
 import dev.codeatlas.ingestion.api.GitHubRepositoryRef;
 import dev.codeatlas.ingestion.api.IngestionException;
@@ -43,15 +47,19 @@ class AnalysisRunner {
     private final UploadStore uploads;
     private final AnalysisProperties properties;
     private final JsonMapper json;
+    private final GraphStore graphStore;
+    private final TransactionTemplate tx;
 
     AnalysisRunner(SnapshotStore store, IngestionService ingestion, WorkspaceManager workspaces, UploadStore uploads,
-            AnalysisProperties properties, JsonMapper json) {
+            AnalysisProperties properties, JsonMapper json, GraphStore graphStore, TransactionTemplate tx) {
         this.store = store;
         this.ingestion = ingestion;
         this.workspaces = workspaces;
         this.uploads = uploads;
         this.properties = properties;
         this.json = json;
+        this.graphStore = graphStore;
+        this.tx = tx;
     }
 
     void run(ActiveJob job) {
@@ -83,11 +91,19 @@ class AnalysisRunner {
 
             InventorySummary summary = InventorySummaries.from(inventory, source, context.sourceType(),
                     properties.inventoryConfig().maxSourceFileBytes());
-            AnalysisMetrics metrics = new AnalysisMetrics(timer.ms("FETCH"), timer.ms("EXTRACT"), timer.ms("INVENTORY"),
-                    timer.ms("PARSE"), timer.ms("RESOLVE"), TimeUnit.NANOSECONDS.toMillis(job.elapsedNanos()),
-                    source.archiveEntries(), source.extractedBytes(), graph.nodes().size(), graph.edges().size());
-            store.complete(job.snapshotId(), job.jobId(), json.writeValueAsString(summary), json.writeValueAsString(code),
-                    json.writeValueAsString(metrics));
+            reporter.stage("PERSIST");
+            List<GraphStore.SourceFile> files = storableFiles(inventory);
+            // One transaction: the snapshot becomes COMPLETED only together with its stored graph.
+            tx.executeWithoutResult(status -> {
+                job.token().throwIfCancelled();
+                GraphStore.PersistResult persisted = graphStore.persist(job.snapshotId(), source.root(), files, graph);
+                AnalysisMetrics metrics = new AnalysisMetrics(timer.ms("FETCH"), timer.ms("EXTRACT"), timer.ms("INVENTORY"),
+                        timer.ms("PARSE"), timer.ms("RESOLVE"), persisted.elapsedMs(),
+                        TimeUnit.NANOSECONDS.toMillis(job.elapsedNanos()), source.archiveEntries(), source.extractedBytes(),
+                        persisted.nodes(), persisted.edges(), persisted.files(), persisted.storedBytes());
+                store.complete(job.snapshotId(), job.jobId(), json.writeValueAsString(summary),
+                        json.writeValueAsString(code), json.writeValueAsString(metrics));
+            });
             log.info("Analysis {} completed: {} files, {} nodes, {} edges, calls {}% classified", job.snapshotId(),
                     summary.totals().files(), graph.nodes().size(), graph.edges().size(), code.calls().classifiedPercent());
         } catch (AnalysisCancelledException e) {
@@ -118,6 +134,16 @@ class AnalysisRunner {
         }
     }
 
+    /** Text files worth keeping for previews and evidence: Java first, then other non-binary files by path. */
+    static List<GraphStore.SourceFile> storableFiles(ProjectInventory inventory) {
+        return inventory.files().stream()
+                .filter(f -> f.kind() != ProjectInventory.FileKind.BINARY)
+                .sorted(Comparator.comparing((ProjectInventory.InventoryFile f) -> !f.language().equals("Java"))
+                        .thenComparing(ProjectInventory.InventoryFile::path))
+                .map(f -> new GraphStore.SourceFile(f.path(), f.language(), f.sizeBytes()))
+                .toList();
+    }
+
     private void endCancelled(ActiveJob job) {
         ActiveJob.CancelReason reason = job.cancelReason();
         switch (reason == null ? ActiveJob.CancelReason.USER : reason) {
@@ -143,7 +169,7 @@ class AnalysisRunner {
         private Stage current;
         private long since;
 
-        enum Stage { FETCH, EXTRACT, INVENTORY, PARSE, RESOLVE }
+        enum Stage { FETCH, EXTRACT, INVENTORY, PARSE, RESOLVE, PERSIST }
 
         void enter(String stage) {
             long now = System.nanoTime();

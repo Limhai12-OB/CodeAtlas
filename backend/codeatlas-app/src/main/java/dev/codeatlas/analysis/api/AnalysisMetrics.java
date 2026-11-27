@@ -7,9 +7,12 @@ public record AnalysisMetrics(
         long inventoryMs,
         long parseMs,
         long resolveMs,
+        long persistMs,
         long totalMs,
         long archiveEntries,
         long extractedBytes,
         long graphNodes,
-        long graphEdges) {
+        long graphEdges,
+        long storedFiles,
+        long storedSourceBytes) {
 }

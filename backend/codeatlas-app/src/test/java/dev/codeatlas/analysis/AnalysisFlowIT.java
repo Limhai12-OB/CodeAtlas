@@ -59,7 +59,7 @@ class AnalysisFlowIT {
 
             assertThat(detail.at("/snapshot/status").asString()).isEqualTo("COMPLETED");
             assertThat(detail.at("/snapshot/sourceLabel").asString()).isEqualTo("shop.zip");
-            assertThat(names(detail.at("/snapshot/stages"))).containsExactly("EXTRACT", "INVENTORY", "PARSE", "RESOLVE");
+            assertThat(names(detail.at("/snapshot/stages"))).containsExactly("EXTRACT", "INVENTORY", "PARSE", "RESOLVE", "PERSIST");
             JsonNode summary = detail.get("summary");
             assertThat(summary.get("buildSystem").asString()).isEqualTo("MAVEN");
             assertThat(summary.at("/totals/javaSourceFiles").asLong()).isEqualTo(3);
@@ -145,7 +145,7 @@ class AnalysisFlowIT {
             assertThat(detail.at("/snapshot/status").asString()).isEqualTo("COMPLETED");
             assertThat(detail.at("/snapshot/commitSha").asString()).isEqualTo(sha);
             assertThat(detail.at("/snapshot/ref").asString()).isEqualTo("main");
-            assertThat(names(detail.at("/snapshot/stages"))).containsExactly("FETCH", "EXTRACT", "INVENTORY", "PARSE", "RESOLVE");
+            assertThat(names(detail.at("/snapshot/stages"))).containsExactly("FETCH", "EXTRACT", "INVENTORY", "PARSE", "RESOLVE", "PERSIST");
             assertThat(detail.at("/summary/totals/javaSourceFiles").asLong()).isEqualTo(3);
             assertThat(alice.get("/api/v1/projects/" + projectId).json().get("repositoryUrl").asString())
                     .isEqualTo("https://github.com/" + lastRepo);

@@ -86,7 +86,12 @@ final class ReferenceResolver {
 
     /** Result of resolving one call; {@code returns} is the static type of the call expression when known. */
     private record CallOutcome(Kind kind, String targetKey, Resolution resolution, String externalFqn,
-            boolean ambiguous, Target returns, String subject) {
+            boolean ambiguous, Target returns, String subject, boolean libraryResult) {
+
+        CallOutcome(Kind kind, String targetKey, Resolution resolution, String externalFqn, boolean ambiguous,
+                Target returns, String subject) {
+            this(kind, targetKey, resolution, externalFqn, ambiguous, returns, subject, false);
+        }
     }
 
     private static final class Counter {
@@ -463,8 +468,11 @@ final class ReferenceResolver {
                 // Several overloads, an implicit member (record accessor, Lombok accessor), or a method
                 // inherited from a library supertype.
                 Target returns = found.isEmpty() && arity == 0 ? implicitAccessorType(r.entry(), name) : null;
+                // No repository declaration and no implicit accessor: the method is inherited from a library
+                // supertype (e.g. Spring Data's findById), so its result is a library type too.
+                boolean inheritedFromLibrary = found.isEmpty() && returns == null && librarySupertype(r.entry()).isPresent();
                 yield new CallOutcome(Kind.REPO_TYPE, r.entry().key(), Resolution.INFERRED, null, found.size() > 1,
-                        returns, null);
+                        returns, null, inheritedFromLibrary);
             }
             case Target.External e -> new CallOutcome(Kind.EXTERNAL, null, Resolution.EXTERNAL, e.fqn(), false, null, null);
             case Target.Jdk j -> new CallOutcome(Kind.JDK, null, Resolution.RESOLVED, null, false, null, null);
@@ -506,8 +514,9 @@ final class ReferenceResolver {
         return switch (scope) {
             case EnclosedExpr e -> fromLibraryChain(e.getInner(), unit);
             case MethodCallExpr m -> {
-                Kind kind = outcome(m, unit).kind();
-                yield kind == Kind.EXTERNAL || kind == Kind.JDK || kind == Kind.LIBRARY;
+                CallOutcome outcome = outcome(m, unit);
+                Kind kind = outcome.kind();
+                yield kind == Kind.EXTERNAL || kind == Kind.JDK || kind == Kind.LIBRARY || outcome.libraryResult();
             }
             case NameExpr n -> variableType(n.getNameAsString(), n, unit).filter(t -> t instanceof Target.Unresolved)
                     .isPresent();

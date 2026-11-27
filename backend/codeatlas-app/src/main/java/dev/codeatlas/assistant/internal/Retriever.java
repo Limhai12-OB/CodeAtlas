@@ -84,17 +84,26 @@ class Retriever {
             }
         }
         boolean aboutTests = terms.stream().anyMatch(t -> t.startsWith("test"));
-        return fuse(channels, maxSources, charBudget, aboutTests);
+        boolean aboutDocs = terms.stream().anyMatch(t -> t.startsWith("doc") || t.equals("readme") || t.equals("guide"));
+        return fuse(channels, maxSources, charBudget, aboutTests, aboutDocs);
     }
+
+    /** Documentation sites (often in several languages) outrank code on word counts; rank them lower unless asked. */
+    static final double DOC_FACTOR = 0.5;
 
     /** Test code is ranked lower unless the question is about tests: answers should describe the application. */
     static final double TEST_CODE_FACTOR = 0.5;
 
     static List<Hit> fuse(Map<String, List<Chunk>> channels, int maxSources, int charBudget) {
-        return fuse(channels, maxSources, charBudget, true);
+        return fuse(channels, maxSources, charBudget, true, true);
     }
 
     static List<Hit> fuse(Map<String, List<Chunk>> channels, int maxSources, int charBudget, boolean keepTests) {
+        return fuse(channels, maxSources, charBudget, keepTests, true);
+    }
+
+    static List<Hit> fuse(Map<String, List<Chunk>> channels, int maxSources, int charBudget, boolean keepTests,
+            boolean keepDocs) {
         Map<Long, Chunk> chunks = new HashMap<>();
         Map<Long, Double> scores = new HashMap<>();
         Map<Long, Set<String>> matched = new HashMap<>();
@@ -103,7 +112,8 @@ class Retriever {
             for (int rank = 0; rank < list.size(); rank++) {
                 Chunk c = list.get(rank);
                 chunks.putIfAbsent(c.id(), c);
-                double factor = !keepTests && isTestPath(c.path()) ? TEST_CODE_FACTOR : 1.0;
+                double factor = (!keepTests && isTestPath(c.path()) ? TEST_CODE_FACTOR : 1.0)
+                        * (!keepDocs && isDocumentation(c.path()) ? DOC_FACTOR : 1.0);
                 scores.merge(c.id(), factor * weight / (RRF_K + rank + 1), Double::sum);
                 matched.computeIfAbsent(c.id(), k -> new LinkedHashSet<>()).add(channel);
             }
@@ -122,6 +132,10 @@ class Retriever {
             hits.add(new Hit(c, scores.get(id), matched.get(id)));
         }
         return hits;
+    }
+
+    static boolean isDocumentation(String path) {
+        return path.endsWith(".md") || path.contains("src/site/") || path.startsWith("docs/") || path.contains("/docs/");
     }
 
     static boolean isTestPath(String path) {

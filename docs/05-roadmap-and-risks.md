@@ -64,6 +64,7 @@ M9 runs after M8 but security tests are written continuously from M2.
 | 2026-11-28 | M6 | Spring + dependency intelligence (see M6 report below) |
 | 2026-11-28 | M7 | Issues, report and overview (see M7 report below) |
 | 2026-11-28 | M8 | AI assistant (see M8 report below) |
+| 2026-11-28 | M9 | Hardening (see M9 report below) |
 
 ## 6. M1 report (2026-11-27)
 
@@ -82,7 +83,7 @@ M9 runs after M8 but security tests are written continuously from M2.
 - ~~`docker compose up --build` smoke test~~ ✅ Run during M2 (see the M2 report).
 - ~~CI workflow has not run~~ ✅ GitHub Actions green on `1a8c6f6` (M1) and `12550ff` (M2).
 - GitHub OAuth (sign-in and private repos) is deferred to M2, where it is first needed.
-- No login rate limiting yet (planned for the M9 security review).
+- ~~No login rate limiting yet~~ ✅ Added in M9 (`LoginThrottle`).
 - Registration returns 409 for an existing email, which reveals that the account exists. Accepted for the MVP and to be revisited in M9.
 - The frontend bundle is a single 518 kB chunk. Route-level code splitting comes in M5 together with React Flow.
 
@@ -232,3 +233,47 @@ M9 runs after M8 but security tests are written continuously from M2.
 - No streaming of multiple answers per user; no answer regeneration or feedback.
 - Semantic search is an exact scan (fine for ~15k chunks per snapshot).
 - Only Ollama is implemented; external providers are supported by the consent model but have no adapter yet.
+
+## 14. M9 report (2026-11-28)
+
+**Exit criteria**
+- ✅ Security checklist closed: docs/06-security.md lists 20 controls, each with its test or verification, and what is
+  deliberately not covered.
+- ✅ README quick start verified from a clean copy: the files of the commit exported into an empty directory, `cp
+  .env.example .env`, password set, images built with `--no-cache` (56 s; base images were already pulled on this
+  machine), stack started, Playwright smoke test passed with AI off. Deviations: a separate Compose project name and
+  port 3100, because the development stack was running.
+
+**Security review: found and fixed**
+- No brute-force protection on sign-in/registration → `LoginThrottle` (`LoginThrottleIT`).
+- nginx appended to client-supplied `X-Forwarded-For`, so clients could choose the address the app sees → overwritten.
+- `/actuator/info` (public) disclosed the Java runtime version → disabled; production nginx hides `/actuator/`.
+- The architecture doc claimed GitHub OAuth login and encrypted per-user tokens, which were never built → corrected.
+- The redirect allow-list of the GitHub download had no test → `GitHubClientSecurityTest` (off-list host, `file:`,
+  token never sent to the download host, size cap).
+- The local stack always published Postgres on 5432, so the quick start failed on machines with a local Postgres →
+  `CODEATLAS_DB_PORT`.
+- Prompt injection: covered in M8 (decision #59).
+
+**Verified without code changes**: every API operation refuses another user's ids and anonymous callers
+(`AuthorizationMatrixIT`, 35 operations); 25 hostile-archive tests; generic error messages; no secrets in logs;
+non-root containers; `npm audit --omit=dev` 0 vulnerabilities.
+
+**Performance pass**
+- Frontend: all project pages lazy-loaded (main bundle 660 → 549 kB; the rest is React, the router and TanStack Query).
+- Backend on mybatis-3: assistant chunks 11,333 in 1.7 s (once), code search 29–43 ms afterwards, issues 248 ms cold,
+  report 25 ms, dependencies 11 ms, endpoints 6 ms.
+- Retrieval quality: documentation sites (mybatis ships translated docs) outranked code; ranked lower now
+  ("How are mapper XML files parsed?" → `XMLMapperBuilder` first).
+
+**Operations**: production overlay (`compose.prod.yaml`: TLS in nginx, HSTS, Secure cookies, API docs off, database
+unpublished, read-only web, restart policies, memory limit) verified end to end with a self-signed certificate; backup
+and restore with `pg_dump`/`pg_restore` verified with identical row counts (docs/07-operations.md).
+
+**Tests**: backend engine 52, app unit 83, integration 74 (new: `AuthorizationMatrixIT` 5, `LoginThrottleIT` 3,
+`GitHubClientSecurityTest` 4); frontend 71; Playwright smoke 1 (also added to CI as an `e2e` job, not yet run on
+GitHub).
+
+**Known gaps**
+- Throttling is per instance; no MFA/SSO; Java dependencies are not CVE-scanned in CI (see docs/06).
+- The CI `e2e` job is written but has not run on GitHub Actions yet.

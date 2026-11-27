@@ -122,14 +122,14 @@ frontend/
 
 | Concern | Control |
 |---|---|
-| AuthN | Spring Security session cookie (HttpOnly, SameSite=Lax, Secure in prod) + CSRF token; local accounts (bcrypt via delegating encoder, decision #15) + GitHub OAuth login (M2) |
-| AuthZ / isolation | Every project-scoped query goes through `ProjectAccessPolicy`; repository methods take `ownerId`/`projectId`; integration tests assert cross-tenant 404s |
-| GitHub tokens | Stored only server-side, AES-256-GCM encrypted with key from env (`CODEATLAS_ENCRYPTION_KEY`); never serialized to API responses |
+| AuthN | Spring Security session cookie (HttpOnly, SameSite=Lax, Secure in prod) + CSRF token; local accounts (bcrypt via delegating encoder, decision #15); sign-in and registration throttled. *GitHub OAuth login was planned but is not implemented.* |
+| AuthZ / isolation | Every project/snapshot route checks ownership first (`ProjectQueryService.requireOwned`, `SnapshotAccess.requireReadable`); queries are scoped by owner/snapshot; `AuthorizationMatrixIT` checks every operation of the API contract |
+| GitHub tokens | One optional server token from the environment (`CODEATLAS_GITHUB_TOKEN`), sent to the API host only, never logged or returned. *Per-user encrypted tokens were planned but are not implemented (private repositories are refused).* |
 | Archive safety | Reject absolute paths, `..`, symlinks/hardlinks, device files; caps on entries, total uncompressed bytes, per-file bytes, compression ratio (zip-bomb), nesting depth |
 | Untrusted code | Never executed: no Maven/Gradle builds, no annotation processors, no git hooks (we download tarballs, not `git clone`) |
 | Resource limits | Per-file parse timeout + size cap, per-job wall-clock timeout, bounded worker pool, max files per snapshot, JVM heap budget |
 | Local snapshots | Disabled unless `codeatlas.ingestion.local.allowed-roots` is configured; canonical-path check against allowlist |
-| Prompt injection | Retrieved code is wrapped as quoted data with delimiters; system prompt states that repository text is untrusted; the model has no tools that act; citations are validated server-side against the retrieved set |
+| Prompt injection | Retrieved code is fenced with a per-request random marker; the system prompt states that repository text is untrusted; suspicious excerpts are flagged; the model has no tools that act; citations are validated server-side; risky answers carry warnings (decisions #57–#59) |
 | AI data egress | Default provider is `none`; external providers need an explicit per-project consent flag; Ollama is local |
 
 ## 6. Technology choices

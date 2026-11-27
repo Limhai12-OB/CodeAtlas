@@ -1,5 +1,8 @@
 package dev.codeatlas.identity.web;
 
+import dev.codeatlas.identity.internal.LoginThrottle;
+import org.springframework.security.core.AuthenticationException;
+
 import dev.codeatlas.identity.api.AuthenticatedUser;
 import dev.codeatlas.identity.internal.RegistrationService;
 import dev.codeatlas.identity.web.AuthDtos.CsrfResponse;
@@ -36,10 +39,13 @@ class AuthController {
     private final AuthenticationManager authenticationManager;
     private final SecurityContextRepository securityContextRepository;
     private final CsrfTokenRepository csrfTokenRepository;
+    private final LoginThrottle throttle;
     private final SecurityContextHolderStrategy contextHolder = SecurityContextHolder.getContextHolderStrategy();
 
     AuthController(RegistrationService registrationService, AuthenticationManager authenticationManager,
-            SecurityContextRepository securityContextRepository, CsrfTokenRepository csrfTokenRepository) {
+            SecurityContextRepository securityContextRepository, CsrfTokenRepository csrfTokenRepository,
+            LoginThrottle throttle) {
+        this.throttle = throttle;
         this.registrationService = registrationService;
         this.authenticationManager = authenticationManager;
         this.securityContextRepository = securityContextRepository;
@@ -54,7 +60,8 @@ class AuthController {
 
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
-    UserResponse register(@Valid @RequestBody RegisterRequest request) {
+    UserResponse register(@Valid @RequestBody RegisterRequest request, HttpServletRequest httpRequest) {
+        throttle.checkRegistration(httpRequest.getRemoteAddr());
         return UserResponse.of(registrationService.register(request.email(), request.password(), request.displayName()));
     }
 
@@ -65,8 +72,17 @@ class AuthController {
     @PostMapping("/login")
     UserResponse login(@Valid @RequestBody LoginRequest request, HttpServletRequest httpRequest,
             HttpServletResponse httpResponse) {
-        Authentication authentication = authenticationManager.authenticate(
-                UsernamePasswordAuthenticationToken.unauthenticated(request.email(), request.password()));
+        String address = httpRequest.getRemoteAddr();
+        throttle.checkLogin(request.email(), address);
+        Authentication authentication;
+        try {
+            authentication = authenticationManager.authenticate(
+                    UsernamePasswordAuthenticationToken.unauthenticated(request.email(), request.password()));
+        } catch (AuthenticationException e) {
+            throttle.loginFailed(request.email(), address);
+            throw e;
+        }
+        throttle.loginSucceeded(request.email());
 
         httpRequest.getSession(true);
         httpRequest.changeSessionId();

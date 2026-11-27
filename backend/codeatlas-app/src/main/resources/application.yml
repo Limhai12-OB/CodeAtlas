@@ -45,7 +45,7 @@ management:
         enabled: true
   info:
     java:
-      enabled: true
+      enabled: false   # /actuator/info is public: do not disclose the runtime version
 
 springdoc:
   api-docs:
@@ -60,6 +60,11 @@ springdoc:
 codeatlas:
   auth:
     registration-enabled: ${CODEATLAS_REGISTRATION_ENABLED:true}
+    throttle:                        # brute-force protection (per instance)
+      window: 15m
+      failures-per-account: 10
+      failures-per-address: 50
+      registrations-per-address-per-hour: ${CODEATLAS_REGISTRATIONS_PER_HOUR:20}
   storage:
     root: ${CODEATLAS_STORAGE_ROOT:./data}     # uploads + per-job workspaces (ephemeral)
   ingestion:

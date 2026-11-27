@@ -1,21 +1,23 @@
+import type { ComponentType } from 'react'
 import { Navigate, type RouteObject } from 'react-router'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { RegisterPage } from '@/features/auth/RegisterPage'
 import { RequireAuth } from '@/features/auth/RequireAuth'
-import { ApiExplorerPage } from '@/features/api/ApiExplorerPage'
-import { AssistantPage } from '@/features/assistant/AssistantPage'
-import { DependenciesPage } from '@/features/dependencies/DependenciesPage'
-import { HistoryPage } from '@/features/history/HistoryPage'
-import { IssuesPage } from '@/features/issues/IssuesPage'
-import { OverviewPage } from '@/features/overview/OverviewPage'
 import { NotYetBuilt } from '@/features/placeholder/NotYetBuilt'
-import { ProjectSettingsPage } from '@/features/project-settings/ProjectSettingsPage'
 import { ProjectsPage } from '@/features/projects/ProjectsPage'
 import { SettingsPage } from '@/features/settings/SettingsPage'
 import { AppShell } from './AppShell'
 import { NotFound } from './NotFound'
 import { projectSections } from './navigation'
 import { ProjectLayout } from './ProjectLayout'
+
+/**
+ * Project pages load on first visit (each brings its own dependencies, e.g. XYFlow/ELK for the explorer,
+ * CodeMirror where source is shown), so signing in and the projects list stay light.
+ */
+function page<K extends string>(load: () => Promise<Record<K, ComponentType>>, name: K) {
+  return async () => ({ Component: (await load())[name] })
+}
 
 export const routes: RouteObject[] = [
   { path: '/login', element: <LoginPage /> },
@@ -36,15 +38,15 @@ export const routes: RouteObject[] = [
               {
                 // The explorer pulls in XYFlow, ELK and CodeMirror: load it only when it is opened.
                 path: 'explorer',
-                lazy: async () => ({ Component: (await import('@/features/explorer/ExplorerPage')).ExplorerPage }),
+                lazy: page(() => import('@/features/explorer/ExplorerPage'), 'ExplorerPage'),
               },
-              { path: 'overview', element: <OverviewPage /> },
-              { path: 'assistant', element: <AssistantPage /> },
-              { path: 'issues', element: <IssuesPage /> },
-              { path: 'dependencies', element: <DependenciesPage /> },
-              { path: 'api', element: <ApiExplorerPage /> },
-              { path: 'history', element: <HistoryPage /> },
-              { path: 'settings', element: <ProjectSettingsPage /> },
+              { path: 'overview', lazy: page(() => import('@/features/overview/OverviewPage'), 'OverviewPage') },
+              { path: 'assistant', lazy: page(() => import('@/features/assistant/AssistantPage'), 'AssistantPage') },
+              { path: 'issues', lazy: page(() => import('@/features/issues/IssuesPage'), 'IssuesPage') },
+              { path: 'dependencies', lazy: page(() => import('@/features/dependencies/DependenciesPage'), 'DependenciesPage') },
+              { path: 'api', lazy: page(() => import('@/features/api/ApiExplorerPage'), 'ApiExplorerPage') },
+              { path: 'history', lazy: page(() => import('@/features/history/HistoryPage'), 'HistoryPage') },
+              { path: 'settings', lazy: page(() => import('@/features/project-settings/ProjectSettingsPage'), 'ProjectSettingsPage') },
               ...projectSections
                 .filter((section) => !section.built)
                 .map((section) => ({ path: section.path, element: <NotYetBuilt section={section} /> })),

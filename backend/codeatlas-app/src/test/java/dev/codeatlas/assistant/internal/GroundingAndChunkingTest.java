@@ -74,6 +74,10 @@ class GroundingAndChunkingTest {
         Map<String, List<Retriever.Chunk>> channels = Map.of("lexical", List.of(test, app));
         assertThat(Retriever.fuse(channels, 10, 10_000, false)).extracting(h -> h.chunk().id()).containsExactly(2L, 1L);
         assertThat(Retriever.fuse(channels, 10, 10_000, true)).extracting(h -> h.chunk().id()).containsExactly(1L, 2L);
+
+        Retriever.Chunk site = new Retriever.Chunk(3, null, "s", "src/site/ja/xdoc/java-api.xml", 1, 2, "z");
+        Map<String, List<Retriever.Chunk>> docs = Map.of("lexical", List.of(site, app));
+        assertThat(Retriever.fuse(docs, 10, 10_000, true, false)).extracting(h -> h.chunk().id()).containsExactly(2L, 3L);
     }
 
     @Test

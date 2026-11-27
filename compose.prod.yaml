@@ -1,0 +1,35 @@
+# Production overlay (docs/07-operations.md):
+#   docker compose -f compose.yaml -f compose.prod.yaml up -d --build
+# Differences from the local stack: TLS in nginx (HTTP redirects to HTTPS, HSTS), secure cookies, API docs off,
+# database not published, restart policies, read-only web container, memory limit for the app.
+services:
+  postgres:
+    ports: !reset []
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${CODEATLAS_DB_PASSWORD:?Set CODEATLAS_DB_PASSWORD in .env}
+
+  app:
+    restart: unless-stopped
+    environment:
+      CODEATLAS_DB_PASSWORD: ${CODEATLAS_DB_PASSWORD:?Set CODEATLAS_DB_PASSWORD in .env}
+      CODEATLAS_SECURE_COOKIES: "true"
+      CODEATLAS_API_DOCS_ENABLED: ${CODEATLAS_API_DOCS_ENABLED:-false}
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=75
+    mem_limit: ${CODEATLAS_APP_MEMORY:-4g}
+
+  web:
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    ports: !override
+      - "${CODEATLAS_HTTP_PORT:-80}:8080"
+      - "${CODEATLAS_HTTPS_PORT:-443}:8443"
+    volumes:
+      - ./deploy/nginx-tls.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./deploy/hsts.conf:/etc/nginx/snippets/hsts.conf:ro
+      - ${CODEATLAS_TLS_DIR:-./deploy/tls}:/etc/nginx/tls:ro   # fullchain.pem + privkey.pem
+
+  ollama:
+    restart: unless-stopped

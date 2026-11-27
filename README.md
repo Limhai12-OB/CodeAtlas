@@ -4,7 +4,7 @@
 
 CodeAtlas turns Java / Spring Boot repositories into interactive, evidence-backed architecture maps. Every relationship traces back to a line of source. Static analysis comes first, and AI is optional.
 
-> Status: **M8 — AI assistant.** Import a repository from GitHub (public), a ZIP upload or an allow-listed server folder. CodeAtlas inventories it, parses the Java sources and resolves imports, inheritance, calls and type references with evidence and confidence levels (99.8% of call sites classified on spring-petclinic). Explore the result in an interactive, hierarchical graph (module ▸ package ▸ type ▸ member) with ⌘K search, an inspector showing every relationship's evidence, and the source at the exact line. Spring roles, injection, HTTP endpoints and JPA mappings are detected; the API Explorer shows each endpoint's request flow, and the Dependencies view shows a dependency matrix, cycles and coupling metrics. Rule-based architecture issues (cycles, layer violations, coupling, large classes, field injection) come with evidence that opens the source, and a deterministic architecture report can be downloaded as Markdown. An optional AI assistant (off by default; local Ollama supported) answers questions from retrieved source excerpts with checked file/line citations, and code search works without AI. See the [roadmap](docs/05-roadmap-and-risks.md).
+> Status: **M9 — hardened MVP.** Import a repository from GitHub (public), a ZIP upload or an allow-listed server folder. CodeAtlas inventories it, parses the Java sources and resolves imports, inheritance, calls and type references with evidence and confidence levels (99.8% of call sites classified on spring-petclinic). Explore the result in an interactive, hierarchical graph (module ▸ package ▸ type ▸ member) with ⌘K search, an inspector showing every relationship's evidence, and the source at the exact line. Spring roles, injection, HTTP endpoints and JPA mappings are detected; the API Explorer shows each endpoint's request flow, and the Dependencies view shows a dependency matrix, cycles and coupling metrics. Rule-based architecture issues (cycles, layer violations, coupling, large classes, field injection) come with evidence that opens the source, and a deterministic architecture report can be downloaded as Markdown. An optional AI assistant (off by default; local Ollama supported) answers questions from retrieved source excerpts with checked file/line citations, and code search works without AI. See the [roadmap](docs/05-roadmap-and-risks.md).
 
 ## Quick start (Docker)
 ```bash
@@ -21,6 +21,11 @@ docker compose exec ollama ollama pull qwen2.5:7b    # and bge-m3 for semantic s
 ```
 Source excerpts go only to the configured provider. For a provider outside your control set `CODEATLAS_AI_EXTERNAL=true`; each project then needs AI data sharing allowed in its settings.
 
+### Production
+`docker compose -f compose.yaml -f compose.prod.yaml up -d --build` serves HTTPS from nginx with secure cookies,
+API docs off and the database unpublished. Certificates, backups, upgrades and sizing: [docs/07-operations.md](docs/07-operations.md).
+Security controls and their tests: [docs/06-security.md](docs/06-security.md).
+
 ## Development
 Requirements: JDK 21, Node 24, Docker (for Postgres and Testcontainers).
 
@@ -34,6 +39,7 @@ Alternatively, `./mvnw -pl codeatlas-app -am spring-boot:test-run` starts the AP
 | Task | Command |
 |---|---|
 | Backend tests (unit + integration) | `cd backend && ./mvnw verify` |
+| End-to-end smoke test (needs the stack running) | `cd frontend && npm run e2e` (uses installed Chrome; `CODEATLAS_E2E_URL` to target another URL) |
 | Real-GitHub acceptance test (network) | `cd backend && ./mvnw verify -Dcodeatlas.acceptance=true -Dit.test=PetclinicAcceptanceIT` |
 | Engine benchmark on any checkout | `cd backend && ./mvnw -pl codeatlas-analysis-engine test -Dtest=CorpusBenchmarkTest -Dcodeatlas.corpus=/path/to/repo` |
 | Regenerate engine golden files | `cd backend && ./mvnw -pl codeatlas-analysis-engine test -Dtest=GoldenGraphTest -Dgolden.update=true` (review the diff) |
@@ -65,4 +71,6 @@ CodeAtlas/
 | [03 — Database schema](docs/03-database-schema.md) | Proposed DDL and trade-offs |
 | [04 — API contracts](docs/04-api.md) | REST + SSE endpoints and payloads |
 | [05 — Roadmap & risks](docs/05-roadmap-and-risks.md) | Milestones M0–M9, dependency graph, risk register, progress log |
+| [06 — Security checklist](docs/06-security.md) | Threat model, controls and the tests that prove them |
+| [07 — Operations](docs/07-operations.md) | Production deployment, TLS, backup/restore, upgrades, monitoring |
 | [Decision log](docs/decisions.md) | ADRs |

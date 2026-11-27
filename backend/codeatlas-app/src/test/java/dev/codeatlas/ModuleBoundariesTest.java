@@ -18,7 +18,7 @@ import java.util.List;
 class ModuleBoundariesTest {
 
     /** Add each new feature module here as it is created. */
-    static final List<String> MODULES = List.of("identity", "projects");
+    static final List<String> MODULES = List.of("identity", "projects", "ingestion", "analysis");
 
     @ArchTest
     void internalsArePrivateToTheirModule(JavaClasses classes) {

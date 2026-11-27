@@ -9,6 +9,236 @@
     "url" : "/"
   } ],
   "paths" : {
+    "/api/v1/snapshots/{snapshotId}/cancel" : {
+      "post" : {
+        "tags" : [ "analysis-controller" ],
+        "operationId" : "cancel",
+        "parameters" : [ {
+          "name" : "snapshotId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "202" : {
+            "description" : "Accepted",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SnapshotView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects" : {
+      "get" : {
+        "tags" : [ "project-controller" ],
+        "operationId" : "list",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ProjectSummary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "project-controller" ],
+        "operationId" : "create",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateProjectRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProjectSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectId}/analyses" : {
+      "get" : {
+        "tags" : [ "analysis-controller" ],
+        "operationId" : "history",
+        "parameters" : [ {
+          "name" : "projectId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/SnapshotView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "analysis-controller" ],
+        "operationId" : "start",
+        "parameters" : [ {
+          "name" : "projectId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StartAnalysisRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "202" : {
+            "description" : "Accepted",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StartedAnalysis"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectId}/analyses/upload" : {
+      "post" : {
+        "tags" : [ "analysis-controller" ],
+        "operationId" : "upload",
+        "parameters" : [ {
+          "name" : "projectId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "archive" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                },
+                "required" : [ "archive" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "202" : {
+            "description" : "Accepted",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StartedAnalysis"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/upload" : {
+      "post" : {
+        "tags" : [ "project-import-controller" ],
+        "operationId" : "importZip",
+        "parameters" : [ {
+          "name" : "name",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "description",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "archive" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                },
+                "required" : [ "archive" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StartedAnalysis"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/register" : {
       "post" : {
         "tags" : [ "auth-controller" ],
@@ -65,20 +295,151 @@
         }
       }
     },
-    "/api/v1/projects" : {
+    "/api/v1/projects/{projectId}" : {
       "get" : {
         "tags" : [ "project-controller" ],
-        "operationId" : "list",
+        "operationId" : "get",
+        "parameters" : [ {
+          "name" : "projectId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
         "responses" : {
           "200" : {
             "description" : "OK",
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "type" : "array",
-                  "items" : {
-                    "$ref" : "#/components/schemas/ProjectSummary"
-                  }
+                  "$ref" : "#/components/schemas/ProjectSummary"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "project-controller" ],
+        "operationId" : "delete",
+        "parameters" : [ {
+          "name" : "projectId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      },
+      "patch" : {
+        "tags" : [ "project-controller" ],
+        "operationId" : "update",
+        "parameters" : [ {
+          "name" : "projectId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateProjectRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProjectSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/snapshots/{snapshotId}" : {
+      "get" : {
+        "tags" : [ "analysis-controller" ],
+        "operationId" : "get_1",
+        "parameters" : [ {
+          "name" : "snapshotId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SnapshotDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/snapshots/{snapshotId}/events" : {
+      "get" : {
+        "tags" : [ "analysis-controller" ],
+        "operationId" : "events",
+        "parameters" : [ {
+          "name" : "snapshotId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "text/event-stream" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SnapshotView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ingestion/capabilities" : {
+      "get" : {
+        "tags" : [ "ingestion-controller" ],
+        "operationId" : "capabilities",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Capabilities"
                 }
               }
             }
@@ -125,6 +486,212 @@
   },
   "components" : {
     "schemas" : {
+      "Progress" : {
+        "type" : "object",
+        "properties" : {
+          "stage" : {
+            "type" : [ "string", "null" ]
+          },
+          "done" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "done", "message", "stage", "total" ]
+      },
+      "SnapshotView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "projectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "QUEUED", "RUNNING", "COMPLETED", "FAILED", "CANCELLED" ]
+          },
+          "stages" : {
+            "type" : "array",
+            "description" : "Pipeline stages in execution order for this source type",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "progress" : {
+            "$ref" : "#/components/schemas/Progress"
+          },
+          "cancelRequested" : {
+            "type" : "boolean"
+          },
+          "ref" : {
+            "type" : [ "string", "null" ]
+          },
+          "commitSha" : {
+            "type" : [ "string", "null" ]
+          },
+          "sourceLabel" : {
+            "type" : [ "string", "null" ]
+          },
+          "engineVersion" : {
+            "type" : "string"
+          },
+          "errorMessage" : {
+            "type" : [ "string", "null" ]
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "startedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "finishedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "cancelRequested", "commitSha", "createdAt", "engineVersion", "errorMessage", "finishedAt", "id", "progress", "projectId", "ref", "sourceLabel", "stages", "startedAt", "status" ]
+      },
+      "CreateProjectRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "description" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "sourceType" : {
+            "type" : "string",
+            "enum" : [ "GITHUB", "ZIP", "LOCAL" ]
+          },
+          "repositoryUrl" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 0
+          },
+          "branch" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "localPath" : {
+            "type" : "string",
+            "maxLength" : 1024,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "name", "sourceType" ]
+      },
+      "LatestAnalysis" : {
+        "type" : "object",
+        "properties" : {
+          "snapshotId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "commitSha" : {
+            "type" : [ "string", "null" ]
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "finishedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "commitSha", "createdAt", "finishedAt", "snapshotId", "status" ]
+      },
+      "ProjectSummary" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : [ "string", "null" ]
+          },
+          "sourceType" : {
+            "type" : "string",
+            "enum" : [ "GITHUB", "ZIP", "LOCAL" ]
+          },
+          "repositoryUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "defaultBranch" : {
+            "type" : [ "string", "null" ],
+            "description" : "Branch analysed by default; null means the repository default"
+          },
+          "localPath" : {
+            "type" : [ "string", "null" ]
+          },
+          "latestAnalysis" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/LatestAnalysis"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "createdAt", "defaultBranch", "description", "id", "latestAnalysis", "localPath", "name", "repositoryUrl", "sourceType", "updatedAt" ]
+      },
+      "StartAnalysisRequest" : {
+        "type" : "object",
+        "properties" : {
+          "ref" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          }
+        }
+      },
+      "StartedAnalysis" : {
+        "type" : "object",
+        "properties" : {
+          "projectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "snapshotId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "projectId", "snapshotId" ]
+      },
       "RegisterRequest" : {
         "type" : "object",
         "properties" : {
@@ -179,39 +746,301 @@
         },
         "required" : [ "email", "password" ]
       },
-      "ProjectSummary" : {
+      "UpdateProjectRequest" : {
         "type" : "object",
         "properties" : {
-          "id" : {
+          "name" : {
             "type" : "string",
-            "format" : "uuid"
+            "maxLength" : 100,
+            "minLength" : 1
           },
+          "description" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "defaultBranch" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          }
+        }
+      },
+      "AnalysisMetrics" : {
+        "type" : "object",
+        "properties" : {
+          "fetchMs" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "extractMs" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "inventoryMs" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalMs" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "archiveEntries" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "extractedBytes" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "archiveEntries", "extractMs", "extractedBytes", "fetchMs", "inventoryMs", "totalMs" ]
+      },
+      "Excluded" : {
+        "type" : "object",
+        "properties" : {
+          "count" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "sample" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "count", "sample" ]
+      },
+      "InventorySummary" : {
+        "type" : "object",
+        "properties" : {
+          "buildSystem" : {
+            "type" : "string"
+          },
+          "totals" : {
+            "$ref" : "#/components/schemas/Totals"
+          },
+          "languages" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LanguageCount"
+            }
+          },
+          "modules" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Module"
+            }
+          },
+          "sourceRoots" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SourceRoot"
+            }
+          },
+          "skipped" : {
+            "$ref" : "#/components/schemas/Skipped"
+          },
+          "excluded" : {
+            "$ref" : "#/components/schemas/Excluded"
+          },
+          "stagesCompleted" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "limitations" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "buildSystem", "excluded", "languages", "limitations", "modules", "skipped", "sourceRoots", "stagesCompleted", "totals" ]
+      },
+      "LanguageCount" : {
+        "type" : "object",
+        "properties" : {
+          "language" : {
+            "type" : "string"
+          },
+          "files" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "bytes" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "bytes", "files", "language" ]
+      },
+      "Module" : {
+        "type" : "object",
+        "properties" : {
           "name" : {
             "type" : "string"
           },
-          "description" : {
+          "path" : {
+            "type" : "string"
+          },
+          "buildSystem" : {
+            "type" : "string"
+          },
+          "buildFile" : {
+            "type" : "string"
+          },
+          "parentPath" : {
             "type" : [ "string", "null" ]
           },
-          "sourceType" : {
-            "type" : "string",
-            "enum" : [ "GITHUB", "ZIP", "LOCAL" ]
-          },
-          "repositoryUrl" : {
-            "type" : [ "string", "null" ]
-          },
-          "defaultBranch" : {
-            "type" : [ "string", "null" ]
-          },
-          "createdAt" : {
-            "type" : "string",
-            "format" : "date-time"
-          },
-          "updatedAt" : {
-            "type" : "string",
-            "format" : "date-time"
+          "declaredModules" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
           }
         },
-        "required" : [ "createdAt", "defaultBranch", "description", "id", "name", "repositoryUrl", "sourceType", "updatedAt" ]
+        "required" : [ "buildFile", "buildSystem", "declaredModules", "name", "parentPath", "path" ]
+      },
+      "ReasonCount" : {
+        "type" : "object",
+        "properties" : {
+          "reason" : {
+            "type" : "string"
+          },
+          "count" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "count", "reason" ]
+      },
+      "Skipped" : {
+        "type" : "object",
+        "properties" : {
+          "count" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "byReason" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReasonCount"
+            }
+          },
+          "sample" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SkippedFile"
+            }
+          }
+        },
+        "required" : [ "byReason", "count", "sample" ]
+      },
+      "SkippedFile" : {
+        "type" : "object",
+        "properties" : {
+          "path" : {
+            "type" : "string"
+          },
+          "reason" : {
+            "type" : "string"
+          },
+          "sizeBytes" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "path", "reason", "sizeBytes" ]
+      },
+      "SnapshotDetail" : {
+        "type" : "object",
+        "properties" : {
+          "snapshot" : {
+            "$ref" : "#/components/schemas/SnapshotView"
+          },
+          "summary" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/InventorySummary"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "metrics" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/AnalysisMetrics"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        },
+        "required" : [ "metrics", "snapshot", "summary" ]
+      },
+      "SourceRoot" : {
+        "type" : "object",
+        "properties" : {
+          "path" : {
+            "type" : "string"
+          },
+          "modulePath" : {
+            "type" : [ "string", "null" ]
+          },
+          "language" : {
+            "type" : "string"
+          },
+          "test" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "language", "modulePath", "path", "test" ]
+      },
+      "Totals" : {
+        "type" : "object",
+        "properties" : {
+          "files" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "bytes" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "javaSourceFiles" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "javaTestFiles" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "sourceFiles" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "testFiles" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "bytes", "files", "javaSourceFiles", "javaTestFiles", "sourceFiles", "testFiles" ]
+      },
+      "Capabilities" : {
+        "type" : "object",
+        "properties" : {
+          "localImportEnabled" : {
+            "type" : "boolean"
+          },
+          "maxArchiveBytes" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "privateGitHubRepositories" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "localImportEnabled", "maxArchiveBytes", "privateGitHubRepositories" ]
       },
       "CsrfResponse" : {
         "type" : "object",

@@ -1,6 +1,7 @@
 import { ChevronLeft } from 'lucide-react'
 import { Link, NavLink, Outlet, useParams } from 'react-router'
-import { useProjects } from '@/api/projects'
+import { useProject } from '@/api/projects'
+import { ApiError } from '@/api/http'
 import { ErrorState, Spinner } from '@/components/StatusViews'
 import { cn } from '@/lib/utils'
 import { projectSections } from './navigation'
@@ -8,19 +9,18 @@ import { projectSections } from './navigation'
 /** Project workspace: section navigation on the left, section content on the right. */
 export function ProjectLayout() {
   const { projectId } = useParams()
-  // M1 has no single-project endpoint yet; the owner-scoped list is the source of truth.
-  const projects = useProjects()
-  const project = projects.data?.find((p) => p.id === projectId)
+  const query = useProject(projectId)
+  const project = query.data
 
-  if (projects.isPending) {
+  if (query.isPending) {
     return (
       <div className="grid h-full place-items-center">
         <Spinner />
       </div>
     )
   }
-  if (projects.isError) {
-    return <ErrorState message={projects.error.message} onRetry={() => projects.refetch()} />
+  if (query.isError && !(query.error instanceof ApiError && [400, 404].includes(query.error.status))) {
+    return <ErrorState message={query.error.message} onRetry={() => query.refetch()} />
   }
   if (!project) {
     return <ErrorState title="Project not found" message="It may have been deleted, or you don't have access to it." />

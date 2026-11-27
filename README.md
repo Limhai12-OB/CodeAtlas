@@ -4,7 +4,7 @@
 
 CodeAtlas turns Java / Spring Boot repositories into interactive, evidence-backed architecture maps. Every relationship traces back to a line of source. Static analysis comes first, and AI is optional.
 
-> Status: **M1 — project foundation.** You can sign up, sign in and see your (empty) project list served by the real API. Repository import arrives in M2. See the [roadmap](docs/05-roadmap-and-risks.md).
+> Status: **M2 — repository ingestion.** Import a repository from GitHub (public), a ZIP upload or an allow-listed server folder. CodeAtlas inventories its files, modules and source roots with live progress. Code parsing arrives in M3. See the [roadmap](docs/05-roadmap-and-risks.md).
 
 ## Quick start (Docker)
 ```bash
@@ -26,6 +26,7 @@ Alternatively, `./mvnw -pl codeatlas-app -am spring-boot:test-run` starts the AP
 | Task | Command |
 |---|---|
 | Backend tests (unit + integration) | `cd backend && ./mvnw verify` |
+| Real-GitHub acceptance test (network) | `cd backend && ./mvnw verify -Dcodeatlas.acceptance=true -Dit.test=PetclinicAcceptanceIT` |
 | Frontend checks | `cd frontend && npm run lint && npm run typecheck && npm test` |
 | Regenerate API types | `cd frontend && npm run gen:api` (after backend `verify`) |
 | API docs (dev) | http://localhost:8080/swagger-ui.html |

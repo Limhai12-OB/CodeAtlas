@@ -17,6 +17,8 @@ export interface ProjectSection {
   /** Roadmap milestone that delivers the section (docs/05-roadmap-and-risks.md). */
   milestone: string
   summary: string
+  /** True once the section has a real page (otherwise an honest placeholder is shown). */
+  built?: boolean
 }
 
 export const projectSections: ProjectSection[] = [
@@ -68,6 +70,7 @@ export const projectSections: ProjectSection[] = [
     icon: History,
     milestone: 'M2',
     summary: 'Analysis runs for this project with live progress, status and results per snapshot.',
+    built: true,
   },
   {
     path: 'settings',
@@ -75,5 +78,6 @@ export const projectSections: ProjectSection[] = [
     icon: Settings,
     milestone: 'M2',
     summary: 'Repository source, default branch and AI data-sharing consent for this project.',
+    built: true,
   },
 ]

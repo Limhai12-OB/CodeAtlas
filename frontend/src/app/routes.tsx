@@ -2,7 +2,9 @@ import { Navigate, type RouteObject } from 'react-router'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { RegisterPage } from '@/features/auth/RegisterPage'
 import { RequireAuth } from '@/features/auth/RequireAuth'
+import { HistoryPage } from '@/features/history/HistoryPage'
 import { NotYetBuilt } from '@/features/placeholder/NotYetBuilt'
+import { ProjectSettingsPage } from '@/features/project-settings/ProjectSettingsPage'
 import { ProjectsPage } from '@/features/projects/ProjectsPage'
 import { SettingsPage } from '@/features/settings/SettingsPage'
 import { AppShell } from './AppShell'
@@ -26,10 +28,11 @@ export const routes: RouteObject[] = [
             element: <ProjectLayout />,
             children: [
               { index: true, element: <Navigate to="overview" replace /> },
-              ...projectSections.map((section) => ({
-                path: section.path,
-                element: <NotYetBuilt section={section} />,
-              })),
+              { path: 'history', element: <HistoryPage /> },
+              { path: 'settings', element: <ProjectSettingsPage /> },
+              ...projectSections
+                .filter((section) => !section.built)
+                .map((section) => ({ path: section.path, element: <NotYetBuilt section={section} /> })),
             ],
           },
         ],

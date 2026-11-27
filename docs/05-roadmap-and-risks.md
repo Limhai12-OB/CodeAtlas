@@ -57,6 +57,7 @@ M9 runs after M8 but security tests are written continuously from M2.
 |---|---|---|
 | 2026-11-27 | M0 | Architecture docs drafted and approved |
 | 2026-11-27 | M1 | Foundation built (see M1 report below) |
+| 2026-11-27 | M2 | Ingestion, job queue, progress, history UI (see M2 report below) |
 
 ## 6. M1 report (2026-11-27)
 
@@ -78,3 +79,26 @@ M9 runs after M8 but security tests are written continuously from M2.
 - No login rate limiting yet (planned for the M9 security review).
 - Registration returns 409 for an existing email, which reveals that the account exists. Accepted for the MVP and to be revisited in M9.
 - The frontend bundle is a single 518 kB chunk. Route-level code splitting comes in M5 together with React Flow.
+
+## 7. M2 report (2026-11-27)
+
+**Exit criteria**
+- ✅ Hostile-archive suite: 23 cases (zip slip in several forms, absolute and drive-letter paths, symlink/hardlink tricks including symlink-then-write, zip bomb by ratio, entry/total size caps, entry count, depth, duplicate entries, file/dir clash, corrupt and truncated archives, cancellation).
+- ✅ spring-petclinic, pinned commit `3aae6cc`, imported from real GitHub reaches INVENTORY. Counts match an independent `tar -tzf` count exactly: 132 files, 30 main and 20 test Java files, MIXED build. Test: `PetclinicAcceptanceIT`, opt-in with `-Dcodeatlas.acceptance=true`.
+- ✅ Cancellation works mid-job (integration test cancels during a throttled download and expects `CANCELLED`).
+
+**Delivered**
+- Engine: `InventoryScanner`. It walks without following symlinks, excludes standard directories, enforces size/count/depth limits, detects modules from Maven/Gradle files (XXE-safe parsing), derives source roots, and classifies files. It reports progress and honours cancellation.
+- Ingestion module: `SafeArchiveExtractor` (ZIP + tar.gz) and a GitHub client. The client builds URLs only from validated owner/name, follows redirects against a host allow-list, sends the token only to the API host, and streams downloads with a size cap and timeout. Also an allow-listed local-path policy, upload store and job workspaces.
+- Analysis module: snapshots + Postgres `SKIP LOCKED` job queue, a worker with heartbeats, a timeout, stale-job recovery and an orphaned-workspace sweep. It also has user cancellation (queued or running), one active analysis per project (enforced by a unique partial index) and SSE progress.
+- Projects: create (GITHUB/LOCAL), ZIP import, get, rename/describe/default branch, delete (cascade + upload cleanup).
+- UI: import dialog (GitHub / ZIP with upload progress / server folder when enabled), project list with latest status, Analysis History (live stage stepper and progress over SSE, cancel, re-analyse/re-upload, inventory results with limitations), project Settings (edit, delete with confirmation).
+- Contract: nullable object fields are now typed `X | null` in TypeScript (springdoc output normalised to OpenAPI 3.1 `oneOf`).
+- Tests: backend 97 (+1 opt-in acceptance), frontend 32.
+
+**Not done / known gaps**
+- GitHub OAuth (private repositories) is deferred: it needs an OAuth app registration, and private repositories are refused for now.
+- `.gitignore` is not applied (decision #19).
+- `docker compose up --build` smoke test still not run; CI has not run on GitHub yet.
+- Queued jobs are not retried after a crash; stale RUNNING jobs are failed with a clear message.
+- Overview, Explorer, Dependencies, API, Assistant and Issues remain labelled placeholders (M5–M8).

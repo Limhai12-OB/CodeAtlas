@@ -4,14 +4,16 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 import java.util.UUID;
 
-/** List-view representation of a project. Latest-snapshot status is added in M2. */
 public record ProjectSummary(
         UUID id,
         String name,
         @Schema(nullable = true) String description,
         SourceType sourceType,
         @Schema(nullable = true) String repositoryUrl,
-        @Schema(nullable = true) String defaultBranch,
+        @Schema(nullable = true, description = "Branch analysed by default; null means the repository default")
+        String defaultBranch,
+        @Schema(nullable = true) String localPath,
+        @Schema(nullable = true) LatestAnalysis latestAnalysis,
         Instant createdAt,
         Instant updatedAt) {
 }

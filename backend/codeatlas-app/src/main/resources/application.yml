@@ -15,6 +15,11 @@ spring:
   threads:
     virtual:
       enabled: true
+  servlet:
+    multipart:
+      max-file-size: ${CODEATLAS_MAX_ARCHIVE_BYTES:200MB}
+      max-request-size: ${CODEATLAS_MAX_ARCHIVE_BYTES:200MB}
+      file-size-threshold: 1MB
 
 server:
   forward-headers-strategy: framework   # runs behind nginx in docker compose
@@ -55,3 +60,32 @@ springdoc:
 codeatlas:
   auth:
     registration-enabled: ${CODEATLAS_REGISTRATION_ENABLED:true}
+  storage:
+    root: ${CODEATLAS_STORAGE_ROOT:./data}     # uploads + per-job workspaces (ephemeral)
+  ingestion:
+    max-archive-bytes: ${CODEATLAS_MAX_ARCHIVE_BYTES:200MB}   # upload or GitHub download size
+    max-extracted-bytes: 1GB
+    max-entries: 100000
+    max-entry-bytes: 50MB
+    max-compression-ratio: 100
+    max-path-depth: 64
+    max-path-length: 1024
+    local:
+      # Comma-separated directories that LOCAL projects may point into. Empty disables local import.
+      allowed-roots: ${CODEATLAS_LOCAL_ROOTS:}
+    github:
+      api-url: https://api.github.com
+      allowed-download-hosts: api.github.com,codeload.github.com
+      token: ${CODEATLAS_GITHUB_TOKEN:}        # optional, server-side only: raises API rate limits
+      connect-timeout: 10s
+      download-timeout: 10m
+  inventory:
+    max-files: 100000
+    max-source-file-bytes: 2MB
+  worker:
+    enabled: ${CODEATLAS_WORKER_ENABLED:true}  # false → API-only role
+    concurrency: 2
+    poll-interval: 1s
+    heartbeat-interval: 2s
+    stale-after: 2m
+    job-timeout: 30m

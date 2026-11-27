@@ -1,5 +1,6 @@
 package dev.codeatlas.projects.internal;
 
+import dev.codeatlas.projects.api.ProjectRef;
 import dev.codeatlas.projects.api.SourceType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -26,16 +27,16 @@ class ProjectEntity {
     private String description;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "source_type", nullable = false)
+    @Column(name = "source_type", nullable = false, updatable = false)
     private SourceType sourceType;
 
-    @Column(name = "repository_url")
+    @Column(name = "repository_url", updatable = false)
     private String repositoryUrl;
 
     @Column(name = "default_branch")
     private String defaultBranch;
 
-    @Column(name = "local_path")
+    @Column(name = "local_path", updatable = false)
     private String localPath;
 
     @Column(name = "ai_external_consent", nullable = false)
@@ -48,6 +49,39 @@ class ProjectEntity {
     private Instant updatedAt;
 
     protected ProjectEntity() {
+    }
+
+    ProjectEntity(UUID id, UUID ownerId, String name, String description, SourceType sourceType, String repositoryUrl,
+            String defaultBranch, String localPath, Instant now) {
+        this.id = id;
+        this.ownerId = ownerId;
+        this.name = name;
+        this.description = description;
+        this.sourceType = sourceType;
+        this.repositoryUrl = repositoryUrl;
+        this.defaultBranch = defaultBranch;
+        this.localPath = localPath;
+        this.createdAt = now;
+        this.updatedAt = now;
+    }
+
+    ProjectRef toRef() {
+        return new ProjectRef(id, ownerId, name, sourceType, repositoryUrl, defaultBranch, localPath);
+    }
+
+    void rename(String name, Instant now) {
+        this.name = name;
+        this.updatedAt = now;
+    }
+
+    void describe(String description, Instant now) {
+        this.description = description;
+        this.updatedAt = now;
+    }
+
+    void changeDefaultBranch(String branch, Instant now) {
+        this.defaultBranch = branch;
+        this.updatedAt = now;
     }
 
     UUID getId() {
@@ -76,6 +110,10 @@ class ProjectEntity {
 
     String getDefaultBranch() {
         return defaultBranch;
+    }
+
+    String getLocalPath() {
+        return localPath;
     }
 
     Instant getCreatedAt() {

@@ -1,36 +1,21 @@
-import { FileArchive, FolderGit2, GitBranch, HardDrive, Plus } from 'lucide-react'
+import { FileArchive, FolderGit2, GitBranch, HardDrive } from 'lucide-react'
 import { Link } from 'react-router'
 import { useProjects, type ProjectSummary } from '@/api/projects'
 import { ErrorState, Spinner } from '@/components/StatusViews'
-import { Button } from '@/components/ui/button'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { StatusBadge } from '@/components/StatusBadge'
+import { shortSha } from '@/lib/format'
+import { ImportDialog } from './ImportDialog'
 
 const sourceIcon = { GITHUB: GitBranch, ZIP: FileArchive, LOCAL: HardDrive } as const
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' })
-
-function ImportButton() {
-  // Repository import ships in M2. The button is visible but disabled rather than faked.
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <span tabIndex={0}>
-          <Button size="sm" disabled>
-            <Plus /> Import repository
-          </Button>
-        </span>
-      </TooltipTrigger>
-      <TooltipContent>Repository import arrives in milestone M2</TooltipContent>
-    </Tooltip>
-  )
-}
 
 function ProjectRow({ project }: { project: ProjectSummary }) {
   const Icon = sourceIcon[project.sourceType]
   return (
     <li>
       <Link
-        to={`/p/${project.id}/overview`}
+        to={`/p/${project.id}/history`}
         className="grid grid-cols-[1fr_auto] items-center gap-4 px-4 py-3 transition-colors hover:bg-accent/60"
       >
         <div className="min-w-0">
@@ -44,9 +29,19 @@ function ProjectRow({ project }: { project: ProjectSummary }) {
             </p>
           )}
         </div>
-        <span className="text-xs text-muted-foreground tabular-nums">
-          Updated {dateFormat.format(new Date(project.updatedAt))}
-        </span>
+        <div className="flex flex-col items-end gap-1">
+          {project.latestAnalysis ? (
+            <StatusBadge status={project.latestAnalysis.status} />
+          ) : (
+            <span className="text-[11px] text-muted-foreground">Not analysed</span>
+          )}
+          <span className="text-[11px] text-muted-foreground tabular-nums">
+            {project.latestAnalysis?.commitSha && (
+              <span className="font-mono">{shortSha(project.latestAnalysis.commitSha)} · </span>
+            )}
+            Updated {dateFormat.format(new Date(project.updatedAt))}
+          </span>
+        </div>
       </Link>
     </li>
   )
@@ -62,7 +57,7 @@ export function ProjectsPage() {
           <h1 className="text-xl font-semibold tracking-tight">Projects</h1>
           <p className="mt-1 text-muted-foreground">Repositories you have imported for analysis.</p>
         </div>
-        <ImportButton />
+        <ImportDialog />
       </div>
 
       {projects.isPending && (
@@ -81,6 +76,7 @@ export function ProjectsPage() {
           <p className="font-medium">No projects yet</p>
           <p className="max-w-sm text-muted-foreground">
             Import a Java / Spring Boot repository from GitHub or a ZIP archive to map its architecture.
+            Sources are read as data and never built or executed.
           </p>
         </div>
       )}

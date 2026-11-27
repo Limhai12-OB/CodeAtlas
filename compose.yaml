@@ -30,6 +30,12 @@ services:
       CODEATLAS_SECURE_COOKIES: ${CODEATLAS_SECURE_COOKIES:-false}
       CODEATLAS_REGISTRATION_ENABLED: ${CODEATLAS_REGISTRATION_ENABLED:-true}
       CODEATLAS_API_DOCS_ENABLED: ${CODEATLAS_API_DOCS_ENABLED:-true}
+      CODEATLAS_STORAGE_ROOT: /var/lib/codeatlas
+      CODEATLAS_GITHUB_TOKEN: ${CODEATLAS_GITHUB_TOKEN:-}
+      # Local-folder import: mount the folders into this container and list them here (comma-separated).
+      CODEATLAS_LOCAL_ROOTS: ${CODEATLAS_LOCAL_ROOTS:-}
+    volumes:
+      - appdata:/var/lib/codeatlas   # uploads + per-analysis workspaces (ephemeral)
     depends_on:
       postgres:
         condition: service_healthy
@@ -50,4 +56,5 @@ services:
 
 volumes:
   pgdata:
+  appdata:
   ollama:

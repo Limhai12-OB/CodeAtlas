@@ -14,7 +14,8 @@ export interface CanvasNodeData extends Record<string, unknown> {
   node: ViewNode
   label: string
   selected: boolean
-  dimmed: boolean
+  /** Connected to the hovered/selected node or an endpoint of the focused line. */
+  related: boolean
   direction: LayoutDirection
 }
 
@@ -61,21 +62,25 @@ function RoleChip({ role }: { role: string | null }) {
 
 const layerStripe = (layer: string | null) => (layer && LAYERS[layer] ? cn('border-l-[3px]', LAYERS[layer].stripe) : '')
 
-const frame = (selected: boolean, dimmed: boolean) =>
+/** Box frame: selection ring, related ring, hover ring. Dimming is CSS (`.ca-has-focus` on the canvas). */
+const frame = (selected: boolean, related = false) =>
   cn(
-    'h-full w-full transition-opacity duration-150',
-    selected ? 'ring-2 ring-primary ring-offset-1 ring-offset-background' : '',
-    dimmed ? 'opacity-30' : 'opacity-100',
+    'h-full w-full cursor-pointer transition-[opacity,box-shadow] duration-150',
+    selected
+      ? 'ring-2 ring-primary ring-offset-1 ring-offset-background'
+      : related
+        ? 'ring-1 ring-primary/50'
+        : 'hover:ring-1 hover:ring-foreground/25',
   )
 
 /** Expanded module or package: a labelled box around its children. Types expanded to members use it too. */
 export const ContainerNode = memo(function ContainerNode({ data }: NodeProps<CanvasNode>) {
-  const { node, label, selected, dimmed, direction } = data
+  const { node, label, selected, related, direction } = data
   const isType = node.kind !== 'MODULE' && node.kind !== 'PACKAGE'
   return (
     <div
       className={cn(
-        frame(selected, dimmed),
+        frame(selected, related),
         'rounded-lg border',
         node.kind === 'MODULE' ? 'border-foreground/15 bg-foreground/[0.025]' : 'border-dashed border-foreground/15 bg-card/40',
         isType && 'border-solid bg-card/70',
@@ -83,7 +88,7 @@ export const ContainerNode = memo(function ContainerNode({ data }: NodeProps<Can
       )}
     >
       <Handles direction={direction} />
-      <div className="flex items-center gap-1.5 px-2.5" style={{ height: CONTAINER_HEADER }}>
+      <div className="pointer-events-auto flex items-center gap-1.5 px-2.5" style={{ height: CONTAINER_HEADER }}>
         <ExpandButton node={node} />
         <KindBadge kind={node.kind} />
         <span className="truncate text-[12.5px] font-medium" title={node.qualifiedName ?? node.name}>
@@ -99,13 +104,13 @@ export const ContainerNode = memo(function ContainerNode({ data }: NodeProps<Can
 
 /** Collapsed module/package/type, or a library group. */
 export const BoxNode = memo(function BoxNode({ data }: NodeProps<CanvasNode>) {
-  const { node, label, selected, dimmed, direction } = data
+  const { node, label, selected, related, direction } = data
   const library = node.kind === 'LIBRARY'
   const container = node.kind === 'MODULE' || node.kind === 'PACKAGE'
   return (
     <div
       className={cn(
-        frame(selected, dimmed),
+        frame(selected, related),
         'flex flex-col justify-center rounded-md border bg-card px-2.5 shadow-xs',
         library && 'border-dashed bg-transparent shadow-none',
         container && 'bg-card/80',
@@ -137,9 +142,9 @@ export const BoxNode = memo(function BoxNode({ data }: NodeProps<CanvasNode>) {
 
 /** Method, constructor or field inside an expanded type. */
 export const MemberNode = memo(function MemberNode({ data }: NodeProps<CanvasNode>) {
-  const { node, selected, dimmed, direction } = data
+  const { node, selected, related, direction } = data
   return (
-    <div className={cn(frame(selected, dimmed), 'flex items-center gap-1.5 rounded border bg-background px-2')}>
+    <div className={cn(frame(selected, related), 'flex items-center gap-1.5 rounded border bg-background px-2')}>
       <Handles direction={direction} />
       <KindBadge kind={node.kind} className="size-4 text-[10px]" />
       <span className="truncate font-mono text-[11.5px]" title={node.qualifiedName ?? node.name}>

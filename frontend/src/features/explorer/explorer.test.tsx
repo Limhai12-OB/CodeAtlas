@@ -83,6 +83,8 @@ const detailOfBee: NodeDetail = {
   incoming: [{ kind: 'CALLS', count: 3 }],
 }
 
+const evidenceRequests: string[] = []
+
 function backend(overrides: Partial<GraphView> = {}) {
   const requests: ViewRequest[] = []
   server.use(
@@ -128,6 +130,33 @@ function backend(overrides: Partial<GraphView> = {}) {
       })
     }),
     http.get('*/api/v1/snapshots/:id/search', () => HttpResponse.json([detailOfBee.node])),
+    http.get('*/api/v1/snapshots/:id/dependencies/evidence', ({ request }) => {
+      const q = new URL(request.url).searchParams
+      evidenceRequests.push(`${q.get('source')}->${q.get('target')}`)
+      return HttpResponse.json({
+        items: [
+          {
+            from: { ...detailOfA.node, id: 6, key: 'method:A#run()', kind: 'METHOD', name: 'run' },
+            to: detailOfBee.node,
+            kind: 'CALLS',
+            resolution: 'RESOLVED',
+            occurrences: 2,
+            evidence: [{ path: 'src/main/java/com/acme/shop/web/A.java', line: 12, origin: 'method-call' }],
+          },
+          {
+            from: detailOfA.node,
+            to: detailOfBee.node,
+            kind: 'IMPORTS', // hidden on the canvas, so not listed
+            resolution: 'RESOLVED',
+            occurrences: 1,
+            evidence: [{ path: 'src/main/java/com/acme/shop/web/A.java', line: 3, origin: 'import' }],
+          },
+        ],
+        total: 2,
+        page: 0,
+        size: 50,
+      })
+    }),
   )
   return requests
 }
@@ -210,6 +239,49 @@ describe('architecture explorer', () => {
 
     await waitFor(() => expect(requests.some((r) => r.edgeKinds?.includes('IMPORTS') && r.includeTests)).toBe(true))
     expect(router.state.location.search).toContain('tests=1')
+  })
+
+  it('opens a relationship line: what it is made of and the code behind it', async () => {
+    backend()
+    useExplorerStore.setState({ snapshotId: SNAPSHOT_ID, expanded: [1, 2, 3], initialized: true })
+    const { router } = renderRoute(`/p/${PROJECT_ID}/explorer`)
+    const user = userEvent.setup()
+
+    // The count on a line is a button: A → Bee carries 3 calls.
+    await user.click(await screen.findByRole('button', { name: '3 relationships: 3 calls. Show details' }))
+    expect(router.state.location.search).toContain('edge=4_5')
+    expect(router.state.location.search).not.toContain('node=')
+    // The selected line is redrawn bright above the dimmed line layer.
+    await waitFor(() => expect(document.querySelector('[data-testid=focus-line]')).toHaveAttribute('data-role', 'focus'))
+
+    const inspector = screen.getByRole('complementary', { name: 'Inspector' })
+    expect(within(inspector).getByText('Relationship')).toBeInTheDocument()
+    expect(within(inspector).getByText(/depends on/)).toHaveTextContent('A depends on Bee: 3 calls.')
+    const list = await within(inspector).findByRole('list', { name: 'Relationships behind this line' })
+    expect(evidenceRequests).toContain('4->5')
+    expect(within(list).getAllByRole('listitem')).toHaveLength(1) // the import is filtered out with its kind
+
+    await user.click(within(list).getByRole('button', { name: 'A.java:12' }))
+    expect(await within(list).findByTestId('code-view')).toHaveAttribute('data-highlighted', '12')
+
+    // Selecting an end of the line switches back to the box.
+    await user.click(within(inspector).getByRole('button', { name: 'Select A' }))
+    expect(router.state.location.search).toContain('node=4')
+    expect(router.state.location.search).not.toContain('edge=')
+  })
+
+  it('shows how to move around once, until dismissed', async () => {
+    backend()
+    localStorage.removeItem('codeatlas.explorer.hint.dismissed')
+    const first = renderRoute(`/p/${PROJECT_ID}/explorer`)
+    const user = userEvent.setup()
+    expect(await screen.findByText(/Scroll to move/)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Hide navigation hint' }))
+    expect(screen.queryByText(/Scroll to move/)).not.toBeInTheDocument()
+    first.unmount()
+    renderRoute(`/p/${PROJECT_ID}/explorer`)
+    expect(await screen.findByText('inferred')).toBeInTheDocument() // the legend stays
+    expect(screen.queryByText(/Scroll to move/)).not.toBeInTheDocument()
   })
 
   it('warns when the view is larger than the server returns', async () => {

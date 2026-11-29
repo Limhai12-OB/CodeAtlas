@@ -86,8 +86,10 @@ export function leafSize(node: ViewNode, label: string = node.name): { width: nu
   const member = node.kind === 'METHOD' || node.kind === 'CONSTRUCTOR' || node.kind === 'FIELD'
   const container = node.kind === 'MODULE' || node.kind === 'PACKAGE'
   const text = labelWidth(label, member ? 6.8 : 7.4)
-  const role = node.role ? labelWidth(node.role, 5.6) + 14 : 0 // role chip beside the name
-  const chrome = (member ? 40 : 70) + role
+  // Role chip beside the name: ~5.8px per character at 9.5px, plus padding, border and gap.
+  const role = node.role ? node.role.length * 5.8 + 20 : 0
+  // Box chrome: padding, layer stripe, kind badge, gaps and the expand chevron (estimated from the box markup).
+  const chrome = (member ? 40 : 96) + role
   return {
     width: Math.min(member ? 260 : 320, Math.max(member ? 110 : 140, text + chrome)),
     height: member ? 30 : container ? 52 : 44,

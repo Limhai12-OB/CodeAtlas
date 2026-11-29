@@ -7,11 +7,12 @@ import { fetchNodeDetail, useGraphView, type GraphView, type NodeSummary } from 
 import { SnapshotGate } from '@/components/SnapshotGate'
 import { ErrorState, Spinner } from '@/components/StatusViews'
 import { ExplorerCanvas } from './canvas/ExplorerCanvas'
+import { EdgeInspector } from './EdgeInspector'
 import { Inspector } from './Inspector'
 import { computeLayout, type Layout } from './layout'
 import { SearchDialog } from './SearchDialog'
 import { Toolbar } from './Toolbar'
-import { useExplorerParams, useExplorerStore, type LayoutDirection } from './state'
+import { useExplorerParams, useExplorerStore, type EdgeRef, type LayoutDirection } from './state'
 
 /** Architecture Explorer: picks the snapshot (latest completed by default) and hosts the explorer. */
 export function ExplorerPage() {
@@ -94,7 +95,9 @@ function Explorer({ snapshot, snapshots }: { snapshot: SnapshotView; snapshots: 
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  const select = useCallback((id: number | null) => update({ node: id }), [update])
+  // A box and a line are never selected at the same time.
+  const select = useCallback((id: number | null) => update({ node: id, edge: null }), [update])
+  const selectEdge = useCallback((edge: EdgeRef) => update({ edge, node: null }), [update])
 
   // Keep the user oriented: refit while the default expansion settles and when filters or direction
   // change; after expanding/collapsing, centre the node that was toggled.
@@ -105,7 +108,7 @@ function Explorer({ snapshot, snapshots }: { snapshot: SnapshotView; snapshots: 
   const toggle = useCallback(
     (id: number) => {
       store.toggle(id)
-      update({ node: id })
+      update({ node: id, edge: null })
       setFocusId(id)
     },
     [store, update],
@@ -120,7 +123,7 @@ function Explorer({ snapshot, snapshots }: { snapshot: SnapshotView; snapshots: 
         staleTime: Infinity,
       })
       store.expand(detail.ancestors.map((a) => a.id))
-      update({ node: nodeId })
+      update({ node: nodeId, edge: null })
       setFocusId(nodeId)
     },
     [queryClient, snapshotId, store, update],
@@ -160,7 +163,9 @@ function Explorer({ snapshot, snapshots }: { snapshot: SnapshotView; snapshots: 
               layout={layout}
               direction={params.dir}
               selectedId={params.node}
+              selectedEdge={params.edge}
               onSelect={select}
+              onSelectEdge={selectEdge}
               onToggle={toggle}
               fitSignal={fitSignal}
               autoFitKey={layouting ? null : autoFitKey}
@@ -169,6 +174,17 @@ function Explorer({ snapshot, snapshots }: { snapshot: SnapshotView; snapshots: 
           )}
         </div>
         <aside className="min-h-0 border-l bg-card/30" aria-label="Inspector">
+          {params.edge ? (
+            <EdgeInspector
+              key={`${params.edge.source}_${params.edge.target}`}
+              snapshotId={snapshotId}
+              edgeRef={params.edge}
+              view={view.data}
+              includeTests={params.tests}
+              onSelectNode={select}
+              onSelectEdge={selectEdge}
+            />
+          ) : (
           <Inspector
             snapshotId={snapshotId}
             selectedId={params.node}
@@ -179,6 +195,7 @@ function Explorer({ snapshot, snapshots }: { snapshot: SnapshotView; snapshots: 
             onToggle={toggle}
             onOpenSearch={() => setSearchOpen(true)}
           />
+          )}
         </aside>
       </div>
       <SearchDialog snapshotId={snapshotId} open={searchOpen} onOpenChange={setSearchOpen} onPick={onPick} />

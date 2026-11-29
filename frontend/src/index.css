@@ -129,3 +129,41 @@
     background: color-mix(in oklch, var(--primary) 30%, transparent);
   }
 }
+
+/*
+ * Explorer focus (decision #66): while a box or line is hovered or selected, everything unrelated is dimmed by
+ * one class on the canvas, so a hover re-renders only the few related elements instead of the whole graph.
+ */
+.react-flow__node,
+.react-flow__edges,
+.ca-edge-label {
+  transition: opacity 150ms;
+}
+.ca-has-focus .react-flow__node:not(.ca-related, .ca-container) {
+  opacity: 0.3;
+}
+/* One opacity for the whole line layer; FocusOverlay redraws the related lines on top. */
+.ca-has-focus .react-flow__edges {
+  opacity: 0.18;
+}
+.ca-has-focus .ca-edge-label:not(.ca-related) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Explorer: lines related to the focus flow from source to target (decision #66). */
+@keyframes ca-edge-flow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+.ca-edge-flow {
+  stroke-dasharray: 9 3;
+  animation: ca-edge-flow 0.9s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ca-edge-flow {
+    animation: none;
+    stroke-dasharray: none;
+  }
+}

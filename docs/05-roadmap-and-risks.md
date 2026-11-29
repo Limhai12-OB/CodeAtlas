@@ -65,6 +65,7 @@ M9 runs after M8 but security tests are written continuously from M2.
 | 2026-11-28 | M7 | Issues, report and overview (see M7 report below) |
 | 2026-11-28 | M8 | AI assistant (see M8 report below) |
 | 2026-11-28 | M9 | Hardening (see M9 report below) |
+| 2026-11-29 | — | Explorer UX: scroll-to-pan, hover tracing with direction colours, line inspector, keyboard navigation (decision #66) |
 
 ## 6. M1 report (2026-11-27)
 

@@ -101,9 +101,17 @@ export const DEFAULT_EDGE_KINDS: EdgeKind[] = ALL_EDGE_KINDS.filter((k) => k !==
 
 export type LayoutDirection = 'RIGHT' | 'DOWN'
 
+/** A relationship line on the canvas, identified by the two visible nodes it connects. */
+export interface EdgeRef {
+  source: number
+  target: number
+}
+
 export interface ExplorerParams {
   snapshot: string | null
   node: number | null
+  /** Selected relationship line (mutually exclusive with {@link node}). */
+  edge: EdgeRef | null
   edges: EdgeKind[]
   tests: boolean
   libs: boolean
@@ -116,9 +124,11 @@ export function useExplorerParams() {
   const params: ExplorerParams = useMemo(() => {
     const edges = search.get('edges')
     const node = Number(search.get('node'))
+    const edge = search.get('edge')?.match(/^(-?\d+)_(-?\d+)$/)
     return {
       snapshot: search.get('snapshot'),
       node: search.get('node') !== null && Number.isFinite(node) ? node : null,
+      edge: edge ? { source: Number(edge[1]), target: Number(edge[2]) } : null,
       edges:
         edges === null
           ? DEFAULT_EDGE_KINDS
@@ -138,6 +148,7 @@ export function useExplorerParams() {
             value === null ? next.delete(key) : next.set(key, value)
           if ('snapshot' in patch) setOrDelete('snapshot', patch.snapshot ?? null)
           if ('node' in patch) setOrDelete('node', patch.node === null || patch.node === undefined ? null : String(patch.node))
+          if ('edge' in patch) setOrDelete('edge', patch.edge ? `${patch.edge.source}_${patch.edge.target}` : null)
           if (patch.edges) {
             const same = patch.edges.length === DEFAULT_EDGE_KINDS.length && patch.edges.every((k) => DEFAULT_EDGE_KINDS.includes(k))
             setOrDelete('edges', same ? null : patch.edges.join(','))

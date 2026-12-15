@@ -43,6 +43,11 @@ final class Chunker {
     }
 
     static List<Draft> chunks(SourceFileUnits file) {
+        // NUL means binary or mis-decoded text (e.g. a UTF-16 README read as UTF-8): useless to retrieve, and
+        // PostgreSQL text cannot store it, which would fail the whole snapshot's chunk build.
+        if (file.text().indexOf('\0') >= 0) {
+            return List.of();
+        }
         String[] lines = file.text().split("\r?\n", -1);
         String name = file.path().substring(file.path().lastIndexOf('/') + 1);
         if (file.path().endsWith(".java")) {

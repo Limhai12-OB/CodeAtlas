@@ -222,7 +222,7 @@ class TestRunner {
             int millis = millisSince(start);
             String contentType = response.headers().firstValue("Content-Type").orElse(null);
             Classifier.Verdict verdict = Classifier.classify(response.statusCode(), contentType, e.produces(),
-                    send.hasPathVariables(), response.headers().firstValue("Location").orElse(null));
+                    send.hasPathVariables(), response.headers().firstValue("Location").orElse(null), run.authHeader != null);
             return new NewResult(seq, e.id(), e.httpMethod(), e.path(), send.pathAndQuery(), verdict.outcome(),
                     response.statusCode(), millis, verdict.message(), requestBody, clean(contentType),
                     responseExcerpt(bytes, contentType));

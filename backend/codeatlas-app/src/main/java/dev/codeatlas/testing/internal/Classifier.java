@@ -17,16 +17,22 @@ final class Classifier {
      * @param produces         what the endpoint declares it produces, or null
      * @param hasPathVariables the URL contains sample values for path variables
      * @param location         the Location header of a redirect, or null
+     * @param withAuth         the request carried the run's auth header: then 401 means the header was not accepted
      */
-    static Verdict classify(int status, String contentType, String produces, boolean hasPathVariables, String location) {
+    static Verdict classify(int status, String contentType, String produces, boolean hasPathVariables, String location,
+            boolean withAuth) {
         if (status >= 500) {
             return new Verdict(Outcome.FAILED, "Server error (" + status + ").");
         }
         if (status == 401) {
-            return new Verdict(Outcome.NEEDS_AUTH, "Requires authentication (401). Add an auth header to test it.");
+            return new Verdict(Outcome.NEEDS_AUTH, withAuth
+                    ? "Rejected the auth header (401): check its scheme and that it has not expired."
+                    : "Requires authentication (401). Add an auth header to test it.");
         }
         if (status == 403) {
-            return new Verdict(Outcome.NEEDS_AUTH, "Access denied (403). It may need an auth header or a CSRF token.");
+            return new Verdict(Outcome.NEEDS_AUTH, withAuth
+                    ? "Access denied (403): the credentials may lack permission, or it needs a CSRF token."
+                    : "Access denied (403). It may need an auth header or a CSRF token.");
         }
         if (status == 404) {
             return hasPathVariables
@@ -44,7 +50,8 @@ final class Classifier {
         }
         if (status >= 300) {
             if (location != null && location.toLowerCase(Locale.ROOT).matches(".*(login|signin|sign-in|auth).*")) {
-                return new Verdict(Outcome.NEEDS_AUTH, "Redirects to a login page (" + status + ").");
+                return new Verdict(Outcome.NEEDS_AUTH, "Redirects to a login page (" + status + ")"
+                        + (withAuth ? ": the auth header was not accepted." : "."));
             }
             return new Verdict(Outcome.PASSED, "Redirect (" + status + ")" + (location == null ? "" : " to " + location)
                     + "; not followed.");

@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 class ClassifierTest {
 
     static Outcome outcome(int status) {
-        return Classifier.classify(status, null, null, false, null).outcome();
+        return Classifier.classify(status, null, null, false, null, false).outcome();
     }
 
     @Test
@@ -23,23 +23,35 @@ class ClassifierTest {
         assertThat(outcome(422)).isEqualTo(Outcome.INCONCLUSIVE);
         assertThat(outcome(405)).isEqualTo(Outcome.WARNING);
         assertThat(outcome(404)).isEqualTo(Outcome.WARNING);
-        assertThat(Classifier.classify(404, null, null, true, null).outcome()).isEqualTo(Outcome.INCONCLUSIVE);
+        assertThat(Classifier.classify(404, null, null, true, null, false).outcome()).isEqualTo(Outcome.INCONCLUSIVE);
     }
 
     @Test
     void redirectsToALoginPageNeedAuth() {
-        assertThat(Classifier.classify(302, null, null, false, "/login?next=/x").outcome()).isEqualTo(Outcome.NEEDS_AUTH);
-        assertThat(Classifier.classify(302, null, null, false, "/owners/1").outcome()).isEqualTo(Outcome.PASSED);
+        assertThat(Classifier.classify(302, null, null, false, "/login?next=/x", false).outcome())
+                .isEqualTo(Outcome.NEEDS_AUTH);
+        assertThat(Classifier.classify(302, null, null, false, "/owners/1", false).outcome()).isEqualTo(Outcome.PASSED);
+    }
+
+    @Test
+    void authMessagesSayWhetherAHeaderWasSent() {
+        assertThat(Classifier.classify(401, null, null, false, null, false).message()).contains("Add an auth header");
+        var rejected = Classifier.classify(401, null, null, false, null, true);
+        assertThat(rejected.outcome()).isEqualTo(Outcome.NEEDS_AUTH);
+        assertThat(rejected.message()).startsWith("Rejected the auth header (401)").doesNotContain("Add an auth header");
+        assertThat(Classifier.classify(403, null, null, false, null, true).message()).contains("lack permission");
+        assertThat(Classifier.classify(302, null, null, false, "/login", true).message())
+                .isEqualTo("Redirects to a login page (302): the auth header was not accepted.");
     }
 
     @Test
     void declaredContentTypeIsChecked() {
-        assertThat(Classifier.classify(200, "application/json;charset=UTF-8", "application/json", false, null).outcome())
+        assertThat(Classifier.classify(200, "application/json;charset=UTF-8", "application/json", false, null, false).outcome())
                 .isEqualTo(Outcome.PASSED);
-        var html = Classifier.classify(200, "text/html", "application/json", false, null);
+        var html = Classifier.classify(200, "text/html", "application/json", false, null, false);
         assertThat(html.outcome()).isEqualTo(Outcome.WARNING);
         assertThat(html.message()).contains("text/html", "application/json");
         assertThat(Classifier.matches("text/csv", "application/json, text/*")).isTrue();
-        assertThat(Classifier.classify(204, null, "application/json", false, null).outcome()).isEqualTo(Outcome.PASSED);
+        assertThat(Classifier.classify(204, null, "application/json", false, null, false).outcome()).isEqualTo(Outcome.PASSED);
     }
 }

@@ -2,7 +2,6 @@
 .DS_Store
 .idea/
 *.iml
-.vscode/
 # Java
 target/
 *.class
@@ -13,8 +12,7 @@ dist/
 coverage/
 *.tsbuildinfo
 # Env / secrets
-.env
-.env.*
 !.env.example
 # Local runtime data
 /data/
+config.bat

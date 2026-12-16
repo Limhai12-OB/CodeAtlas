@@ -219,6 +219,28 @@ CREATE TABLE ai_provider_settings (
 );
 ```
 
+Endpoint tests (V7, decisions #67–#68):
+
+```sql
+CREATE TABLE endpoint_test_runs (
+  id uuid PRIMARY KEY, project_id uuid REFERENCES projects ON DELETE CASCADE,
+  snapshot_id uuid REFERENCES analysis_snapshots ON DELETE CASCADE,
+  target text, include_writes boolean, with_auth boolean,   -- never the header itself
+  status text,                                              -- RUNNING|COMPLETED|FAILED|CANCELLED
+  total int, completed int, counts jsonb,                   -- outcome -> n
+  error_message text, cancel_requested boolean, heartbeat_at timestamptz,
+  started_at timestamptz, finished_at timestamptz, created_at timestamptz
+);
+-- at most one RUNNING run per project (partial unique index)
+CREATE TABLE endpoint_test_results (
+  id bigint identity PRIMARY KEY, run_id uuid REFERENCES endpoint_test_runs ON DELETE CASCADE,
+  endpoint_id bigint, seq int, http_method text, path text, url text,
+  outcome text,                                             -- PASSED|WARNING|FAILED|ERROR|NEEDS_AUTH|INCONCLUSIVE|SKIPPED
+  status_code int, duration_ms int, message text,
+  request_body text, response_type text, response_excerpt text   -- excerpts, 2,000 characters
+);
+```
+
 ### Notes and trade-offs
 - **Fixed `vector(768)`**: HNSW needs a fixed dimension. Switching to an embedding model with a different dimension means a migration and a re-index. That is acceptable for the MVP, and `embedding_model` records what produced each vector.
 - **Sources in Postgres**: this keeps access control and lifecycle uniform and survives worker restarts. Storage is bounded by the ingestion caps (default 20 MB of text per file set, 1 MB per file). Object storage can replace the `content` column later.

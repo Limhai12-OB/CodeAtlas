@@ -72,6 +72,7 @@ Inside `codeatlas-app`, there is one top-level package per bounded module. Each 
 | `analysis` | Job lifecycle (queue, run, cancel, progress), calls engine, persists result | `AnalysisJob`, `AnalysisJobQueue`, `AnalysisRunner`, `ResultPersister`, `ProgressPublisher` |
 | `graph` | Read side of the code graph: hierarchical projection, search, node detail, source access | `SnapshotGraphCache`, `GraphProjector`, `NodeQueryService` |
 | `insights` | Post-analysis intelligence: cycles, coupling metrics, layer checks, issues, architecture report | `IssueDetector` (SPI), `ReportBuilder` |
+| `testing` | Endpoint tests: request planning from request shapes, sending to operator-allowed targets, grading, runs and results | `RequestPlanner`, `Classifier`, `TestRunner`, `EndpointTestingService` |
 | `assistant` | Retrieval, prompt assembly, provider abstraction, citations, chat history | `ChatModelProvider`, `EmbeddingProvider`, `Retriever`, `GroundedAnswerService` |
 | `shared` | Error model (RFC 9457 problem+json), IDs, time, security utilities | |
 
@@ -130,6 +131,7 @@ frontend/
 | Resource limits | Per-file parse timeout + size cap, per-job wall-clock timeout, bounded worker pool, max files per snapshot, JVM heap budget |
 | Local snapshots | Disabled unless `codeatlas.ingestion.local.allowed-roots` is configured; canonical-path check against allowlist |
 | Prompt injection | Retrieved code is fenced with a per-request random marker; the system prompt states that repository text is untrusted; suspicious excerpts are flagged; the model has no tools that act; citations are validated server-side; risky answers carry warnings (decisions #57–#59) |
+| Endpoint tests | Requests go only to base URLs the operator lists (`CODEATLAS_TESTING_TARGETS`, off when empty); the host is fixed by construction; redirects not followed; reads only unless writes are requested and confirmed; the optional auth header stays in memory (decisions #67–#69) |
 | AI data egress | Default provider is `none`; external providers need an explicit per-project consent flag; Ollama is local |
 
 ## 6. Technology choices

@@ -45,6 +45,13 @@ test('sign up, import, analyse and explore a project', async ({ page }) => {
   await page.getByRole('button', { name: /GET\s*\/api\/owners\/\{id\}/ }).click()
   await expect(page.getByRole('group', { name: /Request flow/ })).toBeVisible()
   await expect(page.getByRole('link', { name: /OwnerServiceImpl, service: open in explorer/ })).toBeVisible()
+  await expect(page.getByRole('table', { name: 'Request parameters' })).toBeVisible()
+
+  // Endpoint Tests: a start form when the server allows targets, otherwise how to enable them.
+  await page.getByRole('link', { name: 'Endpoint Tests' }).click()
+  await expect(
+    page.getByRole('form', { name: 'Start endpoint test' }).or(page.getByText('Endpoint tests are off on this server')),
+  ).toBeVisible()
 
   // Dependencies: the service ↔ config package cycle.
   await page.getByRole('link', { name: 'Dependencies' }).click()

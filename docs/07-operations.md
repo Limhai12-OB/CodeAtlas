@@ -56,4 +56,13 @@ Keep backups off the host, and encrypt them: they contain the analysed source co
 ## Security settings to review
 See `docs/06-security.md`. In short: set a strong `CODEATLAS_DB_PASSWORD`, serve over HTTPS, close registration
 after creating accounts, keep `CODEATLAS_LOCAL_ROOTS` empty unless needed, and mark external AI providers with
-`CODEATLAS_AI_EXTERNAL=true`.
+`CODEATLAS_AI_EXTERNAL=true`. Leave `CODEATLAS_TESTING_TARGETS` empty unless you want endpoint tests, and then list
+only test environments you control: every signed-in user can send requests (and, with confirmation, write requests)
+to every listed target.
+
+## Endpoint tests
+Users run their application themselves; CodeAtlas sends requests to it. Set `CODEATLAS_TESTING_TARGETS` to a
+comma-separated list of base URLs, e.g. `http://host.docker.internal:8080` for an app on the Docker host
+(the compose file maps that name) or `https://staging.internal.example/api`. An invalid entry stops the app at start.
+Limits are under `codeatlas.testing` in `application.yml` (timeouts, endpoints per run, concurrency, response size).
+A test runs in the app process that started it; if that process stops, another marks the run failed within about four minutes.

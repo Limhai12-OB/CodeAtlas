@@ -4,7 +4,7 @@
 
 CodeAtlas turns Java / Spring Boot repositories into interactive, evidence-backed architecture maps. Every relationship traces back to a line of source. Static analysis comes first, and AI is optional.
 
-> Status: **M9 — hardened MVP.** Import a repository from GitHub (public), a ZIP upload or an allow-listed server folder. CodeAtlas inventories it, parses the Java sources and resolves imports, inheritance, calls and type references with evidence and confidence levels (99.8% of call sites classified on spring-petclinic). Explore the result in an interactive, hierarchical graph (module ▸ package ▸ type ▸ member) with ⌘K search, an inspector showing every relationship's evidence, and the source at the exact line. Spring roles, injection, HTTP endpoints and JPA mappings are detected; the API Explorer shows each endpoint's request flow, and the Dependencies view shows a dependency matrix, cycles and coupling metrics. Rule-based architecture issues (cycles, layer violations, coupling, large classes, field injection) come with evidence that opens the source, and a deterministic architecture report can be downloaded as Markdown. An optional AI assistant (off by default; local Ollama supported) answers questions from retrieved source excerpts with checked file/line citations, and code search works without AI. See the [roadmap](docs/05-roadmap-and-risks.md).
+> Status: **M9 — hardened MVP.** Import a repository from GitHub (public), a ZIP upload or an allow-listed server folder. CodeAtlas inventories it, parses the Java sources and resolves imports, inheritance, calls and type references with evidence and confidence levels (99.8% of call sites classified on spring-petclinic). Explore the result in an interactive, hierarchical graph (module ▸ package ▸ type ▸ member) with ⌘K search, an inspector showing every relationship's evidence, and the source at the exact line. Spring roles, injection, HTTP endpoints and JPA mappings are detected; the API Explorer shows each endpoint's request flow, and the Dependencies view shows a dependency matrix, cycles and coupling metrics. Rule-based architecture issues (cycles, layer violations, coupling, large classes, field injection) come with evidence that opens the source, and a deterministic architecture report can be downloaded as Markdown. An optional AI assistant (off by default; local Ollama supported) answers questions from retrieved source excerpts with checked file/line citations, and code search works without AI. Endpoint tests (off by default) send a request to every endpoint of an analysis against a running copy of the application and grade each response. See the [roadmap](docs/05-roadmap-and-risks.md).
 
 ## Quick start (Docker)
 ```bash
@@ -20,6 +20,17 @@ docker compose exec ollama ollama pull qwen2.5:7b    # and bge-m3 for semantic s
 # Or an Ollama already running on the host: also set CODEATLAS_AI_BASE_URL=http://host.docker.internal:11434
 ```
 Source excerpts go only to the configured provider. For a provider outside your control set `CODEATLAS_AI_EXTERNAL=true`; each project then needs AI data sharing allowed in its settings.
+
+### Endpoint tests (optional)
+Run your application yourself, then tell CodeAtlas where it may send requests:
+```bash
+# in .env: an app on this machine, as seen from the CodeAtlas container
+CODEATLAS_TESTING_TARGETS=http://host.docker.internal:8080
+docker compose up -d
+```
+Open a project's **Endpoint Tests** tab, pick the target and click **Test Endpoints**. Reads are sent by default; write
+requests (POST, PUT, PATCH, DELETE) only when you ask and confirm. An optional auth header is used for that run only
+and never stored. Never list production: every signed-in user can test against every listed target.
 
 ### Production
 `docker compose -f compose.yaml -f compose.prod.yaml up -d --build` serves HTTPS from nginx with secure cookies,

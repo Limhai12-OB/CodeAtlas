@@ -18,6 +18,7 @@ Each milestone ends with tests passing, a manual verification, a short "what's i
 | **M7** | Issues & report (P5b) | Issue detectors (cycles, layer violations, high coupling, god class, field injection), issues page, deterministic architecture report + Markdown export, Overview page | Every issue links to evidence that opens the source; report lists limitations from diagnostics |
 | **M8** | AI assistant (P6) | Provider abstraction, Ollama adapter, chunk embedding indexer, hybrid retrieval (lexical + vector + graph expansion), grounded prompt, streaming chat, citation validation, node "Explain", consent gating | App works fully with provider `none`; answers on petclinic cite real file ranges; injection test fixtures don't change behaviour |
 | **M9** | Hardening (P7) | Perf passes, security review (archive, authz, SSRF on GitHub URL, prompt injection), Playwright smoke, docs, prod compose (nginx), backup notes | Security checklist closed; README quick-start verified from clean machine |
+| **M10** | Endpoint tests | Request shapes per endpoint (API Explorer), test runner against operator-allowed targets with SSRF controls, grading, Endpoint Tests tab, docs | A click tests every endpoint of an analysis against a running app; the auth header is never stored; the repository cannot change the host contacted |
 
 ## 2. Dependency graph
 
@@ -66,6 +67,7 @@ M9 runs after M8 but security tests are written continuously from M2.
 | 2026-11-28 | M8 | AI assistant (see M8 report below) |
 | 2026-11-28 | M9 | Hardening (see M9 report below) |
 | 2026-11-29 | — | Explorer UX: scroll-to-pan, hover tracing with direction colours, line inspector, keyboard navigation (decision #66) |
+| 2026-12-16 | M10 | Endpoint tests: request shapes, runner with SSRF controls, Endpoint Tests tab (decisions #67–#70, S21–S23) |
 
 ## 6. M1 report (2026-11-27)
 

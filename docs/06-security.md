@@ -8,7 +8,7 @@
 CodeAtlas ingests **untrusted repositories** (archives, GitHub tarballs, local folders) and shows their contents to
 signed-in users, optionally sending excerpts to an AI model. The main risks are: a repository attacking the
 server (archive tricks, resource exhaustion, code execution), one user reaching another user's data, the server
-being used to reach internal hosts (SSRF), account takeover, and repository text manipulating the assistant
+being used to reach internal hosts (SSRF, including through endpoint tests), account takeover, and repository text manipulating the assistant
 (prompt injection) or the browser.
 
 ## Checklist
@@ -34,6 +34,9 @@ being used to reach internal hosts (SSRF), account takeover, and repository text
 | S17 | Error disclosure | Problem details with safe messages; generic message for unexpected errors; no stack traces | `ApiExceptionHandler`, `server.error.include-stacktrace: never` |
 | S18 | Operational surface | Only health and info exposed (no runtime details), and not reachable from outside in production; API docs off in production; database not published; containers non-root; web read-only | `application.yml`, `compose.prod.yaml`; verified on the production overlay |
 | S19 | Secrets | GitHub token server-side only (env), never logged or returned; `.env` and TLS keys git-ignored | grep of log statements; `.gitignore`, `deploy/tls/.gitignore` |
+| S21 | SSRF (endpoint tests) | Off unless the operator lists base URLs (`CODEATLAS_TESTING_TARGETS`); users choose one by exact match and never supply a URL; entries must be http(s) without user info, query, fragment or dot segments (startup fails otherwise); the URL is assembled from the target's parts and a percent-encoded path, so repository text cannot change the host; redirects never followed; no proxy | `TargetsTest`, `RequestPlannerTest.theRepositoryCannotChangeTheHostContacted`, `EndpointTestingIT.invalidRequestsAreRefused` |
+| S22 | Endpoint-test auth header | Validated (token name, no line breaks, client-controlled headers such as `Host` refused); held only in the memory of the running test; never stored, logged or returned; masked in `toString` | `EndpointTestingIT.writeRunSendsGeneratedBodiesAndTheAuthHeaderWithoutStoringIt` (no row or response contains it), `RequestPlannerTest` |
+| S23 | Endpoint-test impact on the target | Reads only by default; writes need an explicit flag and a confirmation dialog; per-request and per-run timeouts, at most 500 endpoints and 4 requests in flight per run, one running test per project, 4 runs per process; at most 1 MB read per response, 2,000 characters kept | `EndpointTestingIT.oneRunPerProjectAndRunsCanBeCancelled`, `testing.test.tsx` ("asks for confirmation before sending write requests"), `application.yml` |
 | S20 | Dependencies | `npm audit --omit=dev`: 0 vulnerabilities (2026-11-28); dependencies on current releases | M9 report |
 
 ## Not covered (accepted for this version)
@@ -42,6 +45,10 @@ being used to reach internal hosts (SSRF), account takeover, and repository text
 - **Model behaviour**: prompt-injection controls make manipulation visible and contain it, but cannot guarantee a model
   never repeats injected text. Warnings are shown when it does in recognisable ways.
 - **Malware in repositories** is not scanned for; sources are never executed or served as files.
+- **Endpoint-test targets are trusted**: their DNS is not pinned, so whoever controls the DNS of a listed host can
+  point tests elsewhere. List only hosts you control, never production, and never a host shared with untrusted users
+  (any signed-in user can test against any listed target). Response excerpts from the target are stored with the
+  results and shown to the project's owner.
 - **No MFA, no SSO**: local accounts only (GitHub OAuth login from the original plan is not implemented).
 - **Server-side Java dependencies** are not scanned by a CVE database in CI (no OWASP dependency-check, whose NVD
   download is heavy); keep Spring Boot on its current release line.

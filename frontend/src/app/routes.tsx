@@ -44,6 +44,7 @@ export const routes: RouteObject[] = [
               { path: 'assistant', lazy: page(() => import('@/features/assistant/AssistantPage'), 'AssistantPage') },
               { path: 'issues', lazy: page(() => import('@/features/issues/IssuesPage'), 'IssuesPage') },
               { path: 'dependencies', lazy: page(() => import('@/features/dependencies/DependenciesPage'), 'DependenciesPage') },
+              { path: 'tests', lazy: page(() => import('@/features/testing/EndpointTestsPage'), 'EndpointTestsPage') },
               { path: 'api', lazy: page(() => import('@/features/api/ApiExplorerPage'), 'ApiExplorerPage') },
               { path: 'history', lazy: page(() => import('@/features/history/HistoryPage'), 'HistoryPage') },
               { path: 'settings', lazy: page(() => import('@/features/project-settings/ProjectSettingsPage'), 'ProjectSettingsPage') },

@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input'
 import { httpMethodStyle } from '@/lib/architecture'
 import { cn } from '@/lib/utils'
 import { FlowDiagram } from './FlowDiagram'
+import { LastTestResult } from './LastTestResult'
 import { RequestSection } from './RequestSection'
 
 /** API Explorer: every HTTP endpoint with its handler, request shape and request flow. */
@@ -194,6 +195,7 @@ function EndpointDetail({ snapshotId, endpoint }: { snapshotId: string; endpoint
         )}
       </header>
 
+      <LastTestResult snapshotId={snapshotId} endpointId={endpoint.id} />
       <RequestSection snapshotId={snapshotId} endpointId={endpoint.id} explorerHref={explorerHref} />
 
       <section aria-labelledby="flow-heading" className="flex flex-col gap-2">

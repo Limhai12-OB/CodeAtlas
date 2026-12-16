@@ -4,6 +4,7 @@ import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import type { EndpointView, FlowView, RequestShape } from '@/api/architecture'
 import type { NodeSummary } from '@/api/graph'
+import type { TestRunDetail } from '@/api/testing'
 import { project, PROJECT_ID, snapshot, SNAPSHOT_ID } from '@/test/fixtures'
 import { renderRoute } from '@/test/render'
 import { server, testUser } from '@/test/server'
@@ -77,9 +78,13 @@ const requestShape = (id: number): RequestShape => ({
   notes: ["Parameter 'extra' accepts any query parameter."],
 })
 
-function backend(list: EndpointView[] = endpoints) {
+function backend(list: EndpointView[] = endpoints, testRuns: TestRunDetail[] = []) {
   const flowSteps: number[] = []
   server.use(
+    http.get('*/api/v1/snapshots/:id/test-runs', () => HttpResponse.json(testRuns.map((t) => t.run))),
+    http.get('*/api/v1/snapshots/:id/test-runs/:runId', ({ params }) =>
+      HttpResponse.json(testRuns.find((t) => t.run.id === params.runId)),
+    ),
     http.get('*/api/v1/auth/me', () => HttpResponse.json(testUser)),
     http.get('*/api/v1/projects/:id', () => HttpResponse.json(project())),
     http.get('*/api/v1/projects/:id/analyses', () => HttpResponse.json([snapshot()])),
@@ -156,6 +161,52 @@ describe('API explorer', () => {
 
     await user.click(within(detail).getByRole('button', { name: 'Show up to 12 steps' }))
     expect(steps).toEqual([6, 12])
+  })
+
+  it('shows the endpoint\'s result in the latest endpoint test', async () => {
+    const runId = '9a0b1c2d-4444-4e5f-8a8b-0123456789ab'
+    backend(endpoints, [
+      {
+        run: {
+          id: runId,
+          projectId: PROJECT_ID,
+          snapshotId: SNAPSHOT_ID,
+          target: 'http://localhost:8080',
+          includeWrites: false,
+          withAuth: false,
+          status: 'COMPLETED',
+          total: 1,
+          completed: 1,
+          counts: { FAILED: 1 },
+          errorMessage: null,
+          startedAt: '2026-12-16T10:00:00Z',
+          finishedAt: '2026-12-16T10:00:01Z',
+        },
+        results: [
+          {
+            id: 1,
+            endpointId: 101,
+            httpMethod: 'GET',
+            path: '/owners/{id}',
+            url: '/owners/1',
+            outcome: 'FAILED',
+            statusCode: 500,
+            durationMillis: 31,
+            message: 'Server error (500).',
+            requestBody: null,
+            responseType: null,
+            responseExcerpt: null,
+          },
+        ],
+      },
+    ])
+    renderRoute(`/p/${PROJECT_ID}/api?endpoint=101`)
+    const last = await screen.findByLabelText('Last endpoint test')
+    expect(last).toHaveTextContent('FailedServer error (500).31 ms')
+    expect(within(last).getByRole('link', { name: 'See run' })).toHaveAttribute(
+      'href',
+      `/p/${PROJECT_ID}/tests?snapshot=${SNAPSHOT_ID}&run=${runId}`,
+    )
   })
 
   it('warns about paths that are not compile-time constants', async () => {

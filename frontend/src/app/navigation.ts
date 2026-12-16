@@ -1,5 +1,6 @@
 import {
   Bot,
+  FlaskConical,
   History,
   LayoutDashboard,
   Network,
@@ -52,6 +53,14 @@ export const projectSections: ProjectSection[] = [
     icon: Webhook,
     milestone: 'M6',
     summary: 'Every HTTP endpoint with its handler → service → repository → entity flow.',
+    built: true,
+  },
+  {
+    path: 'tests',
+    label: 'Endpoint Tests',
+    icon: FlaskConical,
+    milestone: 'M10',
+    summary: 'Smoke requests to every endpoint of a running copy of the application, each graded with its response.',
     built: true,
   },
   {

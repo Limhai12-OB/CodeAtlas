@@ -41,6 +41,9 @@ services:
       CODEATLAS_AI_CHAT_MODEL: ${CODEATLAS_AI_CHAT_MODEL:-qwen2.5:7b}
       CODEATLAS_AI_EMBED_MODEL: ${CODEATLAS_AI_EMBED_MODEL:-}
       CODEATLAS_AI_EXTERNAL: ${CODEATLAS_AI_EXTERNAL:-false}
+      # Endpoint tests: off by default. Comma-separated base URLs tests may call, e.g. http://host.docker.internal:8080
+      # for an app running on the host. Users pick one of these; they cannot enter a URL.
+      CODEATLAS_TESTING_TARGETS: ${CODEATLAS_TESTING_TARGETS:-}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:

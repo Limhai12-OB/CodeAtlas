@@ -4,6 +4,38 @@
  */
 
 export interface paths {
+    "/api/v1/snapshots/{snapshotId}/test-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["runs"];
+        put?: never;
+        post: operations["start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/snapshots/{snapshotId}/test-runs/{runId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/snapshots/{snapshotId}/graph/view": {
         parameters: {
             query?: never;
@@ -62,7 +94,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["cancel"];
+        post: operations["cancel_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -110,7 +142,7 @@ export interface paths {
         };
         get: operations["history"];
         put?: never;
-        post: operations["start"];
+        post: operations["start_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -197,6 +229,22 @@ export interface paths {
         patch: operations["update"];
         trace?: never;
     };
+    "/api/v1/testing/targets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["targets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/snapshots/{snapshotId}": {
         parameters: {
             query?: never;
@@ -221,6 +269,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["tree"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/snapshots/{snapshotId}/test-runs/{runId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["run"];
         put?: never;
         post?: never;
         delete?: never;
@@ -585,6 +649,40 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AuthHeader: {
+            name?: string;
+            value?: string;
+        };
+        StartTestRun: {
+            target?: string;
+            includeWrites?: boolean | null;
+            authHeader?: components["schemas"]["AuthHeader"] | null;
+        };
+        TestRunView: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            projectId: string;
+            /** Format: uuid */
+            snapshotId: string;
+            target: string;
+            includeWrites: boolean;
+            withAuth: boolean;
+            /** @enum {string} */
+            status: "RUNNING" | "COMPLETED" | "FAILED" | "CANCELLED";
+            /** Format: int32 */
+            total: number;
+            /** Format: int32 */
+            completed: number;
+            counts: {
+                [key: string]: number;
+            };
+            errorMessage: string | null;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            finishedAt: string | null;
+        };
         ViewRequest: {
             expanded?: number[];
             edgeKinds?: string[];
@@ -767,6 +865,10 @@ export interface components {
             description?: string;
             defaultBranch?: string;
             aiExternalConsent?: boolean;
+        };
+        TestTargets: {
+            enabled: boolean;
+            targets: string[];
         };
         AnalysisMetrics: {
             /** Format: int64 */
@@ -966,6 +1068,29 @@ export interface components {
             startLine: number | null;
             /** Format: int32 */
             endLine: number | null;
+        };
+        TestResultView: {
+            /** Format: int64 */
+            id: number;
+            /** Format: int64 */
+            endpointId: number;
+            httpMethod: string;
+            path: string;
+            url: string | null;
+            /** @enum {string} */
+            outcome: "PASSED" | "WARNING" | "FAILED" | "ERROR" | "NEEDS_AUTH" | "INCONCLUSIVE" | "SKIPPED";
+            /** Format: int32 */
+            statusCode: number | null;
+            /** Format: int32 */
+            durationMillis: number | null;
+            message: string;
+            requestBody: string | null;
+            responseType: string | null;
+            responseExcerpt: string | null;
+        };
+        TestRunDetail: {
+            run: components["schemas"]["TestRunView"];
+            results: components["schemas"]["TestResultView"][];
         };
         Report: {
             header: components["schemas"]["ReportHeader"];
@@ -1408,6 +1533,77 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    runs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                snapshotId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestRunView"][];
+                };
+            };
+        };
+    };
+    start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                snapshotId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["StartTestRun"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestRunView"];
+                };
+            };
+        };
+    };
+    cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                snapshotId: string;
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestRunView"];
+                };
+            };
+        };
+    };
     view: {
         parameters: {
             query?: never;
@@ -1509,7 +1705,7 @@ export interface operations {
             };
         };
     };
-    cancel: {
+    cancel_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -1641,7 +1837,7 @@ export interface operations {
             };
         };
     };
-    start: {
+    start_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -1842,6 +2038,26 @@ export interface operations {
             };
         };
     };
+    targets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestTargets"];
+                };
+            };
+        };
+    };
     get_1: {
         parameters: {
             query?: never;
@@ -1884,6 +2100,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NodeSummary"][];
+                };
+            };
+        };
+    };
+    run: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                snapshotId: string;
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestRunDetail"];
                 };
             };
         };

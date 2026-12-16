@@ -111,6 +111,18 @@ codeatlas:
     fan-in: 40                       # used by this many types: widely used (info)
     max-issues-per-type: 200
     evidence-per-step: 3
+  testing:                           # endpoint tests; off unless targets are configured
+    # Comma-separated base URLs tests may send requests to (users pick one; they cannot enter a URL).
+    # e.g. http://host.docker.internal:8080 for an app running on the Docker host. Empty disables endpoint tests.
+    targets: ${CODEATLAS_TESTING_TARGETS:}
+    connect-timeout: 5s
+    request-timeout: 10s
+    run-timeout: 10m
+    max-endpoints: 500               # per run; later endpoints are skipped
+    concurrency: 4                   # requests in flight per run
+    max-active-runs: 4               # runs in progress per process
+    max-response-bytes: 1MB          # read per response; the rest is discarded
+    excerpt-chars: 2000              # of each request body and textual response kept with a result
   inventory:
     max-files: 100000
     max-source-file-bytes: 2MB

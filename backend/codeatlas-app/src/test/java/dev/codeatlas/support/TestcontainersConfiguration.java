@@ -44,6 +44,8 @@ public class TestcontainersConfiguration {
                 registry.add("codeatlas.ingestion.github.api-url", StubGitHub.INSTANCE::apiUrl);
                 registry.add("codeatlas.ingestion.github.allowed-download-hosts", () -> "127.0.0.1");
             }
+            registry.add("codeatlas.testing.targets", StubTarget.INSTANCE::url);
+            registry.add("codeatlas.testing.request-timeout", () -> "3s");
             registry.add("codeatlas.worker.poll-interval", () -> "200ms");
             registry.add("codeatlas.worker.heartbeat-interval", () -> "300ms");
         };

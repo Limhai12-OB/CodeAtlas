@@ -70,6 +70,7 @@ class AuthorizationMatrixIT {
         ids.put("endpointId", alice.get(base + "/endpoints").json().get(0).get("id").asString());
         JsonNode issues = alice.get(base + "/issues").json().get("items");
         ids.put("issueId", issues.isEmpty() ? "0000000000000000" : issues.get(0).get("id").asString());
+        ids.put("runId", UUID.randomUUID().toString()); // mallory is refused at the snapshot, before the run is looked up
         ids.put("sessionId", alice.post(base + "/chat/sessions", "{}").json().get("id").asString());
         contract = alice.get("/api/v1/openapi.json").json();
     }

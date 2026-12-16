@@ -81,5 +81,16 @@ Code search works with AI off; chat answers need a provider (`503 ai-disabled` o
 
 The planned `/nodes/{id}/explain` endpoint is not needed: the explorer's "Ask the assistant" opens the chat with the node as context.
 
+## Endpoint tests
+Off unless the operator lists base URLs in `CODEATLAS_TESTING_TARGETS`. Users choose one of those; no request accepts a URL. Runs execute in the API process that accepted them, at most one per project.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/testing/targets` | `{enabled, targets: [baseUrl]}` |
+| POST | `/snapshots/{id}/test-runs` | body `{target, includeWrites?, authHeader?: {name, value}}` → `202 TestRunView`. Sends one request per endpoint (reads first, writes only with `includeWrites`), from the endpoint's request shape with sample values. The auth header is used for this run only, never stored or logged. `400 testing-disabled \| unknown-target \| invalid-auth-header`, `409 snapshot-not-completed \| test-running`, `429 too-many-runs` |
+| GET | `/snapshots/{id}/test-runs` | `[TestRunView]`, newest first (20): `{id, projectId, snapshotId, target, includeWrites, withAuth, status: RUNNING\|COMPLETED\|FAILED\|CANCELLED, total, completed, counts: {outcome: n}, errorMessage, startedAt, finishedAt}` |
+| GET | `/snapshots/{id}/test-runs/{runId}` | `{run, results: [{endpointId, httpMethod, path, url, outcome, statusCode, durationMillis, message, requestBody, responseType, responseExcerpt}]}`. Outcomes: `PASSED` (2xx/3xx as declared), `WARNING` (unexpected content type, 404 on a fixed path, 405), `FAILED` (5xx), `ERROR` (no answer), `NEEDS_AUTH` (401/403, redirect to login), `INCONCLUSIVE` (sample rejected: 400, 404 with sample path values, 415, 422, 429), `SKIPPED` (not sent, with the reason) |
+| POST | `/snapshots/{id}/test-runs/{runId}/cancel` | stops sending further requests; requests in flight finish |
+
 ## Ops
 `/actuator/health`, `/actuator/info`, `/actuator/prometheus` (internal network only).

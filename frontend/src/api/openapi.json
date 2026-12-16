@@ -9,6 +9,105 @@
     "url" : "/"
   } ],
   "paths" : {
+    "/api/v1/snapshots/{snapshotId}/test-runs" : {
+      "get" : {
+        "tags" : [ "endpoint-testing-controller" ],
+        "operationId" : "runs",
+        "parameters" : [ {
+          "name" : "snapshotId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/TestRunView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "endpoint-testing-controller" ],
+        "operationId" : "start",
+        "parameters" : [ {
+          "name" : "snapshotId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StartTestRun"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "202" : {
+            "description" : "Accepted",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TestRunView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/snapshots/{snapshotId}/test-runs/{runId}/cancel" : {
+      "post" : {
+        "tags" : [ "endpoint-testing-controller" ],
+        "operationId" : "cancel",
+        "parameters" : [ {
+          "name" : "snapshotId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "runId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TestRunView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/snapshots/{snapshotId}/graph/view" : {
       "post" : {
         "tags" : [ "graph-controller" ],
@@ -159,7 +258,7 @@
     "/api/v1/snapshots/{snapshotId}/cancel" : {
       "post" : {
         "tags" : [ "analysis-controller" ],
-        "operationId" : "cancel",
+        "operationId" : "cancel_1",
         "parameters" : [ {
           "name" : "snapshotId",
           "in" : "path",
@@ -313,7 +412,7 @@
       },
       "post" : {
         "tags" : [ "analysis-controller" ],
-        "operationId" : "start",
+        "operationId" : "start_1",
         "parameters" : [ {
           "name" : "projectId",
           "in" : "path",
@@ -574,6 +673,24 @@
         }
       }
     },
+    "/api/v1/testing/targets" : {
+      "get" : {
+        "tags" : [ "endpoint-testing-controller" ],
+        "operationId" : "targets",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TestTargets"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/snapshots/{snapshotId}" : {
       "get" : {
         "tags" : [ "analysis-controller" ],
@@ -632,6 +749,41 @@
                   "items" : {
                     "$ref" : "#/components/schemas/NodeSummary"
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/snapshots/{snapshotId}/test-runs/{runId}" : {
+      "get" : {
+        "tags" : [ "endpoint-testing-controller" ],
+        "operationId" : "run",
+        "parameters" : [ {
+          "name" : "snapshotId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "runId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TestRunDetail"
                 }
               }
             }
@@ -1476,6 +1628,92 @@
   },
   "components" : {
     "schemas" : {
+      "AuthHeader" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "value" : {
+            "type" : "string"
+          }
+        }
+      },
+      "StartTestRun" : {
+        "type" : "object",
+        "properties" : {
+          "target" : {
+            "type" : "string"
+          },
+          "includeWrites" : {
+            "type" : [ "boolean", "null" ]
+          },
+          "authHeader" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/AuthHeader"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        }
+      },
+      "TestRunView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "projectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "snapshotId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "target" : {
+            "type" : "string"
+          },
+          "includeWrites" : {
+            "type" : "boolean"
+          },
+          "withAuth" : {
+            "type" : "boolean"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "RUNNING", "COMPLETED", "FAILED", "CANCELLED" ]
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "completed" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "counts" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          },
+          "errorMessage" : {
+            "type" : [ "string", "null" ]
+          },
+          "startedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "finishedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "completed", "counts", "errorMessage", "finishedAt", "id", "includeWrites", "projectId", "snapshotId", "startedAt", "status", "target", "total", "withAuth" ]
+      },
       "ViewRequest" : {
         "type" : "object",
         "properties" : {
@@ -1995,6 +2233,21 @@
             "type" : "boolean"
           }
         }
+      },
+      "TestTargets" : {
+        "type" : "object",
+        "properties" : {
+          "enabled" : {
+            "type" : "boolean"
+          },
+          "targets" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "enabled", "targets" ]
       },
       "AnalysisMetrics" : {
         "type" : "object",
@@ -2554,6 +2807,68 @@
           }
         },
         "required" : [ "endLine", "path", "startLine" ]
+      },
+      "TestResultView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "endpointId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "httpMethod" : {
+            "type" : "string"
+          },
+          "path" : {
+            "type" : "string"
+          },
+          "url" : {
+            "type" : [ "string", "null" ]
+          },
+          "outcome" : {
+            "type" : "string",
+            "enum" : [ "PASSED", "WARNING", "FAILED", "ERROR", "NEEDS_AUTH", "INCONCLUSIVE", "SKIPPED" ]
+          },
+          "statusCode" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "durationMillis" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "requestBody" : {
+            "type" : [ "string", "null" ]
+          },
+          "responseType" : {
+            "type" : [ "string", "null" ]
+          },
+          "responseExcerpt" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "durationMillis", "endpointId", "httpMethod", "id", "message", "outcome", "path", "requestBody", "responseExcerpt", "responseType", "statusCode", "url" ]
+      },
+      "TestRunDetail" : {
+        "type" : "object",
+        "properties" : {
+          "run" : {
+            "$ref" : "#/components/schemas/TestRunView"
+          },
+          "results" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TestResultView"
+            }
+          }
+        },
+        "required" : [ "results", "run" ]
       },
       "Report" : {
         "type" : "object",

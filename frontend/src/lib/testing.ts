@@ -47,3 +47,70 @@ export const OUTCOME_STYLES: Record<Outcome, { label: string; badge: string; dot
     hint: 'Not sent',
   },
 }
+
+/** Auth schemes in use for the Authorization header (IANA registry plus the common `Token`/`ApiKey`). */
+const KNOWN_SCHEMES = new Set([
+  'bearer', 'basic', 'digest', 'token', 'apikey', 'negotiate', 'ntlm', 'dpop', 'hoba', 'mutual', 'aws4-hmac-sha256',
+])
+
+/** A JSON Web Token: three base64url parts, the first a JSON header (`{"` encodes as `eyJ`). */
+const JWT = /^eyJ[\w-]*\.[\w-]+\.[\w-]*$/
+
+export interface CleanedAuthValue {
+  /** The value to send. */
+  value: string
+  /** What was changed, in words, for a note under the field. */
+  fixes: string[]
+  /** A likely mistake that is not fixed automatically, such as a misspelled scheme. */
+  warning: string | null
+}
+
+/**
+ * Tidies a pasted auth header value: trims it and, for Authorization, drops a pasted `Authorization:` prefix,
+ * removes a repeated scheme (`Bearer Bearer x`), removes whitespace inside the credentials and adds `Bearer` to a bare
+ * JWT. An unknown scheme is only warned about: guessing a fix could send the wrong credentials.
+ */
+export function cleanAuthValue(name: string, raw: string): CleanedAuthValue {
+  const fixes: string[] = []
+  let value = raw.trim()
+  if (value !== raw && value) fixes.push('trimmed spaces')
+  if (name.trim().toLowerCase() !== 'authorization' || !value) return { value, fixes, warning: null }
+
+  const prefixed = /^authorization\s*:\s*/i.exec(value)
+  if (prefixed) {
+    value = value.slice(prefixed[0].length)
+    fixes.push('removed the pasted “Authorization:” name')
+  }
+
+  let parts = value.split(/\s+/)
+  if (parts.length === 1) {
+    if (JWT.test(value)) {
+      fixes.push('added “Bearer” before the token')
+      return { value: `Bearer ${value}`, fixes, warning: null }
+    }
+    return { value, fixes, warning: null }
+  }
+
+  let repeated = false
+  while (parts.length > 2 && parts[0]!.toLowerCase() === parts[1]!.toLowerCase()) {
+    parts = parts.slice(1)
+    repeated = true
+  }
+  const [scheme = '', ...rest] = parts
+  if (repeated) fixes.push(`removed a repeated “${scheme}”`)
+  const credentials = rest.join('')
+  if (rest.length > 1) fixes.push('removed spaces inside the token')
+  value = `${scheme} ${credentials}`
+
+  const warning = KNOWN_SCHEMES.has(scheme.toLowerCase())
+    ? null
+    : `“${scheme}” is not a known auth scheme${JWT.test(credentials) ? '. A token like this one is usually sent as “Bearer <token>”' : ''}.`
+  return { value, fixes, warning }
+}
+
+/** Results that got an answer, and how many of those were 401 Unauthorized. */
+export function unauthorizedShare(results: { statusCode: number | null }[]) {
+  const answered = results.filter((r) => r.statusCode != null).length
+  const unauthorized = results.filter((r) => r.statusCode === 401).length
+  return { answered, unauthorized }
+}

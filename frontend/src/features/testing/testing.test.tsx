@@ -178,6 +178,54 @@ describe('endpoint tests', () => {
     )
   })
 
+  it('tidies a pasted header value and warns about an unknown scheme', async () => {
+    const started = backend()
+    renderRoute(`/p/${PROJECT_ID}/tests`)
+    const user = userEvent.setup()
+
+    const form = await screen.findByRole('form', { name: 'Start endpoint test' })
+    const field = within(form).getByLabelText('Header value')
+    await user.type(field, 'Baerer t0ken')
+    expect(within(form).getByText('“Baerer” is not a known auth scheme.')).toBeInTheDocument()
+
+    await user.clear(field)
+    await user.type(field, '  Bearer Bearer t0ken ')
+    expect(within(form).queryByText(/not a known auth scheme/)).not.toBeInTheDocument()
+    expect(within(form).getByText('Will be sent tidied: trimmed spaces, removed a repeated “Bearer”.')).toBeInTheDocument()
+
+    await user.click(within(form).getByRole('button', { name: 'Test Endpoints' }))
+    await waitFor(() => expect(started).toHaveLength(1))
+    expect(started[0]).toMatchObject({ authHeader: { name: 'Authorization', value: 'Bearer t0ken' } })
+  })
+
+  it('says so when the target rejected the auth header', async () => {
+    backend()
+    const rejected = [
+      result(1, { outcome: 'NEEDS_AUTH', statusCode: 401, message: 'Unauthorized (401).' }),
+      result(2, { path: '/owners/ping', outcome: 'NEEDS_AUTH', statusCode: 401, message: 'Unauthorized (401).' }),
+      result(3, { path: '/public', outcome: 'PASSED' }),
+    ]
+    let withAuth = true
+    const detail = (): TestRunDetail => ({
+      run: run({ withAuth, counts: counts({ NEEDS_AUTH: 2, PASSED: 1 }) }),
+      results: rejected,
+    })
+    server.use(
+      http.get('*/api/v1/snapshots/:id/test-runs', () => HttpResponse.json([detail().run])),
+      http.get('*/api/v1/snapshots/:id/test-runs/:runId', () => HttpResponse.json(detail())),
+    )
+    const { unmount } = renderRoute(`/p/${PROJECT_ID}/tests?run=${RUN_ID}`)
+    const note = await screen.findByRole('note', { name: 'Auth header rejected' })
+    expect(note).toHaveTextContent('2 of 3 answers were 401 Unauthorized')
+    unmount()
+
+    // Without a header, 401s are expected: no note.
+    withAuth = false
+    renderRoute(`/p/${PROJECT_ID}/tests?run=${RUN_ID}`)
+    expect(await screen.findByRole('table', { name: 'Results' })).toBeInTheDocument()
+    expect(screen.queryByRole('note', { name: 'Auth header rejected' })).not.toBeInTheDocument()
+  })
+
   it('asks for confirmation before sending write requests', async () => {
     const started = backend()
     renderRoute(`/p/${PROJECT_ID}/tests`)

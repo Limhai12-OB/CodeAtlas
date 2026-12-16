@@ -30,7 +30,7 @@ import { Input } from '@/components/ui/input'
 import { Progress } from '@/components/ui/progress'
 import { httpMethodStyle } from '@/lib/architecture'
 import { formatDateTime, formatDuration } from '@/lib/format'
-import { OUTCOMES, OUTCOME_STYLES } from '@/lib/testing'
+import { cleanAuthValue, OUTCOMES, OUTCOME_STYLES, unauthorizedShare } from '@/lib/testing'
 import { cn } from '@/lib/utils'
 
 /** Endpoint Tests: smoke requests from every endpoint of an analysis to a running copy of the application. */
@@ -123,13 +123,14 @@ function StartForm({
   const [headerName, setHeaderName] = useState('Authorization')
   const [headerValue, setHeaderValue] = useState('')
   const [confirming, setConfirming] = useState(false)
+  const cleaned = cleanAuthValue(headerName, headerValue)
 
   const launch = () =>
     start.mutate(
       {
         target,
         includeWrites,
-        authHeader: headerValue ? { name: headerName.trim(), value: headerValue } : null,
+        authHeader: cleaned.value ? { name: headerName.trim(), value: cleaned.value } : null,
       },
       {
         onSuccess: (run) => {
@@ -183,7 +184,14 @@ function StartForm({
               className="h-8 flex-1 font-mono text-xs"
               autoComplete="off"
               spellCheck={false}
+              aria-describedby="auth-header-note"
             />
+          </div>
+          <div id="auth-header-note" aria-live="polite" className="text-xs">
+            {cleaned.warning && <p className="text-amber-700 dark:text-amber-300">{cleaned.warning}</p>}
+            {cleaned.fixes.length > 0 && (
+              <p className="text-muted-foreground">Will be sent tidied: {cleaned.fixes.join(', ')}.</p>
+            )}
           </div>
         </fieldset>
       </div>
@@ -224,6 +232,30 @@ function StartForm({
         </AlertDialogContent>
       </AlertDialog>
     </form>
+  )
+}
+
+/**
+ * Shown when a run sent an auth header but most answers were 401. A valid credential without permission gets 403, so
+ * mostly 401 means the target did not accept the header at all.
+ */
+function RejectedHeaderNote({ results }: { results: TestResultView[] }) {
+  const { answered, unauthorized } = unauthorizedShare(results)
+  if (unauthorized === 0 || unauthorized * 2 < answered) return null
+  return (
+    <section
+      role="note"
+      aria-label="Auth header rejected"
+      className="flex max-w-3xl flex-col gap-1 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-[13px]"
+    >
+      <p className="font-medium">The target rejected the auth header</p>
+      <p className="text-muted-foreground">
+        {unauthorized} of {answered} answers were 401 Unauthorized. A valid header without permission gets 403 instead,
+        so the target did not accept this one. Check that the value reads{' '}
+        <code className="font-mono text-xs">Bearer &lt;token&gt;</code>, with the scheme spelled right and written
+        once, and that the token has not expired, then run again with a fresh one.
+      </p>
+    </section>
   )
 }
 
@@ -300,6 +332,7 @@ function RunPanel({
         </div>
       )}
       {run.errorMessage && <InlineError>{run.errorMessage}</InlineError>}
+      {run.withAuth && run.status !== 'RUNNING' && <RejectedHeaderNote results={detail.data.results} />}
       {cancel.isError && <InlineError>{cancel.error.message}</InlineError>}
 
       <ul aria-label="Outcomes" className="flex flex-wrap gap-2">

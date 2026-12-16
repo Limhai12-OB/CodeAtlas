@@ -13,6 +13,7 @@ import dev.codeatlas.graph.api.ArchitectureViews.EndpointView;
 import dev.codeatlas.graph.api.ArchitectureViews.FlowEdge;
 import dev.codeatlas.graph.api.ArchitectureViews.FlowNode;
 import dev.codeatlas.graph.api.ArchitectureViews.FlowView;
+import dev.codeatlas.graph.api.ArchitectureViews.RequestShape;
 import dev.codeatlas.graph.api.GraphViews.EvidenceView;
 import dev.codeatlas.graph.api.GraphViews.NodeRef;
 import dev.codeatlas.graph.api.GraphViews.NodeSummary;
@@ -23,9 +24,12 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.UUID;
@@ -106,6 +110,61 @@ class ArchitectureQueries implements ArchitectureService {
     private static String text(JsonNode attrs, String name) {
         JsonNode v = attrs.path(name);
         return v.isMissingNode() || v.isNull() ? null : v.asString();
+    }
+
+    // ================================================================== request shape
+
+    private static final String TYPE_BY_NAME = "SELECT id, node_key, kind, name FROM code_nodes"
+            + " WHERE snapshot_id = :s AND qualified_name = :q AND kind IN ('CLASS', 'RECORD', 'ENUM', 'INTERFACE')"
+            + " ORDER BY test, id LIMIT 1";
+
+    @Override
+    public RequestShape request(UUID snapshotId, long endpointId) {
+        EndpointView endpoint = endpointById(snapshotId, endpointId);
+        String parameters = jdbc.sql("SELECT coalesce(metadata->'parameters', '[]'::jsonb)::text FROM code_nodes"
+                        + " WHERE snapshot_id = :s AND id = :id")
+                .param("s", snapshotId).param("id", endpoint.handler().id())
+                .query(String.class).single();
+        List<RequestShapes.Param> params = new ArrayList<>();
+        json.readTree(parameters).forEach(p -> params.add(new RequestShapes.Param(p.path("name").asString(),
+                p.path("type").asString(), p.path("resolvedType").asString(), annotations(p.path("annotations")))));
+        Map<String, Optional<RequestShapes.TypeInfo>> types = new HashMap<>();
+        return RequestShapes.build(endpoint, params, q -> types.computeIfAbsent(q, k -> type(snapshotId, k)));
+    }
+
+    private Optional<RequestShapes.TypeInfo> type(UUID snapshotId, String qualifiedName) {
+        Optional<NodeRef> ref = jdbc.sql(TYPE_BY_NAME).param("s", snapshotId).param("q", qualifiedName)
+                .query((rs, i) -> new NodeRef(rs.getLong("id"), rs.getString("node_key"), rs.getString("kind"), rs.getString("name")))
+                .optional();
+        return ref.map(r -> {
+            List<RequestShapes.Field> fields = jdbc.sql("SELECT name, metadata::text AS metadata FROM code_nodes"
+                            + " WHERE snapshot_id = :s AND parent_id = :id AND kind = 'FIELD' ORDER BY start_line NULLS LAST, id")
+                    .param("s", snapshotId).param("id", r.id())
+                    .query((rs, i) -> {
+                        JsonNode m = json.readTree(rs.getString("metadata"));
+                        Set<String> modifiers = new HashSet<>();
+                        m.path("modifiers").forEach(x -> modifiers.add(x.asString()));
+                        String type = m.path("attributes").path("fieldType").asString("");
+                        return new RequestShapes.Field(rs.getString("name"), type.isEmpty() ? "Object" : type, modifiers,
+                                annotations(m.path("annotations")));
+                    }).list();
+            String superclass = jdbc.sql("SELECT t.qualified_name FROM code_edges e"
+                            + " JOIN code_nodes t ON t.id = e.target_id AND t.snapshot_id = e.snapshot_id"
+                            + " WHERE e.snapshot_id = :s AND e.source_id = :id AND e.kind = 'EXTENDS' ORDER BY t.id LIMIT 1")
+                    .param("s", snapshotId).param("id", r.id())
+                    .query(String.class).optional().orElse(null);
+            return new RequestShapes.TypeInfo(r, fields, superclass);
+        });
+    }
+
+    private static List<RequestShapes.Annotation> annotations(JsonNode list) {
+        List<RequestShapes.Annotation> result = new ArrayList<>();
+        list.forEach(a -> {
+            Map<String, String> attributes = new LinkedHashMap<>();
+            a.path("attributes").properties().forEach(e -> attributes.put(e.getKey(), e.getValue().asString()));
+            result.add(new RequestShapes.Annotation(a.path("name").asString(), a.path("qualifiedName").asString(), attributes));
+        });
+        return result;
     }
 
     // ================================================================== flow

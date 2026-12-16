@@ -2,6 +2,8 @@ import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-qu
 import { api, unwrap, type Schemas } from './http'
 
 export type EndpointView = Schemas['EndpointView']
+export type RequestShape = Schemas['RequestShape']
+export type RequestParameter = Schemas['RequestParameter']
 export type FlowView = Schemas['FlowView']
 export type FlowNode = Schemas['FlowNode']
 export type FlowEdge = Schemas['FlowEdge']
@@ -19,6 +21,19 @@ export function useEndpoints(snapshotId: string) {
     queryKey: ['architecture', snapshotId, 'endpoints'],
     queryFn: () =>
       unwrap(api.GET('/api/v1/snapshots/{snapshotId}/endpoints', { params: { path: { snapshotId } } })),
+    staleTime: Infinity,
+  })
+}
+
+export function useRequestShape(snapshotId: string, endpointId: number) {
+  return useQuery({
+    queryKey: ['architecture', snapshotId, 'request', endpointId],
+    queryFn: () =>
+      unwrap(
+        api.GET('/api/v1/snapshots/{snapshotId}/endpoints/{endpointId}/request', {
+          params: { path: { snapshotId, endpointId } },
+        }),
+      ),
     staleTime: Infinity,
   })
 }

@@ -6,6 +6,7 @@ import dev.codeatlas.graph.api.ArchitectureViews.DependencyLevel;
 import dev.codeatlas.graph.api.ArchitectureViews.DependencyView;
 import dev.codeatlas.graph.api.ArchitectureViews.EndpointView;
 import dev.codeatlas.graph.api.ArchitectureViews.FlowView;
+import dev.codeatlas.graph.api.ArchitectureViews.RequestShape;
 import dev.codeatlas.graph.api.SnapshotAccess;
 import dev.codeatlas.identity.api.AuthenticatedUser;
 import dev.codeatlas.shared.error.ApiException;
@@ -39,6 +40,14 @@ class ArchitectureController {
     List<EndpointView> endpoints(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable UUID snapshotId) {
         access.requireReadable(user.id(), snapshotId);
         return architecture.endpoints(snapshotId);
+    }
+
+    /** What a request to the endpoint carries: path, query, header, cookie and multipart parameters and the body. */
+    @GetMapping("/endpoints/{endpointId}/request")
+    RequestShape request(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable UUID snapshotId,
+            @PathVariable long endpointId) {
+        access.requireReadable(user.id(), snapshotId);
+        return architecture.request(snapshotId, endpointId);
     }
 
     /** Types a request to the endpoint reaches, following calls from its handler for up to {@code steps} hops. */

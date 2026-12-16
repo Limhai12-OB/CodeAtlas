@@ -1096,6 +1096,41 @@
         }
       }
     },
+    "/api/v1/snapshots/{snapshotId}/endpoints/{endpointId}/request" : {
+      "get" : {
+        "tags" : [ "architecture-controller" ],
+        "operationId" : "request",
+        "parameters" : [ {
+          "name" : "snapshotId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "endpointId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RequestShape"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/snapshots/{snapshotId}/endpoints/{endpointId}/flow" : {
       "get" : {
         "tags" : [ "architecture-controller" ],
@@ -3250,6 +3285,102 @@
           }
         },
         "required" : [ "consumes", "controller", "dynamicPath", "handler", "httpMethod", "id", "path", "produces" ]
+      },
+      "BodyField" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          },
+          "required" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "name", "required", "type" ]
+      },
+      "RequestBodyShape" : {
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string"
+          },
+          "typeNode" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/NodeRef"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "required" : {
+            "type" : "boolean"
+          },
+          "fieldsKnown" : {
+            "type" : "boolean"
+          },
+          "fields" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BodyField"
+            }
+          }
+        },
+        "required" : [ "fields", "fieldsKnown", "required", "type", "typeNode" ]
+      },
+      "RequestParameter" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "in" : {
+            "type" : "string",
+            "enum" : [ "PATH", "QUERY", "HEADER", "COOKIE", "PART" ]
+          },
+          "type" : {
+            "type" : "string"
+          },
+          "required" : {
+            "type" : "boolean"
+          },
+          "defaultValue" : {
+            "type" : [ "string", "null" ]
+          },
+          "javaName" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "defaultValue", "in", "javaName", "name", "required", "type" ]
+      },
+      "RequestShape" : {
+        "type" : "object",
+        "properties" : {
+          "endpoint" : {
+            "$ref" : "#/components/schemas/EndpointView"
+          },
+          "parameters" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RequestParameter"
+            }
+          },
+          "body" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/RequestBodyShape"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "notes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "body", "endpoint", "notes", "parameters" ]
       },
       "FlowEdge" : {
         "type" : "object",

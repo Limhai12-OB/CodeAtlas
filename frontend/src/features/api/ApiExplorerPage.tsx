@@ -3,8 +3,6 @@ import { useMemo, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import type { SnapshotView } from '@/api/analyses'
 import { useEndpoints, useFlow, type EndpointView } from '@/api/architecture'
-import { useNodeDetail } from '@/api/graph'
-import { Parameters } from '@/components/Parameters'
 import { SnapshotGate } from '@/components/SnapshotGate'
 import { ErrorState, Spinner } from '@/components/StatusViews'
 import { Button } from '@/components/ui/button'
@@ -12,8 +10,9 @@ import { Input } from '@/components/ui/input'
 import { httpMethodStyle } from '@/lib/architecture'
 import { cn } from '@/lib/utils'
 import { FlowDiagram } from './FlowDiagram'
+import { RequestSection } from './RequestSection'
 
-/** API Explorer: every HTTP endpoint with its handler, parameters and request flow. */
+/** API Explorer: every HTTP endpoint with its handler, request shape and request flow. */
 export function ApiExplorerPage() {
   return (
     <SnapshotGate icon={Webhook} emptyText="The API Explorer lists the HTTP endpoints found by a completed analysis.">
@@ -133,7 +132,7 @@ function ApiExplorer({ snapshot }: { snapshot: SnapshotView }) {
           <EndpointDetail key={selected.id} snapshotId={snapshot.id} endpoint={selected} />
         ) : (
           <div className="grid h-full place-items-center px-6 text-center text-muted-foreground">
-            Select an endpoint to see its handler, parameters and request flow.
+            Select an endpoint to see its handler, request and request flow.
           </div>
         )}
       </main>
@@ -152,7 +151,6 @@ function MethodBadge({ method }: { method: string }) {
 function EndpointDetail({ snapshotId, endpoint }: { snapshotId: string; endpoint: EndpointView }) {
   const { projectId } = useParams()
   const [steps, setSteps] = useState(6)
-  const detail = useNodeDetail(snapshotId, endpoint.handler.id)
   const flow = useFlow(snapshotId, endpoint.id, steps)
   const explorerHref = (nodeId: number) => `/p/${projectId}/explorer?snapshot=${snapshotId}&node=${nodeId}`
   const location = endpoint.handler.location
@@ -196,17 +194,7 @@ function EndpointDetail({ snapshotId, endpoint }: { snapshotId: string; endpoint
         )}
       </header>
 
-      <section aria-label="Handler parameters" className="text-[13px]">
-        {detail.isPending ? (
-          <Spinner />
-        ) : detail.isError ? (
-          <ErrorState message={detail.error.message} onRetry={() => detail.refetch()} />
-        ) : detail.data.parameters.length ? (
-          <Parameters parameters={detail.data.parameters} />
-        ) : (
-          <p className="text-muted-foreground">The handler takes no parameters.</p>
-        )}
-      </section>
+      <RequestSection snapshotId={snapshotId} endpointId={endpoint.id} explorerHref={explorerHref} />
 
       <section aria-labelledby="flow-heading" className="flex flex-col gap-2">
         <div className="flex items-baseline gap-3">

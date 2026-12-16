@@ -2,8 +2,8 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
-import type { EndpointView, FlowView } from '@/api/architecture'
-import type { NodeDetail, NodeSummary } from '@/api/graph'
+import type { EndpointView, FlowView, RequestShape } from '@/api/architecture'
+import type { NodeSummary } from '@/api/graph'
 import { project, PROJECT_ID, snapshot, SNAPSHOT_ID } from '@/test/fixtures'
 import { renderRoute } from '@/test/render'
 import { server, testUser } from '@/test/server'
@@ -57,32 +57,24 @@ const flow: FlowView = {
   truncated: true,
 }
 
-const getDetail = (id: number): NodeDetail => ({
-  node: handler(id, 'get', 28),
-  ancestors: [],
-  modifiers: ['public'],
-  annotations: [{ name: 'GetMapping', qualifiedName: 'org.springframework.web.bind.annotation.GetMapping', attributes: { value: '"/{id}"' } }],
-  attributes: {},
+const requestShape = (id: number): RequestShape => ({
+  endpoint: endpoints.find((e) => e.id === id)!,
   parameters: [
-    {
-      name: 'id',
-      type: 'long',
-      resolvedType: 'long',
-      varArgs: false,
-      annotations: [{ name: 'PathVariable', qualifiedName: 'org.springframework.web.bind.annotation.PathVariable', attributes: {} }],
-    },
-    {
-      name: 'q',
-      type: 'String',
-      resolvedType: 'java.lang.String',
-      varArgs: false,
-      annotations: [
-        { name: 'RequestParam', qualifiedName: 'org.springframework.web.bind.annotation.RequestParam', attributes: { name: '"query"', required: 'false' } },
-      ],
-    },
+    { name: 'id', in: 'PATH', type: 'long', required: true, defaultValue: null, javaName: 'id' },
+    { name: 'query', in: 'QUERY', type: 'String', required: false, defaultValue: null, javaName: 'q' },
+    { name: 'limit', in: 'QUERY', type: 'int', required: false, defaultValue: '20', javaName: 'limit' },
   ],
-  outgoing: [],
-  incoming: [],
+  body: {
+    type: 'OwnerPatch',
+    typeNode: { id: 50, key: 'type:com.acme.OwnerPatch', kind: 'RECORD', name: 'OwnerPatch' },
+    required: true,
+    fieldsKnown: true,
+    fields: [
+      { name: 'name', type: 'String', required: true },
+      { name: 'city', type: 'String', required: false },
+    ],
+  },
+  notes: ["Parameter 'extra' accepts any query parameter."],
 })
 
 function backend(list: EndpointView[] = endpoints) {
@@ -96,7 +88,9 @@ function backend(list: EndpointView[] = endpoints) {
       flowSteps.push(Number(new URL(request.url).searchParams.get('steps')))
       return HttpResponse.json(flow)
     }),
-    http.get('*/api/v1/snapshots/:id/nodes/:nodeId', ({ params }) => HttpResponse.json(getDetail(Number(params.nodeId)))),
+    http.get('*/api/v1/snapshots/:id/endpoints/:endpointId/request', ({ params }) =>
+      HttpResponse.json(requestShape(Number(params.endpointId))),
+    ),
   )
   return flowSteps
 }
@@ -119,7 +113,7 @@ describe('API explorer', () => {
     expect(within(nav).getByText('1 / 4')).toBeInTheDocument()
   })
 
-  it('shows the handler, its parameter bindings and the request flow', async () => {
+  it('shows the handler, its request and the request flow', async () => {
     const steps = backend()
     const { router } = renderRoute(`/p/${PROJECT_ID}/api`)
     const user = userEvent.setup()
@@ -134,9 +128,20 @@ describe('API explorer', () => {
       `/p/${PROJECT_ID}/explorer?snapshot=${SNAPSHOT_ID}&node=12`,
     )
 
-    const params = await within(detail).findByRole('region', { name: 'Parameters' })
-    expect(within(params).getByText('path')).toBeInTheDocument()
-    expect(within(params).getByText('query "query" · optional')).toBeInTheDocument()
+    const params = await within(detail).findByRole('table', { name: 'Request parameters' })
+    expect(
+      within(params)
+        .getAllByRole('row')
+        .slice(1)
+        .map((r) => r.textContent),
+    ).toEqual(['idpathlongrequired', 'query← qqueryStringoptional', 'limitqueryintoptional · default 20'])
+    const body = within(detail).getByRole('region', { name: 'Request body' })
+    expect(within(body).getByRole('link', { name: 'OwnerPatch' })).toHaveAttribute(
+      'href',
+      `/p/${PROJECT_ID}/explorer?snapshot=${SNAPSHOT_ID}&node=50`,
+    )
+    expect(within(body).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['nameStringrequired', 'cityString'])
+    expect(within(detail).getByRole('list', { name: 'Request notes' })).toHaveTextContent('accepts any query parameter')
 
     expect(await within(detail).findByRole('link', { name: 'OwnerServiceImpl, service: open in explorer' })).toHaveAttribute(
       'href',

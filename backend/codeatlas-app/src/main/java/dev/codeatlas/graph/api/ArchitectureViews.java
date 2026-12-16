@@ -29,6 +29,58 @@ public final class ArchitectureViews {
     }
 
     /**
+     * What a request to an endpoint carries, derived from the handler's parameters as Spring MVC binds them.
+     * Built from source alone, so names that are not literals and types outside the repository are best effort.
+     *
+     * @param parameters path, query, header, cookie and multipart parameters, in handler order (path variables
+     *                   that only appear in the path template come last)
+     * @param body       the request body, or null when the handler reads none
+     * @param notes      what could not be described exactly (non-literal names, open-ended maps, unknown types);
+     *                   a path that is not fully known is flagged by {@link EndpointView#dynamicPath()} instead
+     */
+    public record RequestShape(
+            EndpointView endpoint,
+            List<RequestParameter> parameters,
+            @Schema(nullable = true) RequestBodyShape body,
+            List<String> notes) {
+    }
+
+    public enum ParameterLocation { PATH, QUERY, HEADER, COOKIE, PART }
+
+    /**
+     * @param type         the Java type as written in the source
+     * @param defaultValue Spring's {@code defaultValue}, when it is a literal
+     * @param javaName     the handler parameter this comes from; null for a path variable known only from the path
+     */
+    public record RequestParameter(
+            String name,
+            ParameterLocation in,
+            String type,
+            boolean required,
+            @Schema(nullable = true) String defaultValue,
+            @Schema(nullable = true) String javaName) {
+    }
+
+    /**
+     * @param type        the Java type as written in the source
+     * @param typeNode    the body type when it is declared in the repository
+     * @param fieldsKnown whether {@code fields} describes the body (false for library types, collections and maps)
+     * @param fields      JSON properties: non-static, non-transient fields including inherited ones, renamed by
+     *                    {@code @JsonProperty} and without {@code @JsonIgnore}
+     */
+    public record RequestBodyShape(
+            String type,
+            @Schema(nullable = true) NodeRef typeNode,
+            boolean required,
+            boolean fieldsKnown,
+            List<BodyField> fields) {
+    }
+
+    /** @param required the field carries {@code @NotNull}, {@code @NotBlank} or {@code @NotEmpty} */
+    public record BodyField(String name, String type, boolean required) {
+    }
+
+    /**
      * What a request reaches: types visited by following calls from the handler (interface calls continue
      * into their implementations), repositories' entities and the entities' tables.
      */

@@ -5,6 +5,7 @@ import dev.codeatlas.graph.api.ArchitectureViews.DependencyLevel;
 import dev.codeatlas.graph.api.ArchitectureViews.DependencyView;
 import dev.codeatlas.graph.api.ArchitectureViews.EndpointView;
 import dev.codeatlas.graph.api.ArchitectureViews.FlowView;
+import dev.codeatlas.graph.api.ArchitectureViews.RequestShape;
 import java.util.List;
 import java.util.UUID;
 
@@ -12,6 +13,8 @@ import java.util.UUID;
 public interface ArchitectureService {
 
     List<EndpointView> endpoints(UUID snapshotId);
+
+    RequestShape request(UUID snapshotId, long endpointId);
 
     FlowView flow(UUID snapshotId, long endpointId, int maxSteps);
 

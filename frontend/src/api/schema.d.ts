@@ -421,6 +421,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/snapshots/{snapshotId}/endpoints/{endpointId}/request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["request"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/snapshots/{snapshotId}/endpoints/{endpointId}/flow": {
         parameters: {
             query?: never;
@@ -1192,6 +1208,33 @@ export interface components {
             produces: string | null;
             handler: components["schemas"]["NodeSummary"];
             controller: components["schemas"]["NodeRef"];
+        };
+        BodyField: {
+            name: string;
+            type: string;
+            required: boolean;
+        };
+        RequestBodyShape: {
+            type: string;
+            typeNode: components["schemas"]["NodeRef"] | null;
+            required: boolean;
+            fieldsKnown: boolean;
+            fields: components["schemas"]["BodyField"][];
+        };
+        RequestParameter: {
+            name: string;
+            /** @enum {string} */
+            in: "PATH" | "QUERY" | "HEADER" | "COOKIE" | "PART";
+            type: string;
+            required: boolean;
+            defaultValue: string | null;
+            javaName: string | null;
+        };
+        RequestShape: {
+            endpoint: components["schemas"]["EndpointView"];
+            parameters: components["schemas"]["RequestParameter"][];
+            body: components["schemas"]["RequestBodyShape"] | null;
+            notes: string[];
         };
         FlowEdge: {
             /** Format: int64 */
@@ -2126,6 +2169,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EndpointView"][];
+                };
+            };
+        };
+    };
+    request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                snapshotId: string;
+                endpointId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestShape"];
                 };
             };
         };

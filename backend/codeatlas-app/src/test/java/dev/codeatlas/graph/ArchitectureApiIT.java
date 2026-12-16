@@ -87,6 +87,39 @@ class ArchitectureApiIT {
     }
 
     @Test
+    void requestShapeDescribesParametersAndBody() {
+        JsonNode endpoints = alice.get(base + "/endpoints").json();
+
+        JsonNode get = alice.get(base + "/endpoints/" + find(endpoints, "GET", "/api/owners/{id}").get("id").asLong() + "/request").json();
+        assertThat(get.at("/endpoint/path").asString()).isEqualTo("/api/owners/{id}");
+        assertThat(get.get("parameters")).hasSize(1);
+        assertThat(get.at("/parameters/0/name").asString()).isEqualTo("id");
+        assertThat(get.at("/parameters/0/in").asString()).isEqualTo("PATH");
+        assertThat(get.at("/parameters/0/type").asString()).isEqualTo("long");
+        assertThat(get.at("/parameters/0/required").asBoolean()).isTrue();
+        assertThat(get.get("body").isNull()).isTrue();
+        assertThat(get.get("notes")).isEmpty();
+
+        JsonNode put = alice.get(base + "/endpoints/" + find(endpoints, "PUT", "/api/owners/{id}").get("id").asLong() + "/request").json();
+        assertThat(put.at("/parameters/0/name").asString()).isEqualTo("id"); // @PathVariable("id")
+        assertThat(put.at("/body/type").asString()).isEqualTo("Owner");
+        assertThat(put.at("/body/typeNode/key").asString()).isEqualTo("type:" + P + "domain.Owner");
+        assertThat(put.at("/body/fieldsKnown").asBoolean()).isTrue();
+        List<String> fields = new ArrayList<>();
+        put.at("/body/fields").forEach(f -> fields.add(f.get("name").asString() + ":" + f.get("type").asString()));
+        assertThat(fields).containsExactly("id:Long", "pets:List<Pet>");
+
+        JsonNode delete = alice.get(base + "/endpoints/"
+                + find(endpoints, "DELETE", "/api/owners/{?Paths.REMOVE}").get("id").asLong() + "/request").json();
+        assertThat(delete.at("/parameters/0/name").asString()).isEqualTo("reason");
+        assertThat(delete.at("/parameters/0/in").asString()).isEqualTo("QUERY");
+        assertThat(delete.at("/parameters/0/required").asBoolean()).isFalse();
+        assertThat(delete.get("notes")).isEmpty(); // the unknown path is flagged by endpoint.dynamicPath
+
+        assertThat(alice.get(base + "/endpoints/999999999/request").status()).isEqualTo(404);
+    }
+
+    @Test
     void flowFollowsCallsThroughImplementationsToTables() {
         long id = find(alice.get(base + "/endpoints").json(), "GET", "/api/owners/{id}").get("id").asLong();
         JsonNode flow = alice.get(base + "/endpoints/" + id + "/flow").json();
